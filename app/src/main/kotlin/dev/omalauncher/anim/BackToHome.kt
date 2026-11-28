@@ -121,7 +121,8 @@ object BackToHome {
         }
     }
 
-    private fun RemoteAnimationTarget.packageName(): String? = taskInfo?.baseActivity?.packageName ?: taskInfo?.topActivity?.packageName
+    private fun RemoteAnimationTarget.packageName(): String? =
+        taskInfo?.let { it.baseActivity?.packageName ?: it.topActivity?.packageName ?: it.baseIntent?.component?.packageName }
 
     private val style get() = LaunchStyle.named(LauncherStyle.style[Style.ANIMATION_STYLE]) ?: LaunchStyle.ONEUI
 

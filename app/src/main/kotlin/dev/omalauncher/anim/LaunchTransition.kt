@@ -106,7 +106,7 @@ internal class LaunchTransition(
                 val leash = change.leash ?: continue
                 val end = change.endAbsBounds
                 val offset = change.endRelOffset
-                val pkg = change.taskInfo?.baseActivity?.packageName ?: change.taskInfo?.topActivity?.packageName
+                val pkg = change.taskInfo?.let { it.baseActivity?.packageName ?: it.topActivity?.packageName ?: it.baseIntent?.component?.packageName }
                 val w = Window(leash, offset.x.toFloat(), offset.y.toFloat(), end.width(), end.height(), Rect(end), change.taskInfo != null, pkg)
                 val arriving = change.mode == TRANSIT_OPEN || change.mode == TRANSIT_TO_FRONT
                 val leaving = change.mode == TRANSIT_CLOSE || change.mode == TRANSIT_TO_BACK
@@ -129,6 +129,7 @@ internal class LaunchTransition(
             return
         }
         val icon = from ?: LaunchAnimations.originOf(target.pkg) ?: centerIcon(target.end)
+        if (closing) Log.i(TAG, "closing ${target.pkg ?: "an app without a package (${LaunchAnimations.lastOpened} assumed)"} into ${if (from != null || LaunchAnimations.originOf(target.pkg) != null) "its icon" else "the middle"}")
         from = icon
         Log.i(TAG, "playing ${style.key}${if (closing) " backwards" else ""} at $speed: ${opening.size} opening, ${home.size} home, ${style.curve.durationMs(speed)} ms")
         // Home blurs behind the app: an effect layer just under its window, over home and the wallpaper.
