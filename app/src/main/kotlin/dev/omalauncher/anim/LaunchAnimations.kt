@@ -69,7 +69,12 @@ object LaunchAnimations {
     /** Where each app last opened from on home, by package: back-to-home flies it back there (BackToHome). */
     private val origins = java.util.concurrent.ConcurrentHashMap<String, RectF>()
 
-    fun originOf(packageName: String?): RectF? = packageName?.let { origins[it] }
+    /** The app last opened from home: a closing whose task Android has already emptied (an app that finishes on back,
+     * as WhatsApp does) names no package, and is that app. */
+    @Volatile var lastOpened: String? = null
+        private set
+
+    fun originOf(packageName: String?): RectF? = (packageName ?: lastOpened)?.let { origins[it] }
 
     fun options(
         context: Context,
@@ -82,7 +87,10 @@ object LaunchAnimations {
         val speed = LauncherStyle.style[Style.ANIMATION_SPEED].toFloat().coerceIn(0.1f, 5f)
         val density = context.resources.displayMetrics.density
         val origin = origin(context, density)
-        if (packageName != null) origins[packageName] = RectF(origin)
+        if (packageName != null) {
+            origins[packageName] = RectF(origin)
+            lastOpened = packageName
+        }
         if (privileged(context)) {
             runCatching {
                 val corner = LauncherStyle.style[Style.ANIMATION_CORNERS].toFloat() * density
