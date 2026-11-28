@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: moving Omalauncher's data in, and Android's wallpaper following the background. -->
+<resources>
+    <string name="plus_move_title">chuyển mọi thứ từ omalauncher</string>
+    <string name="plus_move_subtitle">tiện ích, màn hình chính, giao diện, chủ đề và Linux, bằng root</string>
+    <string name="plus_move_confirm_title">chuyển từ omalauncher?</string>
+    <string name="plus_move_confirm_message">Dữ liệu của launcher này sẽ được thay bằng dữ liệu của Omalauncher: tiện ích, màn hình chính, giao diện, chủ đề và toàn bộ Linux. Trong lúc sao chép, cả hai launcher đều dừng, vài phút với một Linux lớn, rồi launcher này mở lại. Omalauncher vẫn giữ bản của nó.</string>
+    <string name="plus_move_confirm">chuyển</string>
+    <string name="plus_move_waiting">đang chờ root…</string>
+    <string name="plus_move_no_root">Cần root để đọc dữ liệu của ứng dụng khác, và su không trả lời với quyền root. Hãy cho phép launcher này trong trình quản lý root rồi thử lại.</string>
+    <string name="plus_move_notice_moving">Đang chuyển mọi thứ từ Omalauncher… Launcher sẽ mở lại khi xong.</string>
+    <string name="plus_move_notice_done">Đã chuyển: tiện ích, màn hình chính, giao diện, chủ đề và Linux giờ đã ở đây.</string>
+    <string name="plus_move_notice_failed">Chuyển từ Omalauncher không thành công; dữ liệu của cả hai launcher vẫn như cũ.</string>
+    <string name="style_wallpaper_sync">giống hình nền của android</string>
+    <string name="style_animations">hiệu ứng</string>
+    <string name="style_animation">mở ứng dụng</string>
+    <string name="style_animation_ios">ios</string>
+    <string name="style_animation_coloros">coloros</string>
+    <string name="style_animation_pixel">pixel</string>
+    <string name="style_animation_oneui">one ui (gốc)</string>
+    <string name="style_animation_fade">mờ dần</string>
+    <string name="style_animation_slide">trượt</string>
+    <string name="style_animation_system">hệ thống</string>
+    <string name="style_animation_none">không có</string>
+    <string name="style_animation_speed">tốc độ</string>
+    <string name="style_animation_corners">góc bo</string>
+    <string name="style_animation_module">chạy đầy đủ với mô-đun KernelSU của Omalauncher+; nếu không có, chỉ phóng to đơn giản</string>
+    <string name="style_animation_blur">làm mờ</string>
+    <string name="style_animation_back_preview">cửa sổ đi theo ngón tay trong mọi ứng dụng</string>
+</resources>

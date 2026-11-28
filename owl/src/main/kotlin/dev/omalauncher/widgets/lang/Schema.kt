@@ -204,7 +204,17 @@ internal val SINCE =
         // owl 23: how strong a haptic() is.
         mapOf(HAPTIC_STRENGTH to 23) +
         // owl 24: the strip of apps above home's prompt bar as a file, and what it shows; Rows that scroll sideways.
-        listOf(STRIP_FILE, "android.strip", "Row.scroll").associateWith { 24 }
+        listOf(STRIP_FILE, "android.strip", "Row.scroll").associateWith { 24 } +
+        // owl 25: the battery of the Bluetooth device media plays on, once a tap has allowed Bluetooth.
+        mapOf("volume(\"request\")" to 25) +
+        // owl 26: talking to the agent in Voice about an owl app, to change it.
+        mapOf("appAction(\"voice\")" to 26)
+
+/** The level from which a file that shows a right-to-left language's `strings` set is laid out right to left; see [Program.rtl]. */
+internal const val RTL_LEVEL = 27
+
+/** The languages written right to left, by the codes `strings` and `lang()` use. */
+internal val RTL_LANGUAGES = setOf("ar", "fa", "he", "ur", "ps", "sd", "ug", "yi", "dv", "ckb")
 
 /** A Shader's `uniform shader name;`, an image it samples, named like this in [SINCE]. */
 internal const val SHADER_IMAGE = "uniform shader"
@@ -356,7 +366,7 @@ val SPEECH_ANYWHERE = setOf("stop", "cancel")
  * The android sources a widget asks Android's permission for, each with x("request") from a tap: never a press, before
  * the finger lifts, or a trigger, so a widget can't ask on its own. The compiler and WidgetInstance both check.
  */
-val ASKS = setOf("location", "calendar", "airpods")
+val ASKS = setOf("location", "calendar", "airpods", "volume")
 
 /** Data from the phone and the launcher; device is fixed, system, network and power are polled, the rest update as they change. */
 internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip")
@@ -400,7 +410,7 @@ internal val ACTION_WORDS =
                 )
             },
         // A number sets the level in percent.
-        "volume" to setOf("up", "down", "mute", "unmute", "toggle").let { Words(it, "volume takes a level in percent, or ${it.joinToString()}", numbers = true) },
+        "volume" to setOf("up", "down", "mute", "unmute", "toggle", "request").let { Words(it, "volume takes a level in percent, or ${it.joinToString()}", numbers = true) },
         // true and false also turn it on and off.
         // A number turns it on at that brightness, in percent.
         "torch" to setOf("on", "off", "toggle").let { Words(it, "torch takes a brightness in percent, true, false, ${it.joinToString()}", numbers = true) },
@@ -427,7 +437,7 @@ internal val ACTION_WORDS =
         "haptic" to setOf("light", "medium", "strong").let { Words(it, "haptic takes ${it.joinToString()}, or nothing for medium") },
         // Android's panel (a sheet over home) where it has one, else its settings screen.
         "settings" to SETTINGS_PAGES.let { Words(it, "settings takes ${it.joinToString()}") },
-        "appAction" to setOf("pin", "info", "uninstall", "remove", "edit", "share").let { Words(it, "appAction takes ${it.joinToString()} and an app's key") },
+        "appAction" to setOf("pin", "info", "uninstall", "remove", "edit", "voice", "share").let { Words(it, "appAction takes ${it.joinToString()} and an app's key") },
         "workApps" to setOf("pause", "resume", "toggle").let { Words(it, "workApps takes ${it.joinToString()}") },
         "speech" to setOf("start", "stop", "toggle", "cancel").let { Words(it, "speech takes ${it.joinToString()}; what's heard is in source x = android.speech") },
         "latch" to KeyNames.latches.toSet().let { Words(it, "latch takes ${it.joinToString()}, and optionally once, locked or off") },

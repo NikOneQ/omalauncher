@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: moving Omalauncher's data in, and Android's wallpaper following the background. -->
+<resources>
+    <string name="plus_move_title">sposta tutto da omalauncher</string>
+    <string name="plus_move_subtitle">widget, home, stile, temi e Linux, con root</string>
+    <string name="plus_move_confirm_title">spostare da omalauncher?</string>
+    <string name="plus_move_confirm_message">I dati di questo launcher vengono sostituiti da quelli di Omalauncher: widget, home, stile, temi e tutto Linux. Durante la copia entrambi i launcher si fermano, qualche minuto per un Linux grande, poi questo si riapre. Omalauncher tiene la sua copia.</string>
+    <string name="plus_move_confirm">sposta</string>
+    <string name="plus_move_waiting">in attesa di root…</string>
+    <string name="plus_move_no_root">Per leggere i dati di un\'altra app serve root, e su non ha risposto come root. Consenti questo launcher nel tuo gestore root e riprova.</string>
+    <string name="plus_move_notice_moving">Sposto tutto da Omalauncher… Il launcher si riapre quando ha finito.</string>
+    <string name="plus_move_notice_done">Spostati: widget, home, stile, temi e Linux ora sono qui.</string>
+    <string name="plus_move_notice_failed">Lo spostamento da Omalauncher non è riuscito; i dati di entrambi i launcher sono come prima.</string>
+    <string name="style_wallpaper_sync">uguale allo sfondo di android</string>
+    <string name="style_animations">animazioni</string>
+    <string name="style_animation">apertura delle app</string>
+    <string name="style_animation_ios">ios</string>
+    <string name="style_animation_coloros">coloros</string>
+    <string name="style_animation_pixel">pixel</string>
+    <string name="style_animation_oneui">one ui (originale)</string>
+    <string name="style_animation_fade">dissolvenza</string>
+    <string name="style_animation_slide">scorrimento</string>
+    <string name="style_animation_system">sistema</string>
+    <string name="style_animation_none">nessuna</string>
+    <string name="style_animation_speed">velocità</string>
+    <string name="style_animation_corners">angoli</string>
+    <string name="style_animation_module">completa con il modulo KernelSU di Omalauncher+; senza, un semplice ingrandimento</string>
+    <string name="style_animation_blur">sfocatura</string>
+    <string name="style_animation_back_preview">la finestra segue il dito in ogni app</string>
+</resources>

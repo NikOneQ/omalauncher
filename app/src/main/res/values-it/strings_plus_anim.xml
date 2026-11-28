@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: the animations page (AnimationsScreen). -->
+<resources>
+    <string name="anim_title">animazioni</string>
+    <string name="anim_settings_subtitle">apertura, chiusura, gesto indietro</string>
+    <string name="anim_status_full">✓ animazioni complete: il launcher anima da sé l\'apertura e la chiusura delle app</string>
+    <string name="anim_status_simple">solo animazioni semplici: attiva il bridge di sistema di Omalauncher+ in Vector per quelle complete</string>
+    <string name="anim_open_title">apertura e chiusura delle app</string>
+    <string name="anim_open_hint">come un\'app esce dalla sua icona e ci torna dentro</string>
+    <string name="anim_ios_hint">molla morbida con rimbalzo, la home arretra, si scurisce e si sfoca</string>
+    <string name="anim_coloros_hint">rapida e decisa, la home si attenua e si sfoca un po\'</string>
+    <string name="anim_pixel_hint">molla elastica, l\'app appare in dissolvenza sopra l\'icona, la home si sfoca</string>
+    <string name="anim_oneui_hint">esce dall\'icona senza rimbalzo, come quella di Samsung</string>
+    <string name="anim_fade_hint">l\'app appare in dissolvenza sopra la home, ingrandendosi un po\'</string>
+    <string name="anim_slide_hint">l\'app scorre su dal basso</string>
+    <string name="anim_system_style_hint">l\'animazione di Android</string>
+    <string name="anim_none_hint">le app si aprono e si chiudono subito</string>
+    <string name="anim_back_title">gesto indietro</string>
+    <string name="anim_back_hint">la finestra dell\'app sotto il dito mentre scorri indietro, in ogni app</string>
+    <string name="anim_back_card">scheda</string>
+    <string name="anim_back_card_hint">si riduce a una scheda e segue il dito verso il basso</string>
+    <string name="anim_back_slide">scorrimento</string>
+    <string name="anim_back_slide_hint">si allontana dal bordo, riducendosi appena</string>
+    <string name="anim_back_subtle">leggero</string>
+    <string name="anim_back_subtle_hint">un tocco leggero, la finestra si muove appena</string>
+    <string name="anim_back_follow">segui</string>
+    <string name="anim_back_follow_hint">resta proprio sotto il dito</string>
+    <string name="anim_back_strength">intensità</string>
+    <string name="anim_system_title">sistema</string>
+    <string name="anim_system_hint">dopo aver cambiato un modulo Vector o quando qualcosa si blocca; serve root</string>
+    <string name="anim_restart_systemui">riavvia System UI</string>
+    <string name="anim_restart_systemui_message">La barra di stato, i gesti e le notifiche spariscono per qualche secondo e poi tornano.</string>
+    <string name="anim_restart_launcher">riavvia il launcher</string>
+    <string name="anim_restart_launcher_message">Il launcher e tutto ciò che gira nel suo Linux si fermano e il launcher si riapre.</string>
+    <string name="anim_soft_reboot">riavvio rapido</string>
+    <string name="anim_soft_reboot_message">Tutte le app si riavviano, come dopo aver spento e riacceso il telefono, ma più in fretta, e kernel e root restano.</string>
+    <string name="anim_restart_confirm">riavvia</string>
+    <string name="anim_restart_failed">Non ha funzionato: serve root. Consenti Omalauncher+ nel tuo gestore root.</string>
+</resources>

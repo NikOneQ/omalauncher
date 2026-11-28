@@ -27,7 +27,7 @@ class Compiler private constructor(
          * instead of failing on what they don't know. Bump it with every
          * addition a widget could depend on: nodes, properties, builtins.
          */
-        const val LEVEL = 25
+        const val LEVEL = 27
         private const val MAX_ASSET_BYTES = 2 shl 20
 
         /** Pages as far out as a file can ask for; past Int's range, the pages either side of them would wrap. */
@@ -234,6 +234,9 @@ class Compiler private constructor(
     /** What `str.x` names, from [Decl.Strings]: the phone's language's, or en's where it has none; null without strings. */
     private var texts: Map<String, Expr>? = null
 
+    /** Whether [Decl.Strings] has a set for the phone's language and that language is written right to left. */
+    private var textsRtl = false
+
     /** The commands that are fixed text, so their programs can be read off them. */
     private val scripts = LinkedHashSet<String>()
 
@@ -407,6 +410,7 @@ class Compiler private constructor(
             name = ast.name ?: "widget",
             meta = meta,
             level = level,
+            rtl = level >= RTL_LEVEL && textsRtl,
             size = props["size"]?.let { cells(it) },
             statusBar = statusBar,
             lock = lock,
@@ -519,6 +523,7 @@ class Compiler private constructor(
             name = ast.name ?: "app",
             meta = meta,
             level = level,
+            rtl = level >= RTL_LEVEL && textsRtl,
             globals = globals,
             screen = tree,
             screenTitle = title,
@@ -596,6 +601,7 @@ class Compiler private constructor(
             name = ast.name ?: "panel",
             meta = meta,
             level = level,
+            rtl = level >= RTL_LEVEL && textsRtl,
             globals = globals,
             screen = tree,
             onSubmit = onSubmit,
@@ -613,6 +619,7 @@ class Compiler private constructor(
             programs = scripts.flatMap(ShellWords::programs).toSortedSet(),
             animated = animated,
             terminal = terminal,
+            shaders = shaders,
             nodeCount = nodes,
             kind = ast.kind,
         )
@@ -654,6 +661,7 @@ class Compiler private constructor(
             name = ast.name ?: ast.kind.word,
             meta = meta,
             level = level,
+            rtl = level >= RTL_LEVEL && textsRtl,
             globals = globals,
             screen = tree,
             triggers = triggers,
@@ -665,6 +673,7 @@ class Compiler private constructor(
             programs = scripts.flatMap(ShellWords::programs).toSortedSet(),
             animated = animated,
             terminal = terminal,
+            shaders = shaders,
             nodeCount = nodes,
             kind = ast.kind,
         )
@@ -1021,6 +1030,7 @@ class Compiler private constructor(
         val mine = d.sets.firstOrNull { it.first == language }?.second.orEmpty().associateBy { it.name }
         val chosen = en.associate { it.name to (mine[it.name] ?: it).value }
         texts = chosen
+        textsRtl = language in RTL_LANGUAGES && d.sets.any { it.first == language }
         return Global.Let(d.name, ex(Expr.MapLit(chosen.filterValues { it !is Expr.Lambda }.toList(), d.pos), root))
     }
 
@@ -1408,6 +1418,12 @@ class Compiler private constructor(
                 env.host.budget.run { run(e) }
             } catch (x: RuntimeException) {
                 env.host.report("${h.name}: ${x.message ?: x}")
+            } catch (x: StackOverflowError) {
+                // Comparing, writing or showing a list of lists thousands deep recurses per level.
+                env.host.report("${h.name}: too deeply nested")
+            } catch (x: OutOfMemoryError) {
+                // What failed is the widget's one huge value, gone again once this unwinds.
+                env.host.report("${h.name}: out of memory")
             }
         }
     }
@@ -1552,7 +1568,8 @@ class Compiler private constructor(
                 if (call.name in ASKS && (args.getOrNull(0)?.const as? Str)?.v == "request") {
                     val ask = "${call.name}(\"request\")"
                     // Asking for what nothing reads: what it allows is only in the source.
-                    if (androidSources(call.name).isEmpty()) fail("$ask asks for what source x = android.${call.name} reads: declare it, then x.granted says whether it's allowed", call.pos)
+                    val granted = if (call.name == "volume") "x.output.granted" else "x.granted"
+                    if (androidSources(call.name).isEmpty()) fail("$ask asks for what source x = android.${call.name} reads: declare it, then $granted says whether it's allowed", call.pos)
                     // The permission dialog covers the widget before the finger lifts, and comes only for a touch.
                     if (handlerName == "onPress" || handlerName == "onRelease") fail("$ask opens Android's permission dialog over the widget before the finger lifts: put it in onTap", call.pos)
                     if (TriggerKind.entries.any { it.word == handlerName }) fail("$ask works in onTap, not in a trigger: Android asks only when you tap", call.pos)
@@ -1832,7 +1849,7 @@ class Compiler private constructor(
             }
             is Expr.ListLit -> {
                 val items = e.items.map { ex(it, s) }
-                fold(items) { env -> Lst(items.map { it(env) }) }
+                fold(items) { env -> Lst(items.map { it(env) }) }.also { if (it.const == null) it.items = items }
             }
             is Expr.MapLit -> {
                 val keys = e.entries.map { it.first }
@@ -1897,7 +1914,7 @@ class Compiler private constructor(
                 val body = ex(e.body, inner)
                 val n = e.params.size
                 Ev(null) { env ->
-                    Fn(n) { args ->
+                    Fn { args ->
                         env.host.budget.tick()
                         // Not env.child(*...): spreading would copy the array.
                         body(Env(env.host, env, Array<Value>(n) { args.getOrElse(it) { Null } }))
