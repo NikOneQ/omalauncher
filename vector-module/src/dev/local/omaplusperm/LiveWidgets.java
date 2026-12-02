@@ -47,6 +47,8 @@ final class LiveWidgets {
     private static boolean installed;
     private static final Map<AppWidgetHostView, Holder> holders = new WeakHashMap<>();
     private static final Handler main = new Handler(Looper.getMainLooper());
+    /** The live widget the gesture under way started on; its events go to it until the lift. Main thread. */
+    private static Holder active;
 
     private LiveWidgets() {}
 
@@ -73,17 +75,45 @@ final class LiveWidgets {
                 XposedBridge.log(TAG + "not hooked: " + m + ": " + t);
             }
         }
-        // Touches on a live widget: ViewGroup's, as AppWidgetHostView doesn't declare its own.
+        // Touches on a live widget. Its gesture starts when the launcher hands the widget the touch down (so it's on the
+        // widget, not on a folder or the drawer over it): ViewGroup's dispatchTouchEvent, as AppWidgetHostView declares
+        // none. The rest of it is taken from the window, before the launcher sees it: launchers take a gesture over from
+        // their widgets after the touch down (Glass Home does, for its long press), and the widget never got the lift.
         try {
             XposedBridge.hookMethod(ViewGroup.class.getDeclaredMethod("dispatchTouchEvent", MotionEvent.class), new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) {
                     if (!(param.thisObject instanceof AppWidgetHostView)) return;
                     try {
+                        MotionEvent e = (MotionEvent) param.args[0];
+                        if (e.getActionMasked() != MotionEvent.ACTION_DOWN) return;
                         Holder h = holders.get(param.thisObject);
-                        if (h != null) h.forward((MotionEvent) param.args[0]);
+                        if (h == null || !h.forward(e)) return;
+                        active = h;
                     } catch (Throwable t) {
                         // the launcher's own handling goes on
+                    }
+                }
+            });
+            hooked++;
+            XposedBridge.hookMethod(View.class.getDeclaredMethod("dispatchPointerEvent", MotionEvent.class), new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) {
+                    Holder h = active;
+                    if (h == null) return;
+                    try {
+                        MotionEvent e = (MotionEvent) param.args[0];
+                        int action = e.getActionMasked();
+                        // A new gesture: the widget's hook above decides whether it's the widget's.
+                        if (action == MotionEvent.ACTION_DOWN) {
+                            active = null;
+                            return;
+                        }
+                        if (!e.isFromSource(android.view.InputDevice.SOURCE_TOUCHSCREEN) && !e.isFromSource(android.view.InputDevice.SOURCE_MOUSE)) return;
+                        h.forward(e);
+                        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) active = null;
+                    } catch (Throwable t) {
+                        active = null;
                     }
                 }
             });
@@ -193,9 +223,9 @@ final class LiveWidgets {
         }
 
         /** A copy of a touch on the widget, in the tile's coordinates, to Omalauncher+ (one-way, in order). */
-        void forward(MotionEvent event) {
+        boolean forward(MotionEvent event) {
             Messenger to = input;
-            if (!attached || to == null) return;
+            if (!attached || to == null) return false;
             // Made anew in the tile's own coordinates, raw ones included: Compose places a touch by its raw (screen)
             // position, and the tile's window takes itself to be at the screen's corner. Worked out from the screen position
             // through the SurfaceView's transform to the screen, as launchers hand their widgets events in their own ways
@@ -203,7 +233,7 @@ final class LiveWidgets {
             android.graphics.Matrix toScreen = new android.graphics.Matrix();
             surface.transformMatrixToGlobal(toScreen);
             android.graphics.Matrix toTile = new android.graphics.Matrix();
-            if (!toScreen.invert(toTile)) return;
+            if (!toScreen.invert(toTile)) return false;
             int n = event.getPointerCount();
             MotionEvent.PointerProperties[] props = new MotionEvent.PointerProperties[n];
             MotionEvent.PointerCoords[] coords = new MotionEvent.PointerCoords[n];
@@ -221,7 +251,8 @@ final class LiveWidgets {
             }
             MotionEvent copy = MotionEvent.obtain(event.getDownTime(), event.getEventTime(), event.getAction(), n, props, coords,
                     event.getMetaState(), event.getButtonState(), 1f, 1f, event.getDeviceId(), event.getEdgeFlags(), event.getSource(), event.getFlags());
-            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) XposedBridge.log(TAG + "touch at " + (int) coords[0].x + "," + (int) coords[0].y + " of " + surface.getWidth() + "x" + surface.getHeight() + " (screen " + (int) event.getRawX() + "," + (int) event.getRawY() + ", given " + (int) event.getX() + "," + (int) event.getY() + ")");
+            int am = event.getActionMasked();
+            if (am == MotionEvent.ACTION_DOWN || am == MotionEvent.ACTION_UP) XposedBridge.log(TAG + MotionEvent.actionToString(am) + " at " + (int) coords[0].x + "," + (int) coords[0].y + " of " + surface.getWidth() + "x" + surface.getHeight() + " (screen " + (int) event.getRawX() + "," + (int) event.getRawY() + ", given " + (int) event.getX() + "," + (int) event.getY() + ")");
             Message m = Message.obtain();
             m.obj = copy;
             try {
@@ -230,6 +261,7 @@ final class LiveWidgets {
                 input = null;
             }
             copy.recycle();
+            return true;
         }
 
         /** Asks Omalauncher+ for the live tile, off the main thread; shows it on it. */
