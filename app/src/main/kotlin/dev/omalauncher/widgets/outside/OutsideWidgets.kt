@@ -5,14 +5,12 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.PixelFormat
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import android.view.Display
 import android.view.SurfaceControlViewHost
-import android.view.WindowManager
 import android.widget.RemoteViews
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -156,17 +154,8 @@ internal object OutsideWidgets {
                 // Offscreen: the tile mustn't tell home's widgets about this window's insets.
                 setContent { CompositionLocalProvider(LocalOffscreen provides true) { LauncherDirection { Tile(engine, chosen.value) } } }
             }
-        // Hardware drawing: a SurfaceControlViewHost's window is software-drawn unless its flags say otherwise, and a
-        // terminal's TextureView only draws hardware-accelerated.
-        val params =
-            WindowManager.LayoutParams(
-                width.coerceAtLeast(1),
-                height.coerceAtLeast(1),
-                WindowManager.LayoutParams.TYPE_APPLICATION,
-                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
-                PixelFormat.TRANSLUCENT,
-            )
-        host.setView(view, params)
+        // SurfaceControlViewHost turns hardware drawing on for its window itself, which a terminal's TextureView needs.
+        host.setView(view, width.coerceAtLeast(1), height.coerceAtLeast(1))
         if (live.isEmpty()) engine.homeStarted()
         live[id] = Live(host, owner, chosen)
         Log.i(TAG, "widget $id shows $file live, ${width}x$height on display ${display.displayId}")
