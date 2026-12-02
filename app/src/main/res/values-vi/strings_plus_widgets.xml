@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: the user's widgets in other launchers (widgets/outside/). -->
+<resources>
+    <string name="outside_widget_label">tiện ích omalauncher</string>
+    <string name="outside_widget_description">Một tiện ích omalauncher của bạn, hiển thị trực tiếp với mô-đun Omalauncher+</string>
+    <string name="outside_widget_hint">trực tiếp với mô-đun Omalauncher+ · chạm để chọn tiện ích khác</string>
+    <string name="outside_widget_pick_title">tiện ích nào?</string>
+    <string name="outside_widget_none">Chưa có tiện ích: hãy thêm trên màn hình chính omalauncher trước.</string>
+    <string name="outside_widget_gone">tiện ích này không còn nữa</string>
+    <string name="outside_widget_loading">đang tải tiện ích…</string>
+</resources>

@@ -43,6 +43,9 @@ internal class LaunchTransition(
     /** For [closing]: where SystemUI's back preview left the window (CloseToHome.handoff), to start from there. */
     private val handoffRect: RectF? = null,
     private val handoffCorner: Float = 0f,
+    /** For [handoffRect]: the uptime by which SystemUI has stopped moving the window (it draws it in a little after the finger
+     * lets go); the closing starts no earlier, so the two never move it at once. */
+    private val handoffSettledAt: Long = 0L,
 ) : IRemoteTransition.Stub() {
     private val main = Handler(Looper.getMainLooper())
 
@@ -170,6 +173,7 @@ internal class LaunchTransition(
                 }
             },
         )
+        if (closing && handoffRect != null) animator.startDelay = max(0L, handoffSettledAt - android.os.SystemClock.uptimeMillis())
         animator.start()
     }
 

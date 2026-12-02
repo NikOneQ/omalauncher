@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: the animations page (AnimationsScreen). -->
+<resources>
+    <string name="anim_title">پویانمایی‌ها</string>
+    <string name="anim_settings_subtitle">باز شدن، بسته شدن، اشاره بازگشت</string>
+    <string name="anim_status_full">✓ پویانمایی کامل: خود لانچر باز و بسته شدن برنامه‌ها را نمایش می‌دهد</string>
+    <string name="anim_status_simple">فقط پویانمایی ساده: برای پویانمایی کامل، پل سیستمی Omalauncher+ را در Vector روشن کنید</string>
+    <string name="anim_open_title">باز و بسته کردن برنامه‌ها</string>
+    <string name="anim_open_hint">اینکه برنامه چطور از نمادش بیرون می‌آید و به آن برمی‌گردد</string>
+    <string name="anim_ios_hint">فنر نرم با جهش، صفحه اصلی عقب می‌رود، تیره و تار می‌شود</string>
+    <string name="anim_coloros_hint">سریع و محکم، صفحه اصلی کمی کم‌نور و تار می‌شود</string>
+    <string name="anim_pixel_hint">فنر پرجهش، برنامه روی نماد پدیدار می‌شود، صفحه اصلی تار می‌شود</string>
+    <string name="anim_oneui_hint">بدون جهش از نماد بیرون می‌آید، مثل خود Samsung</string>
+    <string name="anim_fade_hint">برنامه روی صفحه اصلی پدیدار می‌شود و کمی بزرگ می‌شود</string>
+    <string name="anim_slide_hint">برنامه از پایین به بالا می‌لغزد</string>
+    <string name="anim_system_style_hint">پویانمایی خود Android</string>
+    <string name="anim_none_hint">برنامه‌ها فوراً باز و بسته می‌شوند</string>
+    <string name="anim_back_title">اشاره بازگشت</string>
+    <string name="anim_back_hint">پنجره برنامه هنگام کشیدن برای بازگشت زیر انگشت شماست، در همه برنامه‌ها</string>
+    <string name="anim_back_card">کارت</string>
+    <string name="anim_back_card_hint">به یک کارت کوچک می‌شود و انگشت را به پایین دنبال می‌کند</string>
+    <string name="anim_back_slide">لغزش</string>
+    <string name="anim_back_slide_hint">از لبه دور می‌شود و تقریباً کوچک نمی‌شود</string>
+    <string name="anim_back_subtle">ملایم</string>
+    <string name="anim_back_subtle_hint">لمسی سبک، پنجره به‌سختی حرکت می‌کند</string>
+    <string name="anim_back_follow">دنبال‌کردن</string>
+    <string name="anim_back_follow_hint">درست زیر انگشت می‌ماند</string>
+    <string name="anim_back_strength">شدت</string>
+    <string name="anim_system_title">سیستم</string>
+    <string name="anim_system_hint">پس از تغییر یک ماژول Vector یا وقتی چیزی گیر کرده است؛ root لازم است</string>
+    <string name="anim_restart_systemui">راه‌اندازی دوباره System UI</string>
+    <string name="anim_restart_systemui_message">نوار وضعیت، اشاره‌ها و اعلان‌ها چند ثانیه ناپدید می‌شوند و برمی‌گردند.</string>
+    <string name="anim_restart_launcher">راه‌اندازی دوباره لانچر</string>
+    <string name="anim_restart_launcher_message">لانچر و هرچه در Linux آن اجرا می‌شود متوقف می‌شود و لانچر دوباره باز می‌شود.</string>
+    <string name="anim_soft_reboot">راه‌اندازی دوباره نرم</string>
+    <string name="anim_soft_reboot_message">همه برنامه‌ها دوباره راه‌اندازی می‌شوند، مثل خاموش و روشن کردن گوشی، اما سریع‌تر، و هسته و root سر جایشان می‌مانند.</string>
+    <string name="anim_restart_confirm">راه‌اندازی دوباره</string>
+    <string name="anim_restart_failed">انجام نشد: root لازم است. در مدیر root به Omalauncher+ اجازه بدهید.</string>
+</resources>

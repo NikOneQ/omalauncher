@@ -88,6 +88,17 @@ class LangTest {
         return el.props["text"]!!(Env.root(host)).toString()
     }
 
+    /** A list literal that isn't constant hands over its items, to be read one by one like a model's at: [x, y, z]. */
+    @Test fun listLiteralsKeepTheirItems() {
+        val p = Compiler.compile("widget \"t\" {\nstate x = 3\nText { text: [1, x, x * 2] }\nText { text: [1, 2] }\n}")
+        val env = Env.root(TestHost(p))
+        val (live, fixed) = p.root.map { (it as WNode.Element).props.getValue("text") }
+        assertEquals(listOf(1.0, 3.0, 6.0), live.items!!.map { it.num(env, 0.0) })
+        assertEquals("[1, 3, 6]", live(env).toString())
+        assertNull(fixed.items)
+        assertNotNull(fixed.const)
+    }
+
     private fun compileError(src: String): String =
         try {
             Compiler.compile(src)
@@ -847,9 +858,12 @@ class LangTest {
             host.budget.eval(ev, Env.root(host))
             return (System.nanoTime() - started) / 1_000_000
         }
-        // A text long enough that one match takes a while, on this machine, but gives up on its own.
-        while (timed() < 60) host.slots[0] = Num((host.slots[0] as Num).v + 4)
-        host.slots[1] = Num(40.0)
+        // A text long enough that one match takes a while, on this machine, but gives up on its own. The faster of two
+        // runs, so the first one's warm-up (class loading, the regex thread) on a slow runner doesn't pass for it.
+        while (minOf(timed(), timed()) < 60)host.slots[0] = Num((host.slots[0] as Num).v + 4)
+        // Far more than the second of matches needed: once the JIT compiles the regex engine, a match can take a
+        // fraction of what it took above, and 40 of them finished in time on CI.
+        host.slots[1] = Num(400.0)
         val started = System.nanoTime()
         try {
             host.budget.eval(ev, Env.root(host))
@@ -857,7 +871,7 @@ class LangTest {
         } catch (e: WidgetError) {
             assertTrue(e.message, e.message!!.contains("in all in one update"))
         }
-        // Over 40 times 60 ms before.
+        // Over 400 times 60 ms before.
         assertTrue((System.nanoTime() - started) / 1_000_000 < 1800)
         // The pattern isn't refused, and the next update has its own allowance.
         host.slots[1] = Num(1.0)
@@ -1058,6 +1072,12 @@ class LangTest {
         assertTrue(compileError("widget {\n meta { owl: 6 }\n Text { text: 1; onTap: share(\"x\") } }").contains("share needs owl 7"))
     }
 
+    @Test fun terminalShowsTheWindowAProcessRunsIn() {
+        Compiler.compile("widget {\n meta { owl: 28 }\n state pid = 42\n Text { text: 1; onTap: { terminal(\"claude --resume x\", \"claude\", pid); terminal(\"btop\") } } }")
+        assertTrue(compileError("widget {\n meta { owl: 27 }\n Text { text: 1; onTap: terminal(\"claude\", \"claude\", 42) } }").contains("needs owl 28"))
+        Compiler.compile("widget {\n meta { owl: 27 }\n Text { text: 1; onTap: terminal(\"btop\", \"btop\") } }")
+    }
+
     @Test fun hapticStrength() {
         Compiler.compile("widget {\n meta { owl: 23 }\n state feel = \"light\"\n Text { text: 1; onTap: { haptic(\"light\"); haptic(\"strong\"); haptic(feel); haptic() } } }")
         assertTrue(compileError("widget {\n meta { owl: 23 }\n Text { text: 1; onTap: haptic(\"hard\") } }").contains("haptic takes light, medium, strong"))
@@ -1119,6 +1139,10 @@ class LangTest {
         for (old in listOf("source d = android.drawer\n Text { text: 1 }", "Text { text: 1; onTap: appAction(\"pin\", \"l:foot\") }", "Text { text: 1; onTap: workApps(\"pause\") }")) {
             assertTrue(compileError("widget {\n meta { owl: 10 }\n $old }").contains("needs owl 11"))
         }
+        // Changing an owl app by talking to the agent in Voice came later; from a.actions it needs nothing newer.
+        val voice = "widget {\n meta { owl: 26 }\n Text { text: 1; onTap: appAction(\"voice\", \"o:x.owl\") } }"
+        Compiler.compile(voice)
+        assertTrue(compileError(voice.replace("owl: 26", "owl: 25")).contains("owl 26"))
     }
 
     @Test fun chunkMakesRows() {
@@ -1377,6 +1401,21 @@ class LangTest {
         assertTrue(compileError(src.replace(" Text {", " every 1m { calendar(\"request\") }\n Text {")).contains("not in a trigger"))
         assertTrue(compileError(src.replace(" source agenda = android.calendar\n", "").replace("agenda.granted", "true")).contains("declare it"))
         assertEquals(listOf("sees calendar event titles, times and locations; check nothing sends them elsewhere"), Review.risks(p.commands).map { it.removePrefix("command ").substringBefore(": ") })
+    }
+
+    @Test fun bluetoothBatteryAskedForOnATap() {
+        val src = "widget {\n meta { owl: 25 }\n source v = android.volume\n Text { text: v.output.battery != null ? \"${'$'}{v.output.name} · ${'$'}{v.output.battery}%\" : v.output.name; onTap: volume(\"request\") } }"
+        val p = Compiler.compile(src)
+        val host = TestHost(p)
+        (p.root.single() as WNode.Element).handlers["onTap"]!!.run(Env.root(host), listOf(Num(0.0), Num(0.0)))
+        assertEquals(listOf("volume request"), host.actions)
+        assertTrue(compileError(src.replace("owl: 25", "owl: 24")).contains("owl 25"))
+        // The permission dialog only for a tap, and for a source that reads what it allows.
+        for (h in listOf("onPress", "onRelease")) assertTrue(compileError(src.replace("onTap", h)).contains("put it in onTap"))
+        assertTrue(compileError(src.replace(" Text {", " every 1m { volume(\"request\") }\n Text {")).contains("not in a trigger"))
+        assertTrue(compileError("widget {\n meta { owl: 25 }\n Text { text: \"allow\"; onTap: volume(\"request\") } }").contains("x.output.granted"))
+        // The rest of volume(...) works anywhere, as before.
+        Compiler.compile("widget {\n meta { owl: 12 }\n source v = android.volume\n every 1m { volume(\"up\") }\n Text { text: \"v\"; onPress: volume(50) } }")
     }
 
     @Test fun airpodsAskedForOnATap() {
@@ -2138,6 +2177,27 @@ class LangTest {
         return "a=${host.slots[0]} b=${host.slots[1]} c=${host.slots[2]}" + host.actions.joinToString("") { "; $it" }
     }
 
+    @Test fun aHandlerThatRunsOutOfStackOrMemoryIsReported() {
+        // Writing a list of lists thousands deep compares it level by level; an Error from a tap ended the launcher.
+        val p = Compiler.compile("widget {\n $owl9\n state a = 0\n onTap: { a = 1 }\n Text { text: a } }")
+        for (error in listOf(StackOverflowError(), OutOfMemoryError())) {
+            val reports = ArrayList<String>()
+            val host =
+                object : Host by TestHost(p) {
+                    override fun write(
+                        slot: Int,
+                        value: Value,
+                    ) = throw error
+
+                    override fun report(message: String) {
+                        reports += message
+                    }
+                }
+            p.onTap!!.run(Env.root(host), listOf(Num(5.0), Num(7.0)))
+            assertEquals(1, reports.size)
+        }
+    }
+
     @Test fun ifInHandlersChooses() {
         assertEquals("a=1 b=0 c=0", tap("{ if x < 6 { a = 1 } else { b = 1 } }"))
         assertEquals("a=0 b=1 c=0", tap("{ if x > 6 { a = 1 } else { b = 1 } }"))
@@ -2231,6 +2291,22 @@ class LangTest {
         assertTrue(compileError("widget \"t\" {\n strings { en { a: \"a\" } }\n Text { text: str.a }\n}").contains("owl 16"))
         val warned = Compiler.compile("widget \"t\" {\n meta { owl: 16 }\n strings { en { a: \"a\"; b: \"b\" } id { a: \"x\" } }\n Text { text: str.a }\n}", "en").warnings
         assertEquals(listOf("3:2: id has no b, so those show in English"), warned)
+    }
+
+    @Test fun rightToLeftOnlyWithThatLanguagesStringsFromOwl27() {
+        fun rtl(level: Int, sets: String, language: String, kind: String = "widget \"t\"") =
+            Compiler.compile("$kind {\n meta { owl: $level }\n strings { en { a: \"a\" } $sets }\n Text { text: str.a }\n}", language).rtl
+        assertTrue(rtl(27, "ar { a: \"ا\" }", "ar"))
+        assertTrue(rtl(27, "fa { a: \"ا\" }", "fa", "app \"t\""))
+        assertTrue(rtl(27, "ar { a: \"ا\" }", "ar", "panel \"t\""))
+        assertTrue(rtl(27, "ar { a: \"ا\" }", "ar", "strip \"t\""))
+        // Made before owl 27, never seen mirrored: as it was.
+        assertFalse(rtl(26, "ar { a: \"ا\" }", "ar"))
+        // No set for the phone's language: English text, left to right.
+        assertFalse(rtl(27, "ar { a: \"ا\" }", "fa"))
+        assertFalse(rtl(27, "", "ar"))
+        assertFalse(rtl(27, "de { a: \"ä\" }", "de"))
+        assertFalse(Compiler.compile("widget {\n meta { owl: 27 }\n Text { text: 1 }\n}", "ar").rtl)
     }
 
     @Test fun lockHoldsTheHomeScreenStill() {

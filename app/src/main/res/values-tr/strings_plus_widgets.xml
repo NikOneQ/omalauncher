@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: the user's widgets in other launchers (widgets/outside/). -->
+<resources>
+    <string name="outside_widget_label">omalauncher widget\'ı</string>
+    <string name="outside_widget_description">omalauncher widget\'larınızdan biri, Omalauncher+ modülüyle canlı</string>
+    <string name="outside_widget_hint">Omalauncher+ modülüyle canlı · başka birini seçmek için dokunun</string>
+    <string name="outside_widget_pick_title">hangi widget?</string>
+    <string name="outside_widget_none">Henüz widget yok: önce omalauncher ana ekranına ekleyin.</string>
+    <string name="outside_widget_gone">bu widget artık yok</string>
+    <string name="outside_widget_loading">widget\'lar yükleniyor…</string>
+</resources>

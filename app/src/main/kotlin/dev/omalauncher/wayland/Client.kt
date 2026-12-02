@@ -62,6 +62,12 @@ class Client(
     private val fd: Int,
 ) {
     val objects = HashMap<Int, Resource>()
+
+    /**
+     * The connected program's process id, from the socket (SO_PEERCRED); 0 if it can't be read. Linux runs under proot
+     * without a pid namespace, so it's the id the guest's own /proc and tools show.
+     */
+    val pid: Int by lazy { Native.peerPid(fd).coerceAtLeast(0) }
     private val fds = ArrayDeque<Int>()
 
     /**

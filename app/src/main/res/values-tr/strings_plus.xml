@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: moving Omalauncher's data in, and Android's wallpaper following the background. -->
+<resources>
+    <string name="plus_move_title">her şeyi omalauncher\'dan taşı</string>
+    <string name="plus_move_subtitle">widget\'lar, ana ekran, görünüm, temalar ve Linux, root ile</string>
+    <string name="plus_move_confirm_title">omalauncher\'dan taşınsın mı?</string>
+    <string name="plus_move_confirm_message">Bu launcher\'ın verilerinin yerine Omalauncher\'ınkiler gelir: widget\'lar, ana ekran, görünüm, temalar ve Linux\'un tamamı. Kopyalama sürerken iki launcher da durur, büyük bir Linux için birkaç dakika, sonra bu launcher yeniden açılır. Omalauncher kendi kopyasını korur.</string>
+    <string name="plus_move_confirm">taşı</string>
+    <string name="plus_move_waiting">root bekleniyor…</string>
+    <string name="plus_move_no_root">Başka bir uygulamanın verilerini okumak için root gerekir ve su root olarak yanıt vermedi. Root yöneticinde bu launcher\'a izin ver ve tekrar dene.</string>
+    <string name="plus_move_notice_moving">Her şey Omalauncher\'dan taşınıyor… Bittiğinde launcher yeniden açılır.</string>
+    <string name="plus_move_notice_done">Taşındı: widget\'lar, ana ekran, görünüm, temalar ve Linux artık burada.</string>
+    <string name="plus_move_notice_failed">Omalauncher\'dan taşıma başarısız oldu; iki launcher\'ın verileri de olduğu gibi duruyor.</string>
+    <string name="style_wallpaper_sync">android\'in duvar kâğıdıyla aynı</string>
+    <string name="style_animations">animasyonlar</string>
+    <string name="style_animation">uygulama açılışı</string>
+    <string name="style_animation_ios">ios</string>
+    <string name="style_animation_coloros">coloros</string>
+    <string name="style_animation_pixel">pixel</string>
+    <string name="style_animation_oneui">one ui (orijinal)</string>
+    <string name="style_animation_fade">solma</string>
+    <string name="style_animation_slide">kaydırma</string>
+    <string name="style_animation_system">sistem</string>
+    <string name="style_animation_none">yok</string>
+    <string name="style_animation_speed">hız</string>
+    <string name="style_animation_corners">köşeler</string>
+    <string name="style_animation_module">Omalauncher+ KernelSU modülüyle tam oynar; modül yoksa basit bir büyüme</string>
+    <string name="style_animation_blur">bulanıklık</string>
+    <string name="style_animation_back_preview">pencere her uygulamada parmağı izler</string>
+</resources>

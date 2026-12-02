@@ -181,7 +181,8 @@ class WidgetServices(
     /** What's playing on the phone. */
     val media = Media(context)
     private val notifications = Notifications(context, media, ::profileKind)
-    private val volume = Volume(context)
+    /** android.volume and volume(...); volume("request") asks the activity in front for Bluetooth, for the battery. */
+    val volume = Volume(context)
     private val alarm = Alarm(context)
     private val modes = Modes(context)
     private val sim = Sim(context)
@@ -539,8 +540,14 @@ class WidgetServices(
             },
         )
 
-    /** One app as `android.drawer` and `android.strip` list them; see [drawer]. */
-    private fun appValue(hit: AppHit): Value {
+    /**
+     * One app as `android.drawer` and `android.strip` list them; see [drawer]. [voice] is the session's canTalk, asked
+     * once for the whole list: it asks the package manager, which took long enough per app to freeze home.
+     */
+    private fun appValue(
+        hit: AppHit,
+        voice: Boolean,
+    ): Value {
         val dot = hit.hasDot
         return Obj(
             mapOf(
@@ -558,7 +565,8 @@ class WidgetServices(
                 // Whether `icon` draws anything: its silhouette, with monochrome icons. Without one, the drawer shows the initials.
                 "hasIcon" to bool(appIconOf(runtime, hit.key, LauncherStyle.monochromeIcons) != null),
                 "initials" to Str(initials(hit.label)),
-                "actions" to Lst(hit.actionWords().map(::Str)),
+                // Voice's only with someone to talk to and a way to hear the user (owl 26).
+                "actions" to Lst(hit.actionWords(voice = voice).map(::Str)),
                 "score" to Num(Math.round(runtime.usage.score(hit.key) * 10.0) / 10.0),
                 "last" to (runtime.usage.last(hit.key)?.let { Num((it / 1000).toDouble()) } ?: Null),
             ),
@@ -575,9 +583,10 @@ class WidgetServices(
     private fun strip(): Value {
         // Not before every kind of app is listed: the ones missing would push in as their kind arrived.
         val apps = if (runtime.appsListed) recentApps(runtime, STRIP_APPS) else emptyList()
+        val voice = runtime.voice.canTalk
         return Obj(
             mapOf(
-                "apps" to Lst(apps.map(::appValue)),
+                "apps" to Lst(apps.map { appValue(it, voice) }),
                 "vertical" to bool(runtime.widgets.stripVertical),
                 "monochrome" to bool(LauncherStyle.monochromeIcons),
                 "bare" to bool(LauncherStyle.bareAppIcons),
@@ -605,7 +614,8 @@ class WidgetServices(
             runtime.widgets.apps().sortedBy { it.name.lowercase() }.map { AppHit.Owl(it) } + runtime.linuxApps.apps.map { AppHit.Linux(it) } +
                 apps.shortcuts.filter { !it.work }.map { AppHit.Shortcut(it) } + apps.apps.filter { !it.work }.map { AppHit.Android(it) } +
                 apps.shortcuts.filter { it.work }.map { AppHit.Shortcut(it) } + apps.apps.filter { it.work }.map { AppHit.Android(it) }
-        val list = hits.take(Builtins.MAX_LIST).map(::appValue)
+        val voice = runtime.voice.canTalk
+        val list = hits.take(Builtins.MAX_LIST).map { appValue(it, voice) }
         val work = if (apps.workProfiles.isEmpty()) Null else Obj(mapOf("paused" to bool(apps.workProfiles.any { apps.paused(it) })))
         return Obj(mapOf("apps" to Lst(list), "linux" to Str(linuxWord(runtime.bootstrap.state.value)), "monochrome" to bool(LauncherStyle.monochromeIcons), "work" to work, "updates" to Num((runtime.updates.pending?.count ?: 0).toDouble())))
     }
@@ -632,7 +642,7 @@ class WidgetServices(
         val voltage = intent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1)?.takeIf { it > 0 }?.let { it / 1000.0 }
         // Hidden extras most phones fill in while plugged in, in µA and µV, and 0 otherwise.
         fun charger(name: String) = intent?.getIntExtra(name, 0)?.takeIf { it > 0 && !onBattery }
-        val chargeTime = if (Build.VERSION.SDK_INT >= 28) manager?.computeChargeTimeRemaining()?.takeIf { it >= 0 } else null
+        val chargeTime = manager?.computeChargeTimeRemaining()?.takeIf { it >= 0 }
         fun num(v: Number?) = v?.let { Num(it.toDouble()) } ?: Null
         return Obj(
             mapOf(
@@ -678,7 +688,8 @@ class WidgetServices(
         }
         when (name) {
             // Named after the command (btop, dua, ...) unless the widget passes a name.
-            "terminal" -> runtime.terminal("$arg; exec bash", args.getOrNull(1)?.toString() ?: arg.substringBefore(' '))
+            // With a pid, the window it runs in comes to the front if one is open (owl 28).
+            "terminal" -> runtime.terminal("$arg; exec bash", args.getOrNull(1)?.toString() ?: arg.substringBefore(' '), runs = (args.getOrNull(2) as? Num)?.v?.toInt())
             "app" -> runtime.launch(arg)
             // Any scheme an app handles: tel:, geo:, mailto:, ... One nothing handles mustn't crash the launcher.
             "url" -> if (!context.openUrl(arg)) Toast.makeText(context, context.getString(R.string.widgets_no_app_opens, arg), Toast.LENGTH_SHORT).show()
@@ -793,6 +804,9 @@ class WidgetServices(
                 ShellResult("", "too many redirects", -1)
             } catch (e: IOException) {
                 ShellResult("", listOfNotNull(e.message ?: e.toString(), LocalNetwork.hint(context, url)).joinToString("; "), -1)
+            } catch (e: IllegalArgumentException) {
+                // A header Android won't send: an empty name, a line break or a control character in one.
+                ShellResult("", "a header can't be sent: ${e.message ?: e}", -1)
             }
         }
 

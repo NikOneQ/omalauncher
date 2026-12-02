@@ -26,6 +26,9 @@ import de.robv.android.xposed.XposedBridge;
  * setBackToLauncherCallback does for the phone's launcher once its binder caller's permission is checked. While
  * Omalauncher+ is the home app and registered, One UI Home's own registration is skipped so it doesn't take the gesture
  * back. Every failure leaves SystemUI as it was.
+ *
+ * The module's own settings (Prefs, from its app) can turn either off; and when another app becomes home, both are taken
+ * out again and the registry gets back what it had, so another launcher never plays Omalauncher+'s animations.
  */
 final class SystemUi {
     private static final String TAG = "OmaPlusBack: ";
@@ -41,7 +44,19 @@ final class SystemUi {
     private static volatile Object closeFilter;
     private static volatile Context context;
     private static volatile boolean registered;
+    /** Omalauncher+'s runner in the registry, and what was there before it (the phone's launcher's), to put back. */
+    private static volatile Object ourRunner;
+    private static volatile Object previousRunner;
+    /** Sent by Android when the default home app (or another preferred app) changes. */
+    private static final String PREFERRED_CHANGED = "android.intent.action.ACTION_PREFERRED_ACTIVITY_CHANGED";
     private static final Handler main = new Handler(Looper.getMainLooper());
+    /** Settings and provider calls, one at a time, off SystemUI's main thread. */
+    private static Handler worker;
+
+    static void background(Runnable r) {
+        Handler w = worker;
+        if (w != null) w.post(r);
+    }
 
     private SystemUi() {}
 
@@ -78,7 +93,7 @@ final class SystemUi {
                 protected void beforeHookedMethod(MethodHookParam param) {
                     try {
                         // Another launcher (One UI Home) registering: kept out while Omalauncher+ is home and has its own in.
-                        if (registered && omalauncherIsHome()) {
+                        if (registered && ourRunner != null && omalauncherIsHome()) {
                             XposedBridge.log(TAG + "kept " + PKG + "'s back animation over another launcher's");
                             param.setResult(null);
                         }
@@ -130,19 +145,31 @@ final class SystemUi {
         Context ctx = (Context) owner.getClass().getMethod("getContext").invoke(owner);
         if (ctx == null) return;
         context = ctx;
-        BroadcastReceiver receiver = new BroadcastReceiver() {
+        android.os.HandlerThread thread = new android.os.HandlerThread("OmaPlusPrefs");
+        thread.start();
+        worker = new Handler(thread.getLooper());
+        // Omalauncher+ (re)started: its binders are new, so register them again.
+        ctx.registerReceiver(new BroadcastReceiver() {
             @Override
             public void onReceive(Context c, Intent intent) {
-                main.postDelayed(SystemUi::fetch, 500);
+                worker.postDelayed(() -> sync(true), 500);
+            }
+        }, new IntentFilter(READY), Context.RECEIVER_EXPORTED);
+        // The module's settings changed, or another app became home.
+        BroadcastReceiver changed = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context c, Intent intent) {
+                worker.postDelayed(() -> sync(false), PREFERRED_CHANGED.equals(intent.getAction()) ? 300 : 0);
             }
         };
-        ctx.registerReceiver(receiver, new IntentFilter(READY), Context.RECEIVER_EXPORTED);
+        ctx.registerReceiver(changed, new IntentFilter(Prefs.CHANGED), Context.RECEIVER_EXPORTED);
+        ctx.registerReceiver(changed, new IntentFilter(PREFERRED_CHANGED), Context.RECEIVER_EXPORTED);
         // Omalauncher+ may be up already (SystemUI restarted under it).
-        main.postDelayed(SystemUi::fetch, 3000);
-        XposedBridge.log(TAG + "listening for " + READY);
+        worker.postDelayed(() -> sync(true), 3000);
+        XposedBridge.log(TAG + "listening for " + READY + " and " + Prefs.CHANGED);
     }
 
-    private static boolean omalauncherIsHome() {
+    static boolean omalauncherIsHome() {
         Context ctx = context;
         if (ctx == null) return false;
         Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
@@ -150,34 +177,108 @@ final class SystemUi {
         return r != null && r.activityInfo != null && PKG.equals(r.activityInfo.packageName);
     }
 
-    /** Asks Omalauncher+ for its back animation and registers it. */
-    private static void fetch() {
+    /**
+     * Brings SystemUI in line with the settings and the home app, on the worker thread: the back preview's settings read
+     * again; Omalauncher+'s back to home and closing registered while it's home and they're on, taken out otherwise.
+     * fresh: Omalauncher+ has new binders, so register them even if older ones are in.
+     */
+    static void sync(boolean fresh) {
         Context ctx = context;
         if (ctx == null || controller == null) return;
         try {
-            if (!omalauncherIsHome()) return;
+            Prefs.Values v = Prefs.load(ctx);
+            boolean home = omalauncherIsHome();
+            BackPreview.refreshNow(ctx, v, home);
+            // Only while Omalauncher+ is home: in the background Samsung freezes it, and a transition left to it waits.
+            boolean wantBack = home && v.backToHome, wantClose = home && v.closeToIcon;
+            if (!wantBack && ourRunner != null) unregisterBack();
+            if (!wantClose && closeFilter != null) removeClose();
+            boolean back = wantBack && (fresh || ourRunner == null);
+            boolean close = wantClose && (fresh || closeFilter == null);
+            if (back || close) fetch(back, close);
+        } catch (Throwable t) {
+            XposedBridge.log(TAG + "sync: " + t);
+        }
+    }
+
+    /** Asks Omalauncher+ for its back and closing animations and registers those asked for. */
+    private static void fetch(boolean back, boolean close) {
+        Context ctx = context;
+        if (ctx == null || controller == null) return;
+        try {
             Bundle b = ctx.getContentResolver().call(PROVIDER, "backToHome", null, null);
             if (b == null) {
                 XposedBridge.log(TAG + PKG + " gave no back animation");
                 return;
             }
-            IBinder callback = b.getBinder("callback");
-            IBinder runner = b.getBinder("runner");
-            if (callback == null || runner == null) return;
-            Object cb = asInterface("android.window.IOnBackInvokedCallback$Stub", callback);
-            Object rn = asInterface("android.view.IRemoteAnimationRunner$Stub", runner);
-            register(cb, rn);
-            registered = true;
-            // The back preview's settings and backdrop, ready before the first gesture.
-            BackPreview.refreshConfig(ctx);
-            callback.linkToDeath(() -> registered = false, 0);
-            IBinder close = b.getBinder("close");
-            if (close != null) registerClose(close);
+            if (back) {
+                IBinder callback = b.getBinder("callback");
+                IBinder runner = b.getBinder("runner");
+                if (callback != null && runner != null) {
+                    Object cb = asInterface("android.window.IOnBackInvokedCallback$Stub", callback);
+                    Object rn = asInterface("android.view.IRemoteAnimationRunner$Stub", runner);
+                    register(cb, rn);
+                    registered = true;
+                    callback.linkToDeath(() -> registered = false, 0);
+                }
+            }
+            IBinder closing = b.getBinder("close");
+            if (close && closing != null) registerClose(closing);
         } catch (Throwable t) {
             Throwable c = t.getCause() != null ? t.getCause() : t;
             XposedBridge.log(TAG + "not registered: " + c);
             XposedBridge.log(c);
         }
+    }
+
+    /** Omalauncher+'s back to home out of the registry; what the phone's launcher had put there comes back. */
+    @SuppressWarnings("unchecked")
+    private static void unregisterBack() throws Exception {
+        Object owner = controller;
+        if (owner == null) return;
+        Object registry = field(owner, "mShellBackAnimationRegistry");
+        run(field(owner, "mShellExecutor"), () -> {
+            try {
+                SparseArray<Object> defs = (SparseArray<Object>) field(registry, "mAnimationDefinition");
+                Object ours = ourRunner;
+                if (ours != null && defs.get(TYPE_RETURN_TO_HOME) == ours) {
+                    if (previousRunner != null) defs.put(TYPE_RETURN_TO_HOME, previousRunner);
+                    else defs.remove(TYPE_RETURN_TO_HOME);
+                    supportedChanged(registry);
+                }
+                ourRunner = null;
+                registered = false;
+                XposedBridge.log(TAG + "back to home is Android's again");
+            } catch (Throwable t) {
+                XposedBridge.log(TAG + "back to home not taken out: " + t);
+            }
+        });
+    }
+
+    private static void supportedChanged(Object registry) throws Exception {
+        Field changed = registry.getClass().getDeclaredField("mSupportedAnimatorsChanged");
+        changed.setAccessible(true);
+        changed.setBoolean(registry, true);
+        Method update = registry.getClass().getDeclaredMethod("updateSupportedAnimators");
+        update.setAccessible(true);
+        update.invoke(registry);
+    }
+
+    /** Omalauncher+'s closing filter out of the shell's. */
+    @SuppressWarnings("unchecked")
+    private static void removeClose() throws Exception {
+        Object handler = remoteHandler;
+        Object pair = closeFilter;
+        if (handler == null || pair == null) return;
+        run(field(handler, "mMainExecutor"), () -> {
+            try {
+                ((java.util.ArrayList<Object>) field(handler, "mFilters")).remove(pair);
+                if (closeFilter == pair) closeFilter = null;
+                XposedBridge.log(TAG + "apps closing to home are Android's again");
+            } catch (Throwable t) {
+                XposedBridge.log(TAG + "close filter not taken out: " + t);
+            }
+        });
     }
 
     /**
@@ -199,13 +300,13 @@ final class SystemUi {
         Object executor = field(owner, "mShellExecutor");
         Runnable put = () -> {
             try {
-                ((SparseArray<Object>) field(registry, "mAnimationDefinition")).put(TYPE_RETURN_TO_HOME, backRunner);
-                Field changed = registry.getClass().getDeclaredField("mSupportedAnimatorsChanged");
-                changed.setAccessible(true);
-                changed.setBoolean(registry, true);
-                Method update = registry.getClass().getDeclaredMethod("updateSupportedAnimators");
-                update.setAccessible(true);
-                update.invoke(registry);
+                SparseArray<Object> defs = (SparseArray<Object>) field(registry, "mAnimationDefinition");
+                Object was = defs.get(TYPE_RETURN_TO_HOME);
+                // The phone's launcher's, kept to put back; not an older one of Omalauncher+'s.
+                if (was != ourRunner) previousRunner = was;
+                defs.put(TYPE_RETURN_TO_HOME, backRunner);
+                ourRunner = backRunner;
+                supportedChanged(registry);
                 XposedBridge.log(TAG + "back to home now plays in " + PKG);
             } catch (Throwable t) {
                 XposedBridge.log(TAG + "registry not updated: " + t);
@@ -288,7 +389,36 @@ final class SystemUi {
         }
     }
 
-    private static Object field(Object o, String name) throws Exception {
+    /** Omalauncher+'s closing is in the shell's filters: it gets the preview's handoff and plays the closing. */
+    /** A launcher's animation for back to home is in WMShell's registry: Android plays it, not the preview. */
+    @SuppressWarnings("unchecked")
+    static boolean homeAnimated() {
+        try {
+            Object registry = field(controller, "mShellBackAnimationRegistry");
+            return ((SparseArray<Object>) field(registry, "mAnimationDefinition")).get(TYPE_RETURN_TO_HOME) != null;
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
+    static boolean omalauncherCloses() {
+        return closeFilter != null;
+    }
+
+    static Object remoteHandler() {
+        return remoteHandler;
+    }
+
+    /** On the shell's main thread, where the transition filters are read. */
+    static void onShell(Object handler, Runnable r) {
+        try {
+            run(field(handler, "mMainExecutor"), r);
+        } catch (Throwable t) {
+            XposedBridge.log(TAG + "not on the shell: " + t);
+        }
+    }
+
+    static Object field(Object o, String name) throws Exception {
         for (Class<?> k = o.getClass(); k != null; k = k.getSuperclass()) {
             try {
                 Field f = k.getDeclaredField(name);

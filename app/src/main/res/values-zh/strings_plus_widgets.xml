@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: the user's widgets in other launchers (widgets/outside/). -->
+<resources>
+    <string name="outside_widget_label">omalauncher 小部件</string>
+    <string name="outside_widget_description">你的一个 omalauncher 小部件，配合 Omalauncher+ 模块实时显示</string>
+    <string name="outside_widget_hint">配合 Omalauncher+ 模块实时显示 · 点按以选择其他</string>
+    <string name="outside_widget_pick_title">哪个小部件？</string>
+    <string name="outside_widget_none">还没有小部件：请先在 omalauncher 主屏幕上添加。</string>
+    <string name="outside_widget_gone">这个小部件已不存在</string>
+    <string name="outside_widget_loading">正在加载小部件…</string>
+</resources>

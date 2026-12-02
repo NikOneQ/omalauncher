@@ -148,6 +148,37 @@
         <!-- Asks before an app pins a shortcut to home (ShortcutManager.requestPinShortcut); browsers only install
              websites when the home app has this. Its own task, so the system's CLEAR_TASK never touches home's,
              gone once left. Not exported: the system starts it, and other apps have no reason to. -->
+        <!-- Omalauncher+: the user's widgets in other launchers' widget lists; live through the Vector module (widgets/outside/). -->
+        <receiver
+            android:name=".widgets.outside.OutsideWidgetProvider"
+            android:exported="true"
+            android:label="@string/outside_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/outside_widget_info" />
+        </receiver>
+
+        <activity
+            android:name=".widgets.outside.OutsideWidgetPicker"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Omalauncher.Dialog">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- Live tiles for the module in another launcher: answers only for this app's own Android widgets. -->
+        <provider
+            android:name=".widgets.outside.LiveWidgetsProvider"
+            android:authorities="${applicationId}.livewidgets"
+            android:exported="true" />
+
         <activity
             android:name=".PinShortcutActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"

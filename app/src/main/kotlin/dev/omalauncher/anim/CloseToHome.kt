@@ -22,6 +22,9 @@ import dev.omalauncher.ui.LauncherStyle
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 object CloseToHome {
     private const val TAG = "CloseToHome"
+
+    /** How long SystemUI's back preview goes on drawing the window in after the finger lets go (BackPreview.released: 110 ms). */
+    private const val PREVIEW_SETTLE_MS = 120L
     private var context: Context? = null
 
     /**
@@ -68,9 +71,11 @@ object CloseToHome {
                 val held = handoff?.takeIf { it.fresh }
                 handoff = null
                 Log.i(TAG, "app closing to home, as $key, from ${if (held != null) "the back preview" else "the full screen"}")
-                // From under the finger the window is already on its way: the rest goes quicker.
-                val pace = if (held != null) speed * 1.35f else speed
-                LaunchTransition(null, style, pace, corner, ctx.packageName, density, blur, closing = true, handoffRect = held?.rect, handoffCorner = held?.cornerPx ?: 0f)
+                // At the style's own speed, as an app handing back to Android closes (BackToHome): sped up it looked rushed.
+                LaunchTransition(
+                    null, style, speed, corner, ctx.packageName, density, blur, closing = true,
+                    handoffRect = held?.rect, handoffCorner = held?.cornerPx ?: 0f, handoffSettledAt = (held?.at ?: 0L) + PREVIEW_SETTLE_MS,
+                )
                     .startAnimation(token, info, t, finishCallback)
             }
 

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: the animations page (AnimationsScreen). -->
+<resources>
+    <string name="anim_title">hiệu ứng</string>
+    <string name="anim_settings_subtitle">mở, đóng, cử chỉ quay lại</string>
+    <string name="anim_status_full">✓ hiệu ứng đầy đủ: launcher tự chạy hiệu ứng mở và đóng ứng dụng</string>
+    <string name="anim_status_simple">chỉ có hiệu ứng đơn giản: hãy bật cầu nối hệ thống Omalauncher+ trong Vector để có hiệu ứng đầy đủ</string>
+    <string name="anim_open_title">mở và đóng ứng dụng</string>
+    <string name="anim_open_hint">cách ứng dụng mọc ra từ biểu tượng và bay trở lại vào đó</string>
+    <string name="anim_ios_hint">lò xo mềm có nảy, màn hình chính lùi lại, tối đi và mờ đi</string>
+    <string name="anim_coloros_hint">nhanh và dứt khoát, màn hình chính tối và mờ đi một chút</string>
+    <string name="anim_pixel_hint">lò xo nảy, ứng dụng hiện dần trên biểu tượng, màn hình chính mờ đi</string>
+    <string name="anim_oneui_hint">mọc ra từ biểu tượng không nảy, như của chính Samsung</string>
+    <string name="anim_fade_hint">ứng dụng hiện dần trên màn hình chính, lớn lên một chút</string>
+    <string name="anim_slide_hint">ứng dụng trượt lên từ dưới</string>
+    <string name="anim_system_style_hint">hiệu ứng của chính Android</string>
+    <string name="anim_none_hint">ứng dụng mở và đóng ngay lập tức</string>
+    <string name="anim_back_title">cử chỉ quay lại</string>
+    <string name="anim_back_hint">cửa sổ ứng dụng nằm dưới ngón tay khi bạn vuốt quay lại, trong mọi ứng dụng</string>
+    <string name="anim_back_card">thẻ</string>
+    <string name="anim_back_card_hint">thu nhỏ thành một thẻ và theo ngón tay xuống dưới</string>
+    <string name="anim_back_slide">trượt</string>
+    <string name="anim_back_slide_hint">rời khỏi cạnh, gần như không thu nhỏ</string>
+    <string name="anim_back_subtle">nhẹ</string>
+    <string name="anim_back_subtle_hint">chạm nhẹ, cửa sổ hầu như không di chuyển</string>
+    <string name="anim_back_follow">bám theo</string>
+    <string name="anim_back_follow_hint">nằm ngay dưới ngón tay</string>
+    <string name="anim_back_strength">độ mạnh</string>
+    <string name="anim_system_title">hệ thống</string>
+    <string name="anim_system_hint">sau khi đổi một mô-đun Vector hoặc khi có gì đó bị kẹt; cần root</string>
+    <string name="anim_restart_systemui">khởi động lại System UI</string>
+    <string name="anim_restart_systemui_message">Thanh trạng thái, cử chỉ và thông báo biến mất vài giây rồi quay lại.</string>
+    <string name="anim_restart_launcher">khởi động lại launcher</string>
+    <string name="anim_restart_launcher_message">Launcher và mọi thứ đang chạy trong Linux của nó dừng lại, rồi launcher mở lại.</string>
+    <string name="anim_soft_reboot">khởi động lại mềm</string>
+    <string name="anim_soft_reboot_message">Mọi ứng dụng khởi động lại, như sau khi tắt và bật điện thoại, nhưng nhanh hơn, và kernel cùng root vẫn giữ nguyên.</string>
+    <string name="anim_restart_confirm">khởi động lại</string>
+    <string name="anim_restart_failed">Không được: cần root. Hãy cho phép Omalauncher+ trong trình quản lý root.</string>
+</resources>

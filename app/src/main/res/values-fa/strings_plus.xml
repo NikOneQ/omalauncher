@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: moving Omalauncher's data in, and Android's wallpaper following the background. -->
+<resources>
+    <string name="plus_move_title">انتقال همه‌چیز از omalauncher</string>
+    <string name="plus_move_subtitle">ابزارک‌ها، صفحه اصلی، ظاهر، پوسته‌ها و Linux، با root</string>
+    <string name="plus_move_confirm_title">انتقال از omalauncher؟</string>
+    <string name="plus_move_confirm_message">داده‌های این لانچر با داده‌های Omalauncher جایگزین می‌شود: ابزارک‌ها، صفحه اصلی، ظاهر، پوسته‌ها و کل Linux. تا وقتی کپی انجام می‌شود هر دو لانچر متوقف می‌شوند، برای یک Linux بزرگ چند دقیقه، و بعد این لانچر دوباره باز می‌شود. Omalauncher نسخه خودش را نگه می‌دارد.</string>
+    <string name="plus_move_confirm">انتقال</string>
+    <string name="plus_move_waiting">در انتظار root…</string>
+    <string name="plus_move_no_root">برای خواندن داده‌های برنامه‌ای دیگر root لازم است و su با دسترسی root پاسخ نداد. در مدیر root به این لانچر اجازه بدهید و دوباره امتحان کنید.</string>
+    <string name="plus_move_notice_moving">در حال انتقال همه‌چیز از Omalauncher… وقتی تمام شد لانچر دوباره باز می‌شود.</string>
+    <string name="plus_move_notice_done">منتقل شد: ابزارک‌ها، صفحه اصلی، ظاهر، پوسته‌ها و Linux اکنون اینجا هستند.</string>
+    <string name="plus_move_notice_failed">انتقال از Omalauncher انجام نشد؛ داده‌های هر دو لانچر مثل قبل است.</string>
+    <string name="style_wallpaper_sync">مثل پس‌زمینه android</string>
+    <string name="style_animations">پویانمایی‌ها</string>
+    <string name="style_animation">باز شدن برنامه‌ها</string>
+    <string name="style_animation_ios">ios</string>
+    <string name="style_animation_coloros">coloros</string>
+    <string name="style_animation_pixel">pixel</string>
+    <string name="style_animation_oneui">one ui (اصلی)</string>
+    <string name="style_animation_fade">محوشدن</string>
+    <string name="style_animation_slide">لغزش</string>
+    <string name="style_animation_system">سیستم</string>
+    <string name="style_animation_none">هیچ</string>
+    <string name="style_animation_speed">سرعت</string>
+    <string name="style_animation_corners">گوشه‌ها</string>
+    <string name="style_animation_module">با ماژول KernelSU ‏Omalauncher+ کامل اجرا می‌شود؛ بدون آن، یک بزرگ‌شدن ساده</string>
+    <string name="style_animation_blur">تاری</string>
+    <string name="style_animation_back_preview">پنجره در همه برنامه‌ها انگشت را دنبال می‌کند</string>
+</resources>

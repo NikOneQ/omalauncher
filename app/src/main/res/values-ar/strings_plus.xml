@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: moving Omalauncher's data in, and Android's wallpaper following the background. -->
+<resources>
+    <string name="plus_move_title">نقل كل شيء من omalauncher</string>
+    <string name="plus_move_subtitle">الأدوات والشاشة الرئيسية والمظهر والسمات وLinux، باستخدام root</string>
+    <string name="plus_move_confirm_title">النقل من omalauncher؟</string>
+    <string name="plus_move_confirm_message">ستُستبدل بيانات هذا المشغّل ببيانات Omalauncher: الأدوات والشاشة الرئيسية والمظهر والسمات وLinux بالكامل. يتوقف المشغّلان أثناء النسخ، بضع دقائق لنظام Linux كبير، ثم يُفتح هذا المشغّل من جديد. يحتفظ Omalauncher بنسخته.</string>
+    <string name="plus_move_confirm">نقل</string>
+    <string name="plus_move_waiting">بانتظار root…</string>
+    <string name="plus_move_no_root">يلزم root لقراءة بيانات تطبيق آخر، ولم يستجب su بصلاحية root. اسمح لهذا المشغّل في مدير root ثم أعد المحاولة.</string>
+    <string name="plus_move_notice_moving">جارٍ نقل كل شيء من Omalauncher… يُفتح المشغّل من جديد عند الانتهاء.</string>
+    <string name="plus_move_notice_done">تم النقل: الأدوات والشاشة الرئيسية والمظهر والسمات وLinux موجودة هنا الآن.</string>
+    <string name="plus_move_notice_failed">تعذّر النقل من Omalauncher؛ بيانات المشغّلين كما كانت.</string>
+    <string name="style_wallpaper_sync">مثل خلفية android</string>
+    <string name="style_animations">الحركات</string>
+    <string name="style_animation">فتح التطبيقات</string>
+    <string name="style_animation_ios">ios</string>
+    <string name="style_animation_coloros">coloros</string>
+    <string name="style_animation_pixel">pixel</string>
+    <string name="style_animation_oneui">one ui (الأصلية)</string>
+    <string name="style_animation_fade">تلاشٍ</string>
+    <string name="style_animation_slide">انزلاق</string>
+    <string name="style_animation_system">النظام</string>
+    <string name="style_animation_none">بلا</string>
+    <string name="style_animation_speed">السرعة</string>
+    <string name="style_animation_corners">الزوايا</string>
+    <string name="style_animation_module">تعمل كاملة مع وحدة KernelSU الخاصة بـOmalauncher+؛ وبدونها تكبير بسيط</string>
+    <string name="style_animation_blur">التمويه</string>
+    <string name="style_animation_back_preview">النافذة تتبع الإصبع في كل التطبيقات</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: the animations page (AnimationsScreen). -->
+<resources>
+    <string name="anim_title">animasyonlar</string>
+    <string name="anim_settings_subtitle">açılış, kapanış, geri hareketi</string>
+    <string name="anim_status_full">✓ tam animasyonlar: uygulamaların açılıp kapanmasını launcher kendisi oynatır</string>
+    <string name="anim_status_simple">yalnızca basit animasyonlar: tam animasyonlar için Vector\'da Omalauncher+ sistem köprüsünü aç</string>
+    <string name="anim_open_title">uygulamaları açma ve kapama</string>
+    <string name="anim_open_hint">uygulamanın simgesinden nasıl çıkıp ona geri uçtuğu</string>
+    <string name="anim_ios_hint">zıplamalı yumuşak yay, ana ekran geri çekilir, kararır ve bulanıklaşır</string>
+    <string name="anim_coloros_hint">hızlı ve sıkı, ana ekran biraz kararır ve bulanıklaşır</string>
+    <string name="anim_pixel_hint">esnek yay, uygulama simgenin üstünde belirir, ana ekran bulanıklaşır</string>
+    <string name="anim_oneui_hint">simgeden zıplamadan çıkar, Samsung\'un kendisindeki gibi</string>
+    <string name="anim_fade_hint">uygulama ana ekranın üstünde biraz büyüyerek belirir</string>
+    <string name="anim_slide_hint">uygulama aşağıdan yukarı kayar</string>
+    <string name="anim_system_style_hint">Android\'in kendi animasyonu</string>
+    <string name="anim_none_hint">uygulamalar anında açılıp kapanır</string>
+    <string name="anim_back_title">geri hareketi</string>
+    <string name="anim_back_hint">geri kaydırırken uygulamanın penceresi parmağının altında, her uygulamada</string>
+    <string name="anim_back_card">kart</string>
+    <string name="anim_back_card_hint">bir karta küçülür ve parmağı aşağı izler</string>
+    <string name="anim_back_slide">kaydırma</string>
+    <string name="anim_back_slide_hint">kenardan uzaklaşır, neredeyse hiç küçülmez</string>
+    <string name="anim_back_subtle">hafif</string>
+    <string name="anim_back_subtle_hint">hafif bir dokunuş, pencere zar zor kıpırdar</string>
+    <string name="anim_back_follow">izle</string>
+    <string name="anim_back_follow_hint">tam parmağın altında kalır</string>
+    <string name="anim_back_strength">güç</string>
+    <string name="anim_system_title">sistem</string>
+    <string name="anim_system_hint">bir Vector modülünü değiştirdikten sonra ya da bir şey takıldığında; root gerekir</string>
+    <string name="anim_restart_systemui">System UI\'ı yeniden başlat</string>
+    <string name="anim_restart_systemui_message">Durum çubuğu, hareketler ve bildirimler birkaç saniyeliğine kaybolur ve geri gelir.</string>
+    <string name="anim_restart_launcher">launcher\'ı yeniden başlat</string>
+    <string name="anim_restart_launcher_message">Launcher ve Linux\'unda çalışan her şey durur, launcher yeniden açılır.</string>
+    <string name="anim_soft_reboot">yumuşak yeniden başlatma</string>
+    <string name="anim_soft_reboot_message">Telefonu kapatıp açmış gibi tüm uygulamalar yeniden başlar, ama daha hızlı ve çekirdek ile root yerinde kalır.</string>
+    <string name="anim_restart_confirm">yeniden başlat</string>
+    <string name="anim_restart_failed">Olmadı: root gerekiyor. Root yöneticinde Omalauncher+\'a izin ver.</string>
+</resources>

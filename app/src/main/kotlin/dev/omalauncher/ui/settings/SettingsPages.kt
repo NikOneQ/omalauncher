@@ -57,6 +57,9 @@ enum class SettingsPage {
 
     /** Every permission, to turn on or off. */
     Permissions,
+
+    /** The computers linked to the phone (the Omarchy plugin); see [dev.omalauncher.linux.ComputerLink]. */
+    Computers,
 }
 
 /** Opens [page] over the ones in [stack]; one that's already open comes back to the top, closing what's over it. */
@@ -132,6 +135,7 @@ private fun SettingsPage(
                 onGestures = { stack.push(SettingsPage.Gestures) },
                 onPermissions = { stack.push(SettingsPage.Permissions) },
                 onAnimations = { stack.push(SettingsPage.Animations) },
+                onComputers = { stack.push(SettingsPage.Computers) },
             )
         SettingsPage.Style -> StyleScreen(runtime, onDismiss = close, onBrowse = { stack.push(SettingsPage.Themes) }, onAgent = ::agent)
         SettingsPage.Pages -> {
@@ -182,5 +186,6 @@ private fun SettingsPage(
         SettingsPage.Gestures -> GesturesScreen(runtime, onDismiss = close, onAgent = ::agent)
         SettingsPage.Permissions -> PermissionsScreen(runtime, onDismiss = close)
         SettingsPage.Animations -> AnimationsScreen(runtime, onDismiss = close)
+        SettingsPage.Computers -> LinkedComputersScreen(runtime, onDismiss = close, onLinux = { stack.push(SettingsPage.Linux) })
     }
 }

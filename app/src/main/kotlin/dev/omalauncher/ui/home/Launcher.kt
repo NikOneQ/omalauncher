@@ -56,6 +56,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import dev.omalauncher.linux.ComputerLink
+import dev.omalauncher.ui.settings.LinkComputerScreen
 import dev.omalauncher.Runtime
 import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.StyleStore
@@ -75,6 +77,7 @@ import dev.omalauncher.widgets.render.LocalInputFocus
 import dev.omalauncher.widgets.render.LocalMenuOpened
 import dev.omalauncher.ui.EdgeGap
 import dev.omalauncher.ui.LauncherStyle
+import dev.omalauncher.ui.LeftToRight
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.Palette
 import dev.omalauncher.ui.PanelGap
@@ -149,7 +152,6 @@ private fun DesktopScreen(
         // Omalauncher+: comes back after an app in animations.style's way (HomeArrival).
         HomeScreen(runtime, state, Modifier.fillMaxSize().homeArrival())
     }
-    HomeMenu(runtime, state)
 
     // Only whether it shows is read here; the animation itself runs in the layer, without recomposing.
     val panelShown by remember(state) { derivedStateOf { state.drawer.value > 0.01f } }
@@ -193,6 +195,10 @@ private fun DesktopScreen(
                 edit = { spec ->
                     state.closeNow()
                     state.withAgent(runtime, "Edit ${spec.name}") { editWidgetCommand(it, spec) }
+                },
+                voice = { spec ->
+                    state.closeNow()
+                    runtime.editByVoice(spec)
                 },
                 // The same screen a widget is shared from: a link or QR code, or the store.
                 share = { spec ->
@@ -246,7 +252,10 @@ private fun DesktopScreen(
     if (side != null && !panelShown) {
         if (!runtime.terminals.typing) {
             CompositionLocalProvider(LocalBackdrop provides backdrop) {
-                SideRail(runtime, state, handlers, side, Modifier.fillMaxSize().graphicsLayer { translationX = state.barShift() * size.width }.safePadding().lockedTaps(locked))
+                // On the side the phone was turned to, in every language.
+                LeftToRight {
+                    SideRail(runtime, state, handlers, side, Modifier.fillMaxSize().graphicsLayer { translationX = state.barShift() * size.width }.safePadding().lockedTaps(locked))
+                }
             }
         }
     } else {
@@ -315,6 +324,8 @@ private fun DesktopScreen(
         }
     }
 
+    // Over home, the strip and the bar, so its scrim dims them all and they take no taps while it's open.
+    HomeMenu(runtime, state)
     // Over home and the bar, as it comes down from the top.
     PulledPanel(runtime, state)
     // Full-screen panels draw over the bar.
@@ -368,6 +379,11 @@ private fun ThemesOverlay(
         }
     }
     state.shared?.let { link ->
+        // A computer's link code comes the same way as a widget link.
+        if (ComputerLink.Invite.isInvite(link)) {
+            LinkComputerScreen(runtime, link, onDismiss = { state.shared = null })
+            return@let
+        }
         SharedWidgetScreen(
             runtime.widgets,
             link,

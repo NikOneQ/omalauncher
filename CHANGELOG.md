@@ -6,6 +6,82 @@ Dates are when the build was uploaded to Play.
 
 ## Unreleased
 
+## 1.12.0 (versionCode 48) – 2026-11-26
+
+- The launcher comes in Arabic and Persian, its first right-to-left languages: its screens, menus
+  and the stock widgets run right to left (owl 27), with home's pages, Linux windows and code left
+  to right as before.
+- omaterminal, the launcher's own terminal, can open terminals instead of foot (style › terminal):
+  typing goes through the phone's keyboard as in any app, and it uses about half the CPU.
+- A Linux window that keeps changing, such as an agent at work, takes about half the CPU to draw;
+  frosted widgets, monochrome icons, 3D scenes and btop/top in Linux cost less, worked out in C.
+- Fix: home could freeze building the drawer or the recent apps strip with a voice agent installed;
+  a widget's http source didn't fetch again when its headers changed.
+
+## 1.11.0 (versionCode 47) – 2026-11-25
+
+- Voice reads replies aloud with Supertonic, natural voices that run on the phone itself: a 145 MB
+  download under reading aloud in the voice settings, ten voices, 31 languages, offline.
+- Voice takes pictures and the clipboard: the paperclip adds a photo or what's copied, and the
+  keyboard's pictures and pasted ones go in while typing, with the next message, said or typed.
+- A Galaxy Z Fold8's inner screen shows two pages (#281).
+- Linux setup no longer stops at pacman-key with "needs to be run as root" on phones whose kernel
+  clears ptrace event messages, such as crDroid 4.14 (#179).
+- Less battery: connected devices share one SSH connection and wait for changes, and Linux's /proc
+  stand-ins are scanned only while something reads them.
+- Fix: a text field on a home tile or full-screen widget could raise the keyboard again after it
+  closed (#237); top in Linux showed 0.0% CPU; a widget that compiled a moment after a failed save
+  stayed invisible.
+
+## 1.10.0 (versionCode 46) – 2026-11-22
+
+- Connected devices: other phones with Omalauncher and Omarchy computers (the Omalauncher plugin)
+  keep widgets, their values, the theme and the background in sync with this phone, over SSH to its
+  Linux on the same network. A device is connected by scanning a code that is good for two minutes;
+  settings › connected devices lists them with what syncs, their latest activity and a pause.
+- The launcher comes in Vietnamese, with a Vietnamese store listing.
+- Fix: crashes from another app's notification with unreadable extras, copying a lot of text in a
+  Linux app, a screen started while a backup or device transfer runs, and widgets with a negative
+  Grid gap, a Shader missing a bracket, a post() header Android won't send or a list nested
+  thousands deep.
+## 1.9.2 (versionCode 45) – 2026-11-22
+
+- Fix: 1.9.0 and 1.9.1 still crashed at each start once a Voice setting (language, voice, speed,
+  send after a pause) had been changed.
+## 1.9.1 (versionCode 44) – 2026-11-22
+
+- Fix: 1.9.0 crashed at each start on phones with Linux and an agent Voice can talk to, in the
+  languages Parakeet knows (English, Portuguese, German and more).
+## 1.9.0 (versionCode 43) – 2026-11-21
+
+- Widgets and owl apps can be changed by voice: a selected tile has Voice's icon next to edit, and
+  the drawer's and recent apps strip's long-press menus have "edit by voice", which opens Voice
+  with the agent told which file to change (appAction("voice"), owl 26).
+- Agents on the phone build an owl app when you ask for an app, a game or a tool, instead of a web page.
+- Fix: searching the store for "now playing" finds now-playing (- and _ count as spaces).
+## 1.8.1 (versionCode 42) – 2026-11-21
+
+- The launcher comes in Turkish and Italian, with Turkish and Italian store listings.
+- Fix: Linux commands no longer keep running at full CPU after Android kills a Linux process under
+  them in the background (its phantom process killer); proot now takes every Linux process with it (#317).
+- Fix: the update check no longer says "couldn't reach the mirrors" until a restart after Android
+  killed a check in the middle of its sync (#322).
+
+## 1.8.0 (versionCode 41) – 2026-11-19
+
+- The app drawer starts with an app store tile: the store is now a widget store and an app store,
+  with the top five apps you haven't installed as big screenshots (launcher("store:apps"), owl 25).
+- Voice can listen with Parakeet, speech recognition running on the phone itself (670 MB download
+  in the voice settings, 25 European languages). It sends on a tap on the orb by default, shows
+  what you say as a draft you can erase, takes "always" as an approval answer, shows Hermes'
+  questions with their choices, and stops saying "one moment" while the agent works. The orb is the
+  theme's accent in every state and tells them apart by how it moves.
+- The launcher comes in French, with a French store listing.
+- A tap on a community theme opens its preview: its terminal colors, light or dark, its wallpapers
+  large and zoomable (#319), and about how much it downloads.
+- Widgets can show the battery of the Bluetooth headphones or speaker media plays on (#318, owl 25).
+- Fix: a widget with a scrolling Row inside another scrolling Row no longer takes the launcher down.
+
 ## 1.7.0 (versionCode 40) – 2026-11-17
 
 - Linux can be stopped and started again in settings › linux (#73): stopping ends every Linux app,

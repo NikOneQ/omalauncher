@@ -35,6 +35,26 @@ Everything else works as in Omalauncher, and this fork follows its code.
   it off.
 - Without the module, the launcher still works and falls back to Android's simple scale-up animation.
 
+## The module on its own
+
+The module's predictive back works in every app with **any** home app, not only Omalauncher+: in apps that handle
+back themselves the window shrinks under the finger as on a Pixel, and an app that closes on back closes from there.
+It has its own settings, so it can be changed without Omalauncher+: open **Omalauncher+ system bridge** from the app
+drawer or with the module's settings button in LSPosed/Vector. Changes apply at once.
+
+- **Back preview**: on or off, look (card, slide, subtle, follow the finger), strength, corners, draw-in on release,
+  what shows behind the window (the phone's wallpaper, blurred or not, and how dark, or black), apps to leave out,
+  and whether to take the look from Omalauncher+ while it's the home app.
+- **Closing with other launchers**: iOS (into the middle on a spring with a little bounce, home settling from a
+  slight zoom), Pixel / Nothing (down into a circle just above the dock, as Launcher3 does when there's no icon to
+  go to), OnePlus (quick, no bounce), simple (shrinks on and fades) or Android's own; where the window goes (as the
+  style has it, the middle or down to the dock) and how fast.
+- **Omalauncher+** (only while it's the home app): back to home and closing into the icon in its own animations.
+
+With another launcher the closing is drawn by the module inside System UI. It isn't handed to Omalauncher+: Samsung
+freezes a launcher that isn't home, and a transition left to a frozen app holds every other one until it thaws. When
+another app becomes home, Omalauncher+'s back and closing animations are taken out of System UI again.
+
 The animations reach into Android's private window APIs (remote transitions, WMShell's back animation and transition
 filters). They were made and tested on a **Samsung Galaxy Z Fold6 with One UI 9 / Android 17**; on other phones and
 versions parts of them may do nothing, and the launcher falls back.
@@ -55,7 +75,8 @@ again, and make it the default home app. Omalauncher keeps its own copy until yo
 - `theme/SystemWallpaperSync.kt`: the shared wallpaper
 - `ui/settings/AnimationsScreen.kt`: the animations page
 - `hidden-api-stubs/`: compile-time stand-ins for Android's hidden window classes
-- `vector-module/`: the LSPosed/Vector module
+- `vector-module/`: the LSPosed/Vector module (`SystemUi`, `BackPreview` and `CloseAnimation` in System UI, its
+  settings in `Prefs`, `SettingsActivity` and `SettingsProvider`; built without aapt2, the screen is made in code)
 - `ksu-module/`: an older approach that mounts the app as a system app; not recommended with temporary root
 
 ## License and credits
@@ -69,7 +90,10 @@ under the same license. All credit for the launcher itself goes to the original 
 оригиналом отдельным приложением. Добавляет анимации как у лаунчеров производителей (наборы в стиле iOS, ColorOS,
 Pixel, One UI и другие), окно за пальцем при жесте «назад» во всех приложениях, закрытие приложений в иконку, общие
 обои с Android и перенос всех данных из Omalauncher в один клик. Для полных анимаций нужен root и модуль для
-LSPosed/Vector из `vector-module/`; без него лаунчер работает с простыми анимациями. Проверено на Galaxy Z Fold6
+LSPosed/Vector из `vector-module/`; без него лаунчер работает с простыми анимациями. Модуль работает и с другими
+лаунчерами: предиктивный жест «назад» во всех приложениях и закрытие на выбор (iOS, Pixel / Nothing — вниз к доку,
+OnePlus, простое, как в Android), со своими настройками в приложении модуля (иконка «Omalauncher+ system bridge» или
+кнопка настроек модуля в Vector). Проверено на Galaxy Z Fold6
 (One UI 9, Android 17).
 
 ---

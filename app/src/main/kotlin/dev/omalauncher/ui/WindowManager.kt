@@ -65,6 +65,20 @@ class WindowManager : WindowManagerHooks {
 
     fun handleOf(window: XdgToplevel) = handles.entries.firstOrNull { it.value === window }?.key
 
+    /**
+     * The window that process [pid] runs in: the one whose program is [pid] or started it (a terminal and the shell in
+     * it, say), found by walking up its parents in /proc. Null if none is open.
+     */
+    fun windowRunning(pid: Int): XdgToplevel? {
+        val line = HashSet<Int>()
+        var p = pid
+        while (p > 1 && line.size < 32 && line.add(p)) {
+            // The parent is the second field after the name in parentheses, which may itself hold spaces or ')'.
+            p = runCatching { java.io.File("/proc/$p/stat").readText().substringAfterLast(") ").split(' ')[1].toInt() }.getOrDefault(0)
+        }
+        return appWindows.firstOrNull { it.client.pid in line }
+    }
+
     /** Pixels per logical pixel (the wl_output scale). */
     val scale get() = server.output.scale
 

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: the animations page (AnimationsScreen). -->
+<resources>
+    <string name="anim_title">الحركات</string>
+    <string name="anim_settings_subtitle">الفتح والإغلاق وإيماءة الرجوع</string>
+    <string name="anim_status_full">✓ حركات كاملة: المشغّل نفسه يعرض فتح التطبيقات وإغلاقها</string>
+    <string name="anim_status_simple">حركات بسيطة فقط: فعّل جسر نظام Omalauncher+ في Vector للحصول على الكاملة</string>
+    <string name="anim_open_title">فتح التطبيقات وإغلاقها</string>
+    <string name="anim_open_hint">كيف يخرج التطبيق من أيقونته ويطير عائدًا إليها</string>
+    <string name="anim_ios_hint">نابض ناعم مع ارتداد، تتراجع الشاشة الرئيسية وتعتم وتتموّه</string>
+    <string name="anim_coloros_hint">سريعة وحازمة، تعتم الشاشة الرئيسية وتتموّه قليلًا</string>
+    <string name="anim_pixel_hint">نابض مرن، يظهر التطبيق تدريجيًا فوق الأيقونة، وتتموّه الشاشة الرئيسية</string>
+    <string name="anim_oneui_hint">يخرج من الأيقونة بلا ارتداد، مثل حركة Samsung نفسها</string>
+    <string name="anim_fade_hint">يظهر التطبيق تدريجيًا فوق الشاشة الرئيسية ويكبر قليلًا</string>
+    <string name="anim_slide_hint">ينزلق التطبيق من الأسفل إلى الأعلى</string>
+    <string name="anim_system_style_hint">حركة Android نفسها</string>
+    <string name="anim_none_hint">تُفتح التطبيقات وتُغلق فورًا</string>
+    <string name="anim_back_title">إيماءة الرجوع</string>
+    <string name="anim_back_hint">نافذة التطبيق تحت إصبعك أثناء السحب للرجوع، في كل التطبيقات</string>
+    <string name="anim_back_card">بطاقة</string>
+    <string name="anim_back_card_hint">تصغر إلى بطاقة وتتبع الإصبع نحو الأسفل</string>
+    <string name="anim_back_slide">انزلاق</string>
+    <string name="anim_back_slide_hint">تبتعد عن الحافة وتكاد لا تصغر</string>
+    <string name="anim_back_subtle">خفيفة</string>
+    <string name="anim_back_subtle_hint">لمسة خفيفة، النافذة بالكاد تتحرك</string>
+    <string name="anim_back_follow">تتبّع</string>
+    <string name="anim_back_follow_hint">تبقى تحت الإصبع تمامًا</string>
+    <string name="anim_back_strength">الشدة</string>
+    <string name="anim_system_title">النظام</string>
+    <string name="anim_system_hint">بعد تغيير وحدة Vector أو عندما يعلق شيء ما؛ يلزم root</string>
+    <string name="anim_restart_systemui">إعادة تشغيل System UI</string>
+    <string name="anim_restart_systemui_message">يختفي شريط الحالة والإيماءات والإشعارات لبضع ثوانٍ ثم تعود.</string>
+    <string name="anim_restart_launcher">إعادة تشغيل المشغّل</string>
+    <string name="anim_restart_launcher_message">يتوقف المشغّل وكل ما يعمل في Linux الخاص به، ثم يُفتح المشغّل من جديد.</string>
+    <string name="anim_soft_reboot">إعادة تشغيل مرنة</string>
+    <string name="anim_soft_reboot_message">تُعاد كل التطبيقات، كما بعد إطفاء الهاتف وتشغيله، لكن أسرع، ويبقى النواة وroot كما هما.</string>
+    <string name="anim_restart_confirm">إعادة التشغيل</string>
+    <string name="anim_restart_failed">لم ينجح ذلك: يلزم root. اسمح لـOmalauncher+ في مدير root.</string>
+</resources>
