@@ -390,6 +390,17 @@ final class SystemUi {
     }
 
     /** Omalauncher+'s closing is in the shell's filters: it gets the preview's handoff and plays the closing. */
+    /** A launcher's animation for back to home is in WMShell's registry: Android plays it, not the preview. */
+    @SuppressWarnings("unchecked")
+    static boolean homeAnimated() {
+        try {
+            Object registry = field(controller, "mShellBackAnimationRegistry");
+            return ((SparseArray<Object>) field(registry, "mAnimationDefinition")).get(TYPE_RETURN_TO_HOME) != null;
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
     static boolean omalauncherCloses() {
         return closeFilter != null;
     }

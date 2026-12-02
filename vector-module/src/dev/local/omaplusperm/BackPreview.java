@@ -28,6 +28,8 @@ import de.robv.android.xposed.XposedBridge;
 
 /**
  * In SystemUI: for apps that handle back themselves (BackNavigationInfo TYPE_CALLBACK, where Android plays no animation
+ * of its own), and for going back to home while no launcher has registered an animation for it (TYPE_RETURN_TO_HOME with
+ * another home app than the phone's own or Omalauncher+), where Android plays none either
  * of its own), the app's window shrinks under the finger during the back gesture, rounded, as it does for apps that
  * hand back to Android. Let go: it draws in a little more at once and Omalauncher+ is told where it will be (its
  * provider's "handoff"), so if the app closes its closing goes on from there into the icon; if the app is still in
@@ -40,6 +42,8 @@ final class BackPreview {
     private static final String TAG = "OmaPlusPreview: ";
     private static final Uri PROVIDER = Uri.parse("content://dev.omalauncher.plus.backtohome");
     private static final int TYPE_CALLBACK = 4;
+    /** BackNavigationInfo.TYPE_RETURN_TO_HOME. */
+    private static final int TYPE_RETURN_TO_HOME = 1;
 
     /** A way the window moves: how much it shrinks, moves from the edge, and follows the finger across and down. */
     private static final class Look {
@@ -199,7 +203,13 @@ final class BackPreview {
         Object info = infoField.get(controller);
         if (info == null) return;
         if (getType == null) getType = info.getClass().getMethod("getType");
-        if ((Integer) getType.invoke(info) != TYPE_CALLBACK) return;
+        int type = (Integer) getType.invoke(info);
+        // Back to home in an app that hands back to Android (xgram's main screen): its animation is the home app's, which
+        // only the phone's own launcher (or Omalauncher+) can register; with any other, Android plays none, so the preview
+        // and the module's closing do it.
+        // (The registry is looked at once, as the gesture starts.)
+        boolean home = type == TYPE_RETURN_TO_HOME && (previewing || !SystemUi.homeAnimated());
+        if (type != TYPE_CALLBACK && !home) return;
         Object tracker = getActiveTracker.invoke(controller);
         if (tracker == null) return;
         if (isActive == null) {
