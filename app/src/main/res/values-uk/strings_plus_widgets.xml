@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: the user's widgets in other launchers (widgets/outside/). -->
+<resources>
+    <string name="outside_widget_label">віджет omalauncher</string>
+    <string name="outside_widget_description">Один із ваших віджетів omalauncher, живий із модулем Omalauncher+</string>
+    <string name="outside_widget_hint">живий із модулем Omalauncher+ · торкніться, щоб вибрати інший</string>
+    <string name="outside_widget_pick_title">який віджет?</string>
+    <string name="outside_widget_none">Віджетів ще немає: спершу додайте їх на головний екран omalauncher.</string>
+    <string name="outside_widget_gone">цього віджета більше немає</string>
+    <string name="outside_widget_loading">завантаження віджетів…</string>
+</resources>

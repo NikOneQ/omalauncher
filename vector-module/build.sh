@@ -11,7 +11,7 @@ javac -nowarn --release 17 -cp "$AJ" -d build/stubs $(find stubs -name '*.java')
 javac -nowarn --release 17 -cp "$AJ:build/stubs" -d build/classes $(find src -name '*.java')
 java -cp "$D8" com.android.tools.r8.D8 --release --min-api 35 --lib "$AJ" --classpath build/stubs --output build/dex $(find build/classes -name '*.class')
 java tools/Axml.java build/apk/AndroidManifest.xml dev.local.omaplusperm "Omalauncher+ system bridge" \
-  "Predictive back in every app, with any launcher (settings in this module), and for Omalauncher+ (dev.omalauncher.plus): in System Framework the permission its own launch animations need; in System UI the back gesture to home and closing into the icon. Nothing is mounted. Scope: System Framework and System UI." "$VC" "$VN" >/dev/null
+  "Predictive back in every app, with any launcher (settings in this module), and for Omalauncher+ (dev.omalauncher.plus): in System Framework the permission its own launch animations need; in System UI the back gesture to home and closing into the icon. In launchers in its scope, Omalauncher widgets show live. Nothing is mounted. Scope: System Framework, System UI and your launchers." "$VC" "$VN" >/dev/null
 echo dev.local.omaplusperm.Module > build/apk/assets/xposed_init
 cp build/dex/classes.dex build/apk/
 (cd build/apk && zip -q -X -r ../unsigned.apk AndroidManifest.xml classes.dex assets)

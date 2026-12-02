@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: the user's widgets in other launchers (widgets/outside/). -->
+<resources>
+    <string name="outside_widget_label">أداة omalauncher</string>
+    <string name="outside_widget_description">إحدى أدوات omalauncher الخاصة بك، حيّة مع وحدة Omalauncher+</string>
+    <string name="outside_widget_hint">حيّة مع وحدة Omalauncher+ · انقر لاختيار أداة أخرى</string>
+    <string name="outside_widget_pick_title">أي أداة؟</string>
+    <string name="outside_widget_none">لا توجد أدوات بعد: أضف بعضها أولًا إلى الشاشة الرئيسية في omalauncher.</string>
+    <string name="outside_widget_gone">هذه الأداة لم تعد موجودة</string>
+    <string name="outside_widget_loading">جارٍ تحميل الأدوات…</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: the user's widgets in other launchers (widgets/outside/). -->
+<resources>
+    <string name="outside_widget_label">widget omalauncher</string>
+    <string name="outside_widget_description">Salah satu widget omalauncher Anda, langsung dengan modul Omalauncher+</string>
+    <string name="outside_widget_hint">langsung dengan modul Omalauncher+ · ketuk untuk memilih yang lain</string>
+    <string name="outside_widget_pick_title">widget mana?</string>
+    <string name="outside_widget_none">Belum ada widget: tambahkan dulu di layar utama omalauncher.</string>
+    <string name="outside_widget_gone">widget ini sudah tidak ada</string>
+    <string name="outside_widget_loading">memuat widget…</string>
+</resources>

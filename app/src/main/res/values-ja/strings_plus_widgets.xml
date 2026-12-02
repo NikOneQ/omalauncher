@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: the user's widgets in other launchers (widgets/outside/). -->
+<resources>
+    <string name="outside_widget_label">omalauncher ウィジェット</string>
+    <string name="outside_widget_description">omalauncher のウィジェットのひとつ。Omalauncher+ モジュールでライブ表示</string>
+    <string name="outside_widget_hint">Omalauncher+ モジュールでライブ表示 · タップで別のものを選択</string>
+    <string name="outside_widget_pick_title">どのウィジェット？</string>
+    <string name="outside_widget_none">まだウィジェットがありません。まず omalauncher のホーム画面に追加してください。</string>
+    <string name="outside_widget_gone">このウィジェットはもうありません</string>
+    <string name="outside_widget_loading">ウィジェットを読み込み中…</string>
+</resources>

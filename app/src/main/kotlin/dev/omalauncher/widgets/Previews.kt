@@ -178,7 +178,7 @@ internal class Previews(
     }
 
     /** What Compose needs from the window it's in; a Presentation, unlike an activity, provides none. */
-    private class Owner :
+    internal class Owner :
         LifecycleOwner,
         SavedStateRegistryOwner {
         private val registry = LifecycleRegistry(this)

@@ -198,6 +198,17 @@ public class SettingsActivity extends Activity {
         list.addView(excluded);
         previewOnly.add(excluded);
 
+        header(t("Omalauncher widgets in other launchers", "Виджеты Omalauncher в других лаунчерах"));
+        TextView widgetsNote = text(t("Add \"omalauncher widget\" from your launcher's widget list and pick one of your widgets: with the launcher in this module's scope it shows live, animations, terminal and taps included.",
+                "Добавьте «виджет omalauncher» из списка виджетов вашего лаунчера и выберите свой виджет: если лаунчер в scope модуля, он показывается живым — с анимациями, терминалом и нажатиями."), 13, false);
+        widgetsNote.setAlpha(0.7f);
+        list.addView(widgetsNote);
+        Button scope = new Button(this);
+        scope.setAllCaps(false);
+        scope.setText(t("Add all launchers to the module's scope", "Подключить все лаунчеры (добавить в scope)"));
+        scope.setOnClickListener(v -> addLaunchers(scope));
+        list.addView(scope);
+
         header("Omalauncher+");
         TextView note = text(t("Only while Omalauncher+ is the home app; with another launcher these do nothing.",
                 "Только пока Omalauncher+ — главный экран; с другим лаунчером ни на что не влияют."), 13, false);
@@ -333,6 +344,45 @@ public class SettingsActivity extends Activity {
         box.addView(bar);
         list.addView(box);
         return box;
+    }
+
+    /**
+     * Every home app but Omalauncher+ into the module's scope, with Vector's CLI as root, then restarted so the module
+     * loads in it. Needs root for this app (KernelSU's superuser list); without it, says to add them in Vector.
+     */
+    private void addLaunchers(Button button) {
+        List<String> launchers = new ArrayList<>();
+        for (ResolveInfo r : getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)) {
+            String pkg = r.activityInfo.packageName;
+            // Settings' FallbackHome is a home activity too, only shown while the phone starts.
+            if (!launchers.contains(pkg) && !"dev.omalauncher.plus".equals(pkg) && !"com.android.settings".equals(pkg)) launchers.add(pkg);
+        }
+        if (launchers.isEmpty()) return;
+        button.setEnabled(false);
+        StringBuilder cmd = new StringBuilder("/data/adb/modules/zygisk_vector/cli scope add " + Prefs.PKG);
+        for (String l : launchers) cmd.append(' ').append(l).append("/0");
+        for (String l : launchers) cmd.append(" && am force-stop ").append(l);
+        new Thread(() -> {
+            int code;
+            try {
+                Process proc = new ProcessBuilder("su", "-c", cmd.toString()).redirectErrorStream(true).start();
+                proc.getInputStream().readAllBytes();
+                code = proc.waitFor();
+            } catch (Exception e) {
+                code = -1;
+            }
+            final boolean ok = code == 0;
+            runOnUiThread(() -> {
+                button.setEnabled(true);
+                new AlertDialog.Builder(this)
+                        .setMessage(ok
+                                ? t("Added and restarted: ", "Добавлены и перезапущены: ") + String.join(", ", launchers)
+                                : t("Root wasn't given to this app. Allow it in KernelSU, or add the launchers to the module's scope in Vector yourself.",
+                                    "Приложению модуля не дали root. Разрешите его в KernelSU или добавьте лаунчеры в scope модуля в Vector вручную."))
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+            });
+        }, "OmaPlusScope").start();
     }
 
     private String excludedLabel() {

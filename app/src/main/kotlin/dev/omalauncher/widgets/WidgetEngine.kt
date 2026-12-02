@@ -899,6 +899,9 @@ class WidgetEngine(
     }
 
     /** The tile's cells as it's laid out on home, else as the file sizes it; a face's are the whole grid. */
+    /** [spec]'s tile as home shows it, in cells: what a copy of it elsewhere (another launcher's widget) lays out by. */
+    fun cellsOf(spec: WidgetSpec) = shownCells(tileCells(spec))
+
     private fun tileCells(spec: WidgetSpec) = (if (spec.isFace) layout.grid ?: (layout.columns to 12) else null) ?: layout.cell(spec.file.name)?.let { it.w to it.h } ?: spec.size?.let { (w, h) -> w.coerceIn(1, layout.columns) to h.coerceAtLeast(1) } ?: (3 to 3)
 
     /**

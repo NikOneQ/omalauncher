@@ -84,6 +84,11 @@ public class Axml {
         start("action", a("name", "android.intent.action.MAIN")); end("action");
         start("category", a("name", "android.intent.category.LAUNCHER")); end("category");
         end("intent");
+        // Home apps, to add every launcher to the module's scope.
+        start("intent");
+        start("action", a("name", "android.intent.action.MAIN")); end("action");
+        start("category", a("name", "android.intent.category.HOME")); end("category");
+        end("intent");
         end("queries");
         start("application", a("label", label));
         start("meta-data", a("name", "xposedmodule"), a("value", true)); end("meta-data");

@@ -36,7 +36,11 @@ public class Module implements IXposedHookLoadPackage {
             SystemUi.install(lpp.classLoader);
             return;
         }
-        if (!"android".equals(lpp.packageName)) return;
+        if (!"android".equals(lpp.packageName)) {
+            // A launcher (or any app in scope) showing widgets: Omalauncher+'s show the user's .owl widget live.
+            if (lpp.isFirstApplication && !Prefs.PKG.equals(lpp.packageName)) LiveWidgets.install(lpp.packageName);
+            return;
+        }
         int hooked = 0;
         for (String name : CLASSES) {
             Class<?> c;

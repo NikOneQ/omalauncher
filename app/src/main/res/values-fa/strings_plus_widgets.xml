@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: the user's widgets in other launchers (widgets/outside/). -->
+<resources>
+    <string name="outside_widget_label">ویجت omalauncher</string>
+    <string name="outside_widget_description">یکی از ویجت‌های omalauncher شما، زنده با ماژول Omalauncher+</string>
+    <string name="outside_widget_hint">زنده با ماژول Omalauncher+ · برای انتخاب ویجت دیگر ضربه بزنید</string>
+    <string name="outside_widget_pick_title">کدام ویجت؟</string>
+    <string name="outside_widget_none">هنوز ویجتی نیست: اول چند ویجت به صفحهٔ اصلی omalauncher اضافه کنید.</string>
+    <string name="outside_widget_gone">این ویجت دیگر وجود ندارد</string>
+    <string name="outside_widget_loading">در حال بارگذاری ویجت‌ها…</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omalauncher+: the user's widgets in other launchers (widgets/outside/). -->
+<resources>
+    <string name="outside_widget_label">widget do omalauncher</string>
+    <string name="outside_widget_description">Um dos seus widgets do omalauncher, ao vivo com o módulo Omalauncher+</string>
+    <string name="outside_widget_hint">ao vivo com o módulo Omalauncher+ · toque para escolher outro</string>
+    <string name="outside_widget_pick_title">qual widget?</string>
+    <string name="outside_widget_none">Ainda não há widgets: adicione alguns primeiro na tela inicial do omalauncher.</string>
+    <string name="outside_widget_gone">este widget não existe mais</string>
+    <string name="outside_widget_loading">carregando widgets…</string>
+</resources>
