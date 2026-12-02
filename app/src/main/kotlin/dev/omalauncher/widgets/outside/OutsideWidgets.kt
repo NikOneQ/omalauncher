@@ -184,12 +184,16 @@ internal object OutsideWidgets {
         val input =
             Messenger(
                 Handler(Looper.getMainLooper()) { msg ->
+                    if (msg.obj !is MotionEvent) Log.w(TAG, "widget $id: not a touch: ${msg.obj}")
                     (msg.obj as? MotionEvent)?.let { event ->
                         // Only to this tile: an older one's messenger may still be in the launcher.
                         if (liveOf(id)?.view === view) {
                             touchedAt = SystemClock.uptimeMillis()
                             touchedFrom = launcher
-                            view.dispatchTouchEvent(event)
+                            val took = view.dispatchTouchEvent(event)
+                            if (event.actionMasked == MotionEvent.ACTION_DOWN || event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                                Log.i(TAG, "widget $id: ${MotionEvent.actionToString(event.actionMasked)} at ${event.x.toInt()},${event.y.toInt()} of ${view.width}x${view.height}, taken $took")
+                            }
                         }
                         event.recycle()
                     }
