@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit
 /**
  * Where Omalauncher+'s Vector module, inside another launcher, gets a widget's live tile ([OutsideWidgets.attach]):
  * [ATTACH] with the Android widget's id, its size, the launcher's SurfaceView's host token and display, answered with a
- * SurfacePackage; [RESIZE] and [DETACH] after. Only ids of this app's own Android widgets get an answer.
+ * SurfacePackage and a Messenger for the widget's touches; [RESIZE] and [DETACH] after. Only ids of this app's own Android widgets get an answer.
  */
 class LiveWidgetsProvider : ContentProvider() {
     override fun onCreate() = true
@@ -41,7 +41,12 @@ class LiveWidgetsProvider : ContentProvider() {
             when (method) {
                 ATTACH -> {
                     val token: IBinder? = e.getBinder(HOST_TOKEN)
-                    OutsideWidgets.attach(app, id, width, height, token, e.getInt(DISPLAY))?.let { Bundle().apply { putParcelable(PACKAGE, it) } }
+                    OutsideWidgets.attach(app, id, width, height, token, e.getInt(DISPLAY))?.let {
+                        Bundle().apply {
+                            putParcelable(PACKAGE, it.surface)
+                            putParcelable(INPUT, it.input)
+                        }
+                    }
                 }
                 RESIZE -> Bundle().also { OutsideWidgets.resize(id, width, height) }
                 DETACH -> Bundle().also { OutsideWidgets.detach(app, id) }
@@ -106,5 +111,6 @@ class LiveWidgetsProvider : ContentProvider() {
         const val HOST_TOKEN = "hostToken"
         const val DISPLAY = "displayId"
         const val PACKAGE = "package"
+        const val INPUT = "input"
     }
 }

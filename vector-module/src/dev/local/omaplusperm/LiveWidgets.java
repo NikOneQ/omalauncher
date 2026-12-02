@@ -9,6 +9,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.Message;
+import android.os.Messenger;
+import android.view.MotionEvent;
 import android.view.SurfaceControlViewHost;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -29,7 +32,9 @@ import de.robv.android.xposed.XposedBridge;
  * widget live instead of their stand-in. AppWidgetHostView is Android's own class every launcher shows widgets with, so
  * this needs nothing of the launcher itself. For a widget of Omalauncher+'s, a SurfaceView goes over the stand-in and
  * Omalauncher+ (its LiveWidgetsProvider) is asked for the tile: a SurfacePackage of a window it draws the tile in, which
- * the SurfaceView shows. Touches go straight to that window. If anything fails, the stand-in stays.
+ * the SurfaceView shows. That surface is under the launcher's window, so the launcher's folders and menus still cover
+ * it, and the launcher gets the touches: a copy of each goes on to the tile, the launcher keeping its own (a long press
+ * still moves the widget). If anything fails, the stand-in stays.
  */
 final class LiveWidgets {
     private static final String TAG = "OmaPlusWidgets: ";
@@ -64,6 +69,24 @@ final class LiveWidgets {
                 XposedBridge.log(TAG + "not hooked: " + m + ": " + t);
             }
         }
+        // Touches on a live widget: ViewGroup's, as AppWidgetHostView doesn't declare its own.
+        try {
+            XposedBridge.hookMethod(ViewGroup.class.getDeclaredMethod("dispatchTouchEvent", MotionEvent.class), new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) {
+                    if (!(param.thisObject instanceof AppWidgetHostView)) return;
+                    try {
+                        Holder h = holders.get(param.thisObject);
+                        if (h != null) h.forward((MotionEvent) param.args[0]);
+                    } catch (Throwable t) {
+                        // the launcher's own handling goes on
+                    }
+                }
+            });
+            hooked++;
+        } catch (Throwable t) {
+            XposedBridge.log(TAG + "touches not hooked: " + t);
+        }
         XposedBridge.log(TAG + "watching " + pkg + "'s widgets (" + hooked + " hooks)");
     }
 
@@ -71,6 +94,8 @@ final class LiveWidgets {
     private static void check(AppWidgetHostView view) {
         AppWidgetProviderInfo info = view.getAppWidgetInfo();
         if (info == null || info.provider == null || !PKG.equals(info.provider.getPackageName())) return;
+        // A preview in the launcher's widget list, not a placed widget.
+        if (view.getAppWidgetId() < 0) return;
         Holder h = holders.get(view);
         if (h == null) {
             h = new Holder(view);
@@ -84,6 +109,7 @@ final class LiveWidgets {
         private final WeakReference<AppWidgetHostView> host;
         private final SurfaceView surface;
         private boolean attached;
+        private Messenger input;
         private boolean asking;
         private int width, height;
 
@@ -149,6 +175,22 @@ final class LiveWidgets {
             call("detach", null);
         }
 
+        /** A copy of a touch on the widget, in the tile's coordinates, to Omalauncher+ (one-way, in order). */
+        void forward(MotionEvent event) {
+            Messenger to = input;
+            if (!attached || to == null) return;
+            MotionEvent copy = MotionEvent.obtain(event);
+            copy.offsetLocation(-surface.getLeft(), -surface.getTop());
+            Message m = Message.obtain();
+            m.obj = copy;
+            try {
+                to.send(m);
+            } catch (Throwable t) {
+                input = null;
+            }
+            copy.recycle();
+        }
+
         /** Asks Omalauncher+ for the live tile, off the main thread; shows it on it. */
         private void ask() {
             AppWidgetHostView view = host.get();
@@ -161,6 +203,7 @@ final class LiveWidgets {
             final int w = width, h = height;
             new Thread(() -> {
                 SurfaceControlViewHost.SurfacePackage pkg = null;
+                Messenger in = null;
                 try {
                     Bundle b = new Bundle();
                     b.putInt("id", id);
@@ -169,17 +212,22 @@ final class LiveWidgets {
                     b.putBinder("hostToken", token);
                     b.putInt("displayId", display);
                     Bundle r = ctx.getContentResolver().call(PROVIDER, "attach", null, b);
-                    if (r != null) pkg = r.getParcelable("package", SurfaceControlViewHost.SurfacePackage.class);
+                    if (r != null) {
+                        pkg = r.getParcelable("package", SurfaceControlViewHost.SurfacePackage.class);
+                        in = r.getParcelable("input", Messenger.class);
+                    }
                     if (pkg == null) XposedBridge.log(TAG + "widget " + id + ": no live tile (none picked, or Omalauncher+ not answering)");
                 } catch (Throwable t) {
                     XposedBridge.log(TAG + "widget " + id + " not live: " + t);
                 }
                 final SurfaceControlViewHost.SurfacePackage got = pkg;
+                final Messenger gotInput = in;
                 main.post(() -> {
                     asking = false;
                     if (got == null) return;
                     try {
                         surface.setChildSurfacePackage(got);
+                        input = gotInput;
                         attached = true;
                         standIn(false);
                         // The size may have changed while it was asked for.

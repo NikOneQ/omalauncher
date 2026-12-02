@@ -7,7 +7,12 @@ import android.content.Context
 import android.content.Intent
 import android.hardware.display.DisplayManager
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
+import android.os.Messenger
+import android.view.MotionEvent
+import android.view.View
 import android.util.Log
 import android.view.Display
 import android.view.SurfaceControlViewHost
@@ -44,7 +49,9 @@ import dev.omalauncher.widgets.WidgetEngine
  * The live tile comes in through Omalauncher+'s Vector module, which runs in the other launcher: it puts a SurfaceView
  * over the stand-in and asks [LiveWidgetsProvider] for the tile, which is drawn here, by the same WidgetTile as on home,
  * in a [SurfaceControlViewHost] whose surface the launcher's SurfaceView shows. It's a real window of this app inside the
- * other launcher's: it animates, its terminal runs, and touches reach it directly.
+ * other launcher's: it animates and its terminal runs. Its surface is under the launcher's window (so the launcher's
+ * folders and menus still cover it), which therefore gets the touches: the module sends a copy of each to [Attached.input],
+ * and the launcher keeps its own, for a long press that moves the widget.
  */
 internal object OutsideWidgets {
     private const val TAG = "OutsideWidgets"
@@ -111,10 +118,18 @@ internal object OutsideWidgets {
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
+    /** A live tile for the launcher: its surface, and where the module sends the widget's touches. */
+    class Attached(
+        val surface: SurfaceControlViewHost.SurfacePackage,
+        val input: Messenger,
+    )
+
+    @RequiresApi(Build.VERSION_CODES.R)
     private class Live(
         val host: SurfaceControlViewHost,
         val owner: Previews.Owner,
         val file: MutableState<String>,
+        val view: View,
     )
 
     /** Main thread only; Android 11 and later, where SurfaceControlViewHost is. */
@@ -136,7 +151,7 @@ internal object OutsideWidgets {
         height: Int,
         hostToken: IBinder?,
         displayId: Int,
-    ): SurfaceControlViewHost.SurfacePackage? {
+    ): Attached? {
         val file = fileOf(app, id) ?: return null
         detach(app, id)
         app.runtime.start()
@@ -157,9 +172,22 @@ internal object OutsideWidgets {
         // SurfaceControlViewHost turns hardware drawing on for its window itself, which a terminal's TextureView needs.
         host.setView(view, width.coerceAtLeast(1), height.coerceAtLeast(1))
         if (live.isEmpty()) engine.homeStarted()
-        live[id] = Live(host, owner, chosen)
+        live[id] = Live(host, owner, chosen, view)
         Log.i(TAG, "widget $id shows $file live, ${width}x$height on display ${display.displayId}")
-        return host.surfacePackage
+        val surface = host.surfacePackage ?: return null
+        // The launcher's touches on the widget, in the tile's own coordinates.
+        val input =
+            Messenger(
+                Handler(Looper.getMainLooper()) { msg ->
+                    (msg.obj as? MotionEvent)?.let { event ->
+                        // Only to this tile: an older one's messenger may still be in the launcher.
+                        if (liveOf(id)?.view === view) view.dispatchTouchEvent(event)
+                        event.recycle()
+                    }
+                    true
+                },
+            )
+        return Attached(surface, input)
     }
 
     /** The launcher resized widget [id]. Main thread. */
