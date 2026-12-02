@@ -41,7 +41,10 @@ class LiveWidgetsProvider : ContentProvider() {
             when (method) {
                 ATTACH -> {
                     val token: IBinder? = e.getBinder(HOST_TOKEN)
-                    OutsideWidgets.attach(app, id, width, height, token, e.getInt(DISPLAY))?.let {
+                    // The typed getParcelable is Android 13's.
+                    @Suppress("DEPRECATION")
+                    val launcher: android.os.Messenger? = e.getParcelable(LAUNCHER)
+                    OutsideWidgets.attach(app, id, width, height, token, e.getInt(DISPLAY), launcher)?.let {
                         Bundle().apply {
                             putParcelable(PACKAGE, it.surface)
                             putParcelable(INPUT, it.input)
@@ -112,5 +115,6 @@ class LiveWidgetsProvider : ContentProvider() {
         const val DISPLAY = "displayId"
         const val PACKAGE = "package"
         const val INPUT = "input"
+        const val LAUNCHER = "launcher"
     }
 }

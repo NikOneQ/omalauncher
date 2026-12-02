@@ -10,7 +10,10 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.Message
 import android.os.Messenger
+import android.os.SystemClock
+import android.app.ActivityManager
 import android.view.MotionEvent
 import android.view.View
 import android.util.Log
@@ -151,6 +154,8 @@ internal object OutsideWidgets {
         height: Int,
         hostToken: IBinder?,
         displayId: Int,
+        /** The module's, in the launcher: starts what the tile opens, see [launchFromLauncher]. */
+        launcher: Messenger?,
     ): Attached? {
         val file = fileOf(app, id) ?: return null
         detach(app, id)
@@ -181,7 +186,11 @@ internal object OutsideWidgets {
                 Handler(Looper.getMainLooper()) { msg ->
                     (msg.obj as? MotionEvent)?.let { event ->
                         // Only to this tile: an older one's messenger may still be in the launcher.
-                        if (liveOf(id)?.view === view) view.dispatchTouchEvent(event)
+                        if (liveOf(id)?.view === view) {
+                            touchedAt = SystemClock.uptimeMillis()
+                            touchedFrom = launcher
+                            view.dispatchTouchEvent(event)
+                        }
                         event.recycle()
                     }
                     true
@@ -189,6 +198,41 @@ internal object OutsideWidgets {
             )
         return Attached(surface, input)
     }
+
+    @Volatile private var touchedAt = 0L
+    @Volatile private var touchedFrom: Messenger? = null
+    private var request = 0
+
+    /**
+     * Something a live tile opens (a terminal, an app) right after a touch, while this app is in the background: Android
+     * doesn't let a background app start activities, so the module in the launcher, which is in front, starts it from a
+     * PendingIntent of ours. True if it went that way; [App.startActivity] starts it itself otherwise.
+     */
+    fun launchFromLauncher(
+        app: Context,
+        intent: Intent,
+        options: android.os.Bundle?,
+    ): Boolean {
+        val via = touchedFrom ?: return false
+        if (SystemClock.uptimeMillis() - touchedAt > TOUCH_LAUNCH_MS) return false
+        val me = ActivityManager.RunningAppProcessInfo().also { ActivityManager.getMyMemoryState(it) }
+        if (me.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) return false
+        return runCatching {
+            val pending =
+                PendingIntent.getActivity(
+                    app,
+                    ++request,
+                    Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_ONE_SHOT,
+                    options,
+                )
+            via.send(Message.obtain().apply { obj = pending })
+            Log.i(TAG, "opened from a live tile through the launcher: ${intent.component?.shortClassName ?: intent.action}")
+        }.isSuccess
+    }
+
+    /** How long after a touch on a live tile what it opens is taken to come from that touch. */
+    private const val TOUCH_LAUNCH_MS = 3_000L
 
     /** The launcher resized widget [id]. Main thread. */
     @RequiresApi(Build.VERSION_CODES.R)

@@ -1,5 +1,7 @@
 package dev.local.omaplusperm;
 
+import android.app.ActivityOptions;
+import android.app.PendingIntent;
 import android.appwidget.AppWidgetHostView;
 import android.appwidget.AppWidgetProviderInfo;
 import android.content.Context;
@@ -34,7 +36,9 @@ import de.robv.android.xposed.XposedBridge;
  * Omalauncher+ (its LiveWidgetsProvider) is asked for the tile: a SurfacePackage of a window it draws the tile in, which
  * the SurfaceView shows. That surface is under the launcher's window, so the launcher's folders and menus still cover
  * it, and the launcher gets the touches: a copy of each goes on to the tile, the launcher keeping its own (a long press
- * still moves the widget). If anything fails, the stand-in stays.
+ * still moves the widget). What the tile opens (a terminal, an app) comes back as a PendingIntent that the launcher, in
+ * front, starts: Android doesn't let Omalauncher+ start activities from the background. If anything fails, the stand-in
+ * stays.
  */
 final class LiveWidgets {
     private static final String TAG = "OmaPlusWidgets: ";
@@ -110,6 +114,19 @@ final class LiveWidgets {
         private final SurfaceView surface;
         private boolean attached;
         private Messenger input;
+        /** Starts what the tile opens, as the launcher (allowed: it's in front). */
+        private final Messenger launcher = new Messenger(new Handler(Looper.getMainLooper(), msg -> {
+            if (!(msg.obj instanceof PendingIntent)) return true;
+            AppWidgetHostView view = Holder.this.host.get();
+            try {
+                ActivityOptions o = ActivityOptions.makeBasic();
+                o.setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED);
+                ((PendingIntent) msg.obj).send(view != null ? view.getContext() : null, 0, null, null, null, null, o.toBundle());
+            } catch (Throwable t) {
+                XposedBridge.log(TAG + "not opened: " + t);
+            }
+            return true;
+        }));
         private boolean asking;
         private int width, height;
 
@@ -211,6 +228,7 @@ final class LiveWidgets {
                     b.putInt("height", h);
                     b.putBinder("hostToken", token);
                     b.putInt("displayId", display);
+                    b.putParcelable("launcher", launcher);
                     Bundle r = ctx.getContentResolver().call(PROVIDER, "attach", null, b);
                     if (r != null) {
                         pkg = r.getParcelable("package", SurfaceControlViewHost.SurfacePackage.class);
