@@ -35,7 +35,7 @@ after it in its block (and blocks inside them), and needs a name not used for a 
 
 | action | does |
 |---|---|
-| `terminal("btop")` | opens the command in a terminal window; `terminal(cmd, "title")` |
+| `terminal("btop")` | opens the command in a terminal window; `terminal(cmd, "title")`. `terminal(cmd, "title", pid)` first looks for the Linux window that process `pid` runs in (it, or a program that started it, such as the terminal it runs in): if one is open it comes to the front instead, and `cmd` doesn't run, so tapping a running session shows it rather than starting it again (owl 28) |
 | `app("gtk3-demo")` | starts a graphical Linux app |
 | `run("cmd")` | runs in the background (on its own shell, never retried), then refreshes this widget |
 | `x = run("cmd")` | the same, and puts the command's output into the state `x` when it finishes |

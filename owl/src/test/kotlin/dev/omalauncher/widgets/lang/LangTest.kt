@@ -1072,6 +1072,12 @@ class LangTest {
         assertTrue(compileError("widget {\n meta { owl: 6 }\n Text { text: 1; onTap: share(\"x\") } }").contains("share needs owl 7"))
     }
 
+    @Test fun terminalShowsTheWindowAProcessRunsIn() {
+        Compiler.compile("widget {\n meta { owl: 28 }\n state pid = 42\n Text { text: 1; onTap: { terminal(\"claude --resume x\", \"claude\", pid); terminal(\"btop\") } } }")
+        assertTrue(compileError("widget {\n meta { owl: 27 }\n Text { text: 1; onTap: terminal(\"claude\", \"claude\", 42) } }").contains("needs owl 28"))
+        Compiler.compile("widget {\n meta { owl: 27 }\n Text { text: 1; onTap: terminal(\"btop\", \"btop\") } }")
+    }
+
     @Test fun hapticStrength() {
         Compiler.compile("widget {\n meta { owl: 23 }\n state feel = \"light\"\n Text { text: 1; onTap: { haptic(\"light\"); haptic(\"strong\"); haptic(feel); haptic() } } }")
         assertTrue(compileError("widget {\n meta { owl: 23 }\n Text { text: 1; onTap: haptic(\"hard\") } }").contains("haptic takes light, medium, strong"))

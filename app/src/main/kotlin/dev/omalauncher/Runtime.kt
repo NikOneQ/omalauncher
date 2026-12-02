@@ -293,6 +293,8 @@ class Runtime(
         name: String?,
         agent: Agent?,
         uri: String,
+        /** False: the task already showing [uri] comes to the front, if there is one. */
+        newTask: Boolean = true,
     ) {
         val activity =
             when (name) {
@@ -305,7 +307,7 @@ class Runtime(
             Intent()
                 .setClassName(context, "dev.omalauncher.$activity")
                 .setData(Uri.parse(uri))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK),
+                .addFlags(if (newTask) Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK else Intent.FLAG_ACTIVITY_NEW_DOCUMENT),
         )
     }
 
@@ -707,11 +709,14 @@ class Runtime(
         command: String?,
         name: String,
         agent: Agent? = null,
+        /** A process whose window, if one is open, comes to the front instead: a running session shown, not started again. */
+        runs: Int? = null,
     ) {
         if (!linux) {
             openSettings(SettingsPage.Linux)
             return
         }
+        if (runs != null && runs > 1) wm.windowRunning(runs)?.let { if (showWindow(it)) return }
         if (builtInTerminal) {
             // An agent's own app-list entry comes without its agent: found by name, as agentOf does for foot windows.
             val runs = agent ?: AGENTS.firstOrNull { it.name == name }
@@ -754,6 +759,18 @@ class Runtime(
             .firstOrNull { (it.appId.isNotEmpty() && app.matches(it.appId)) || it.title.equals(app.name, ignoreCase = true) }
             ?.let { if (bringToFront(it)) return }
         launch(app.exec)
+    }
+
+    /**
+     * Brings [window]'s task to the front by starting its activity again, which Android sends to the task that has its
+     * window's uri (a new document only joins an existing one): unlike moving the task, a start can go through another
+     * launcher when this app is in the background (OutsideWidgets.launchFromLauncher). False if it has no handle yet.
+     */
+    private fun showWindow(window: XdgToplevel): Boolean {
+        val handle = wm.handleOf(window) ?: return false
+        val name = displayName(window.appId, window.title)
+        openWindowTask(name, agentOf(window.appId, name), "omarchy://window/$handle", newTask = false)
+        return true
     }
 
     /** Moves [window]'s Android task to the front; false if it has none (yet). */

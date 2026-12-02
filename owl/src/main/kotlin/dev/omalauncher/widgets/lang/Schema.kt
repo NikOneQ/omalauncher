@@ -208,7 +208,9 @@ internal val SINCE =
         // owl 25: the battery of the Bluetooth device media plays on, once a tap has allowed Bluetooth.
         mapOf("volume(\"request\")" to 25) +
         // owl 26: talking to the agent in Voice about an owl app, to change it.
-        mapOf("appAction(\"voice\")" to 26)
+        mapOf("appAction(\"voice\")" to 26) +
+        // owl 28: terminal(cmd, title, pid) shows the Linux window pid runs in, if one does, instead of opening another.
+        mapOf(TERMINAL_WINDOW to 28)
 
 /** The level from which a file that shows a right-to-left language's `strings` set is laid out right to left; see [Program.rtl]. */
 internal const val RTL_LEVEL = 27
@@ -236,6 +238,9 @@ internal const val VOLUME_STREAM = "volume(…, stream)"
 
 /** `torch(40)`, a brightness, named like this in [SINCE]. */
 internal const val TORCH_LEVEL = "torch(level)"
+
+/** `terminal(cmd, title, pid)`, the window a process already runs in, named like this in [SINCE]. */
+internal const val TERMINAL_WINDOW = "terminal(command, title, pid)"
 
 /** `haptic("light")`, a strength, named like this in [SINCE]. */
 internal const val HAPTIC_STRENGTH = "haptic(strength)"

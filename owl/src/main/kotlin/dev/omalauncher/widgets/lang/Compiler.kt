@@ -27,7 +27,7 @@ class Compiler private constructor(
          * instead of failing on what they don't know. Bump it with every
          * addition a widget could depend on: nodes, properties, builtins.
          */
-        const val LEVEL = 27
+        const val LEVEL = 28
         private const val MAX_ASSET_BYTES = 2 shl 20
 
         /** Pages as far out as a file can ask for; past Int's range, the pages either side of them would wrap. */
@@ -1528,6 +1528,7 @@ class Compiler private constructor(
                 if (call.name == "torch" && (args[0].const is Num || (args[0].const as? Str)?.v?.toDoubleOrNull() != null)) since(TORCH_LEVEL, call.pos)
                 // One from a value counts too: it couldn't run on an older launcher.
                 if (call.name == "haptic" && call.args.isNotEmpty()) since(HAPTIC_STRENGTH, call.pos)
+                if (call.name == "terminal" && call.args.size == 3) since(TERMINAL_WINDOW, call.pos)
                 if (call.name == "volume" && call.args.size == 2) {
                     (args[1].const as? Str)?.v?.let { if (it !in VOLUME_STREAMS) fail("volume's stream is ${VOLUME_STREAMS.joinToString()}", call.args[1].pos) }
                     since(VOLUME_STREAM, call.pos)

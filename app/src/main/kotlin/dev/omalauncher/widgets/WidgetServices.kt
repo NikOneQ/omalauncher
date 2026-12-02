@@ -688,7 +688,8 @@ class WidgetServices(
         }
         when (name) {
             // Named after the command (btop, dua, ...) unless the widget passes a name.
-            "terminal" -> runtime.terminal("$arg; exec bash", args.getOrNull(1)?.toString() ?: arg.substringBefore(' '))
+            // With a pid, the window it runs in comes to the front if one is open (owl 28).
+            "terminal" -> runtime.terminal("$arg; exec bash", args.getOrNull(1)?.toString() ?: arg.substringBefore(' '), runs = (args.getOrNull(2) as? Num)?.v?.toInt())
             "app" -> runtime.launch(arg)
             // Any scheme an app handles: tel:, geo:, mailto:, ... One nothing handles mustn't crash the launcher.
             "url" -> if (!context.openUrl(arg)) Toast.makeText(context, context.getString(R.string.widgets_no_app_opens, arg), Toast.LENGTH_SHORT).show()
