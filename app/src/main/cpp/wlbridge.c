@@ -56,6 +56,14 @@ JNIEXPORT jint JNICALL FN(accept)(JNIEnv *env, jclass cls, jint fd) {
 
 // Reads into the direct buffer at [off, capacity) and received fds into
 // fds[1..], fds[0] = fd count. Returns bytes read, 0 on EOF, -errno on failure.
+/* The connected client's process id (SO_PEERCRED: pid, uid, gid as ints), or -errno. */
+JNIEXPORT jint JNICALL FN(peerPid)(JNIEnv *env, jclass cls, jint fd) {
+    int cred[3] = {0, 0, 0};
+    socklen_t len = sizeof cred;
+    if (getsockopt(fd, SOL_SOCKET, SO_PEERCRED, cred, &len) < 0) return -errno;
+    return cred[0];
+}
+
 JNIEXPORT jint JNICALL FN(recv)(JNIEnv *env, jclass cls, jint fd, jobject jbuf, jint off, jintArray jfds) {
     uint8_t *buf = (*env)->GetDirectBufferAddress(env, jbuf);
     jlong cap = (*env)->GetDirectBufferCapacity(env, jbuf);

@@ -67,13 +67,7 @@ class Client(
      * The connected program's process id, from the socket (SO_PEERCRED); 0 if it can't be read. Linux runs under proot
      * without a pid namespace, so it's the id the guest's own /proc and tools show.
      */
-    val pid: Int by lazy {
-        runCatching {
-            android.os.ParcelFileDescriptor.fromFd(fd).use {
-                android.system.Os.getsockoptUcred(it.fileDescriptor, android.system.OsConstants.SOL_SOCKET, android.system.OsConstants.SO_PEERCRED).pid
-            }
-        }.getOrDefault(0)
-    }
+    val pid: Int by lazy { Native.peerPid(fd).coerceAtLeast(0) }
     private val fds = ArrayDeque<Int>()
 
     /**
