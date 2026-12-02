@@ -76,42 +76,32 @@ final class LiveWidgets {
             }
         }
         // Touches on a live widget. Its gesture starts when the launcher hands the widget the touch down (so it's on the
-        // widget, not on a folder or the drawer over it): ViewGroup's dispatchTouchEvent, as AppWidgetHostView declares
-        // none. The rest of it is taken from the window, before the launcher sees it: launchers take a gesture over from
-        // their widgets after the touch down (Glass Home does, for its long press), and the widget never got the lift.
+        // widget, not on a folder or the drawer over it). The rest of it is taken at the window's root view, before the
+        // launcher sees it: launchers take a gesture over from their widgets after the touch down (Glass Home does, for its
+        // long press), and the widget never got the lift. Both through ViewGroup's dispatchTouchEvent (AppWidgetHostView
+        // and the window's DecorView declare none of their own that skips it); View.dispatchPointerEvent, being final, is
+        // compiled into its callers and never reaches a hook.
         try {
             XposedBridge.hookMethod(ViewGroup.class.getDeclaredMethod("dispatchTouchEvent", MotionEvent.class), new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) {
-                    if (!(param.thisObject instanceof AppWidgetHostView)) return;
                     try {
-                        MotionEvent e = (MotionEvent) param.args[0];
-                        if (e.getActionMasked() != MotionEvent.ACTION_DOWN) return;
-                        Holder h = holders.get(param.thisObject);
-                        if (h == null || !h.forward(e)) return;
-                        active = h;
-                    } catch (Throwable t) {
-                        // the launcher's own handling goes on
-                    }
-                }
-            });
-            hooked++;
-            XposedBridge.hookMethod(View.class.getDeclaredMethod("dispatchPointerEvent", MotionEvent.class), new XC_MethodHook() {
-                @Override
-                protected void beforeHookedMethod(MethodHookParam param) {
-                    Holder h = active;
-                    if (h == null) return;
-                    try {
+                        Object v = param.thisObject;
                         MotionEvent e = (MotionEvent) param.args[0];
                         int action = e.getActionMasked();
-                        // A new gesture: the widget's hook above decides whether it's the widget's.
-                        if (action == MotionEvent.ACTION_DOWN) {
-                            active = null;
+                        Holder h = active;
+                        if (h != null && v == h.root()) {
+                            // A new gesture: the widget's own dispatch below decides whether it's the widget's.
+                            if (action == MotionEvent.ACTION_DOWN) active = null;
+                            else {
+                                h.forward(e);
+                                if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) active = null;
+                            }
                             return;
                         }
-                        if (!e.isFromSource(android.view.InputDevice.SOURCE_TOUCHSCREEN) && !e.isFromSource(android.view.InputDevice.SOURCE_MOUSE)) return;
-                        h.forward(e);
-                        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) active = null;
+                        if (action != MotionEvent.ACTION_DOWN || !(v instanceof AppWidgetHostView)) return;
+                        h = holders.get(v);
+                        if (h != null && h.forward(e)) active = h;
                     } catch (Throwable t) {
                         active = null;
                     }
@@ -220,6 +210,12 @@ final class LiveWidgets {
             if (!attached) return;
             attached = false;
             call("detach", null);
+        }
+
+        /** The root view of the widget's window, where the rest of a gesture on it is taken. */
+        View root() {
+            AppWidgetHostView view = host.get();
+            return view != null ? view.getRootView() : null;
         }
 
         /** A copy of a touch on the widget, in the tile's coordinates, to Omalauncher+ (one-way, in order). */
