@@ -288,6 +288,8 @@ internal object OutsideWidgets {
             install = null,
             onInstall = {},
             onFix = {},
+            // The launcher it's in frames its widgets its own way, if at all; the widget's own look shows as it is.
+            framed = false,
         )
     }
 }

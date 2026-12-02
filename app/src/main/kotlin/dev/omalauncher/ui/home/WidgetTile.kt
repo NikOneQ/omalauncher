@@ -68,6 +68,8 @@ internal fun WidgetTile(
     onInstallLinux: () -> Unit = {},
     /** How much of a face the soft keyboard covers while one of its fields has it, in pixels: its `screenInset` then. */
     keyboard: Float = 0f,
+    /** Home's tile frame around it; off in another launcher, which shows widgets in its own way. */
+    framed: Boolean = true,
 ) {
     // A face draws straight on the wallpaper, without a tile's frame; selected, it still shows the focus border.
     val bare = spec.isFace && waitsForLinux == null && instance != null && needs.isEmpty()
@@ -75,7 +77,7 @@ internal fun WidgetTile(
         modifier
             .then(
                 when {
-                    !bare -> Modifier.tile(focused)
+                    !bare && framed -> Modifier.tile(focused)
                     focused -> Modifier.frame(LauncherStyle.focusWidth, LauncherStyle.focusBorder)
                     else -> Modifier
                 },
