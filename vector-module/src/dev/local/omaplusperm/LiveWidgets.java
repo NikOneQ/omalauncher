@@ -196,8 +196,23 @@ final class LiveWidgets {
         void forward(MotionEvent event) {
             Messenger to = input;
             if (!attached || to == null) return;
-            MotionEvent copy = MotionEvent.obtain(event);
-            copy.offsetLocation(-surface.getLeft(), -surface.getTop());
+            // Made anew from the widget's own coordinates, raw ones included: Compose finds where a touch is from its raw
+            // (screen) position, and the tile's window takes itself to be at the screen's corner.
+            int n = event.getPointerCount();
+            MotionEvent.PointerProperties[] props = new MotionEvent.PointerProperties[n];
+            MotionEvent.PointerCoords[] coords = new MotionEvent.PointerCoords[n];
+            float ox = surface.getLeft(), oy = surface.getTop();
+            for (int i = 0; i < n; i++) {
+                props[i] = new MotionEvent.PointerProperties();
+                event.getPointerProperties(i, props[i]);
+                coords[i] = new MotionEvent.PointerCoords();
+                event.getPointerCoords(i, coords[i]);
+                coords[i].x -= ox;
+                coords[i].y -= oy;
+            }
+            MotionEvent copy = MotionEvent.obtain(event.getDownTime(), event.getEventTime(), event.getAction(), n, props, coords,
+                    event.getMetaState(), event.getButtonState(), 1f, 1f, event.getDeviceId(), event.getEdgeFlags(), event.getSource(), event.getFlags());
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) XposedBridge.log(TAG + "touch at " + (int) coords[0].x + "," + (int) coords[0].y);
             Message m = Message.obtain();
             m.obj = copy;
             try {
