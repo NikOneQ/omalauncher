@@ -32,7 +32,9 @@ import de.robv.android.xposed.XposedBridge;
  * hand back to Android. Let go: it draws in a little more at once and Omalauncher+ is told where it will be (its
  * provider's "handoff"), so if the app closes its closing goes on from there into the icon; if the app is still in
  * front a moment later (back stayed inside it), the window springs back. Cancelled, it springs back at once.
- * How it moves comes from Omalauncher+'s animations.back-* settings, read at each gesture's start.
+ * How it moves comes from the module's own settings (Prefs, from its app), or, while Omalauncher+ is the home app and
+ * the settings say to follow it, from Omalauncher+'s animations.back-* settings; read at each gesture's start and
+ * whenever they change. Behind the window: Omalauncher+'s background when followed, else the phone's wallpaper.
  */
 final class BackPreview {
     private static final String TAG = "OmaPlusPreview: ";
@@ -73,6 +75,16 @@ final class BackPreview {
     private static volatile Look style = look("card");
     private static volatile float strength = 1f;
     private static volatile float cornerDp = 28f;
+    private static volatile int dimAlpha = 0x40;
+    private static volatile float release = 1f;
+    private static volatile java.util.Set<String> excluded = java.util.Collections.emptySet();
+    /** Omalauncher+ is the home app: only then is it told where the window was let go. */
+    private static volatile boolean launcherHome;
+    /** With another home app, the closing after the preview plays in the module (CloseAnimation). */
+    private static volatile String closeStyle = Prefs.D_CLOSE_STYLE;
+    /** The phone's wallpaper, made small (and blurred), and what it was made from. */
+    private static volatile Bitmap wallpaper;
+    private static volatile String wallpaperKey;
 
     // Reflection, looked up once.
     private static Field infoField;
@@ -242,12 +254,18 @@ final class BackPreview {
             if (info == null) continue;
             if (!Boolean.TRUE.equals(field(info, "isFocused")) || !Boolean.TRUE.equals(field(info, "isVisible"))) continue;
             if ((Integer) field(info, "topActivityType") != 1) continue;
+            // Left out in the settings: the app's back stays as it was.
+            Object top = field(info, "topActivity");
+            if (top == null) top = field(info, "baseActivity");
+            if (top instanceof android.content.ComponentName && excluded.contains(((android.content.ComponentName) top).getPackageName())) return false;
             if ((Integer) info.getClass().getMethod("getWindowingMode").invoke(info) != 1) continue;
             Object window = field(field(info, "configuration"), "windowConfiguration");
             bounds = new Rect((Rect) window.getClass().getMethod("getBounds").invoke(window));
             Point at = (Point) field(info, "positionInParent");
             base = at != null ? new Point(at) : new Point();
             leash = (SurfaceControl) appeared.getClass().getMethod("getLeash").invoke(appeared);
+            Object task = field(info, "taskId");
+            taskId = task instanceof Integer ? (Integer) task : -1;
             Object id = field(info, "displayId");
             displayId = id instanceof Integer ? (Integer) id : 0;
             return leash != null && !bounds.isEmpty();
@@ -256,6 +274,7 @@ final class BackPreview {
     }
 
     private static int displayId;
+    private static int taskId = -1;
 
     /**
      * Home's blurred background just under the app's window, filling the screen, drawn once per gesture into a layer of
@@ -282,7 +301,7 @@ final class BackPreview {
             float bw = bmp.getWidth() * k, bh = bmp.getHeight() * k;
             RectF to = new RectF((w - bw) / 2, (h - bh) / 2, (w + bw) / 2, (h + bh) / 2);
             c.drawBitmap(bmp, null, to, new Paint(Paint.FILTER_BITMAP_FLAG));
-            c.drawColor(0x40000000);
+            c.drawColor(dimAlpha << 24);
             surface.unlockCanvasAndPost(c);
             surface.release();
             SurfaceControl.Transaction t = new SurfaceControl.Transaction();
@@ -297,7 +316,7 @@ final class BackPreview {
         }
     }
 
-    private static synchronized void backdropAlpha(float a) {
+    static synchronized void backdropAlpha(float a) {
         SurfaceControl sc = backdrop;
         if (sc == null || !sc.isValid()) return;
         tx.setAlpha(sc, a);
@@ -336,10 +355,11 @@ final class BackPreview {
     private static void released() {
         if (!previewing) return;
         previewing = false;
-        final float s0 = scale, s1 = scale - style.commit * strength;
+        final float s0 = scale, s1 = scale - style.commit * strength * release;
         final float x0 = dx, y0 = dy, r0 = corner;
         Context ctx = SystemUi.context();
-        if (ctx != null) {
+        boolean omalauncher = SystemUi.omalauncherCloses();
+        if (ctx != null && omalauncher) {
             float w = bounds.width() * s1;
             float h = bounds.height() * s1;
             float left = bounds.left + bounds.width() * (1 - s1) / 2 + dx;
@@ -366,6 +386,11 @@ final class BackPreview {
         });
         running = a;
         a.start();
+        // Not handed to Omalauncher+: the module's own closing, unless Android's is chosen.
+        if (!omalauncher && !"android".equals(closeStyle)) {
+            CloseAnimation.arm(new CloseAnimation.From(taskId, s1, x0, y0, r0, new Point(base), new Rect(bounds)));
+            armed = true;
+        }
         checkLater(190);
     }
 
@@ -378,10 +403,13 @@ final class BackPreview {
         new Handler(looper).postDelayed(() -> {
             try {
                 if (was != leash || was == null) return;
+                // The module's closing has it, or will within a moment (CloseAnimation cleans up after).
+                if (CloseAnimation.playing()) return;
                 if (stillInFront()) {
                     springBack();
                 } else {
-                    // The app closed: Omalauncher+ shows home now, under where the backdrop was.
+                    // The app closed: Omalauncher+ (or the module's closing) shows home now, under where the backdrop was.
+                    if (armed) return;
                     removeBackdrop();
                     restoreLater(was);
                 }
@@ -426,6 +454,29 @@ final class BackPreview {
         corner = 0;
     }
 
+    private static volatile boolean armed;
+
+    /** The module's closing is done, or never came: no backdrop left, the window whole for whatever shows it next. */
+    static void closed() {
+        armed = false;
+        removeBackdrop();
+        restoreLater(leash);
+    }
+
+    /** The release's draw-in stopped where it is (on the shell's thread, where it runs): the window's scale now. */
+    static float stopCommit() {
+        if (running != null) running.cancel();
+        return scale;
+    }
+
+    static float density() {
+        return density;
+    }
+
+    static float cornerPx() {
+        return cornerDp * density;
+    }
+
     /** A closed app's window is whole again once its closing is done, for whatever shows it next. */
     private static void restoreLater(SurfaceControl was) {
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
@@ -437,22 +488,120 @@ final class BackPreview {
         }, 1600);
     }
 
+    /** Reads the settings again in the background (SystemUI's worker thread). */
     static void refreshConfig(Context ctx) {
-        new Thread(() -> {
-            try {
+        SystemUi.background(() -> refreshNow(ctx, Prefs.load(ctx), SystemUi.omalauncherIsHome()));
+    }
+
+    /** The settings from the module app, or Omalauncher+'s while it's home and followed; then the backdrop. */
+    static void refreshNow(Context ctx, Prefs.Values v, boolean home) {
+        try {
+            boolean on = v.preview;
+            Look l = look(v.style);
+            float k = v.strength, c = v.corners;
+            boolean wantBackdrop = !"none".equals(v.backdrop);
+            Bitmap pic = null;
+            if (home && v.follow) {
                 Bundle b = ctx.getContentResolver().call(PROVIDER, "config", null, null);
-                if (b == null) return;
-                enabled = b.getBoolean("preview", true);
-                style = look(b.getString("backStyle", "card"));
-                strength = b.getFloat("backStrength", 1f);
-                cornerDp = b.getFloat("corners", 28f);
-                Bundle pic = ctx.getContentResolver().call(PROVIDER, "backdrop", null, null);
-                Bitmap bmp = pic != null ? pic.getParcelable("bitmap") : null;
-                if (bmp != null) backdropBitmap = bmp;
-            } catch (Throwable ignored) {
-                // keep the last answer
+                if (b != null) {
+                    on = on && b.getBoolean("preview", true);
+                    l = look(b.getString("backStyle", "card"));
+                    k = b.getFloat("backStrength", 1f);
+                    c = b.getFloat("corners", 28f);
+                }
+                if (wantBackdrop && on) {
+                    Bundle p = ctx.getContentResolver().call(PROVIDER, "backdrop", null, null);
+                    pic = p != null ? p.getParcelable("bitmap") : null;
+                }
             }
-        }).start();
+            if (wantBackdrop && on && pic == null) pic = wallpaper(ctx, v.blur);
+            launcherHome = home;
+            enabled = on;
+            style = l;
+            strength = k;
+            cornerDp = c;
+            dimAlpha = Math.round(Math.max(0, Math.min(100, v.dim)) * 2.55f);
+            release = v.release / 100f;
+            excluded = v.excluded;
+            closeStyle = v.closeStyle;
+            CloseAnimation.fade = "fade".equals(v.closeStyle);
+            CloseAnimation.motion = CloseAnimation.motion(v.closeStyle, v.closeTarget, v.closeSpeed);
+            backdropBitmap = wantBackdrop ? pic : null;
+        } catch (Throwable t) {
+            XposedBridge.log(TAG + "settings not read: " + t);
+        }
+    }
+
+    /**
+     * The phone's home-screen wallpaper, small (96 px wide, blurred) or up to 1080 px wide, kept until it changes. Samsung
+     * foldables keep one per screen (FLAG_SYSTEM with 4 for the inner screen, 16 for the cover one); elsewhere the plain
+     * FLAG_SYSTEM one. A live wallpaper gives what Android has for it, or nothing (black then).
+     */
+    private static Bitmap wallpaper(Context ctx, boolean blur) {
+        try {
+            android.app.WallpaperManager wm = android.app.WallpaperManager.getInstance(ctx);
+            boolean inner = ctx.getResources().getConfiguration().smallestScreenWidthDp >= 600;
+            int which = android.app.WallpaperManager.FLAG_SYSTEM;
+            String key = wm.getWallpaperId(which) + "/" + inner + "/" + blur;
+            Bitmap cached = wallpaper;
+            if (cached != null && key.equals(wallpaperKey)) return cached;
+            android.graphics.drawable.Drawable d = null;
+            try {
+                d = wm.getDrawable(which | (inner ? 4 : 16));
+            } catch (Throwable ignored) {
+                // not a Samsung foldable
+            }
+            if (d == null) d = wm.getDrawable(which);
+            if (d == null) return null;
+            int w = d.getIntrinsicWidth(), h = d.getIntrinsicHeight();
+            if (w <= 0 || h <= 0) return null;
+            int tw = blur ? 96 : Math.min(w, 1080);
+            int th = Math.max(1, Math.round(h * (float) tw / w));
+            Bitmap b = Bitmap.createBitmap(tw, th, Bitmap.Config.ARGB_8888);
+            d.setBounds(0, 0, tw, th);
+            d.draw(new Canvas(b));
+            if (blur) blur(b, 3);
+            wallpaper = b;
+            wallpaperKey = key;
+            return b;
+        } catch (Throwable t) {
+            XposedBridge.log(TAG + "no wallpaper: " + t);
+            return null;
+        }
+    }
+
+    /** Three box blurs across and down: close to a Gaussian, enough on a picture this small. */
+    private static void blur(Bitmap b, int r) {
+        int w = b.getWidth(), h = b.getHeight();
+        int[] px = new int[w * h], tmp = new int[w * h];
+        b.getPixels(px, 0, w, 0, 0, w, h);
+        for (int pass = 0; pass < 3; pass++) {
+            box(px, tmp, w, h, r, 1, w);
+            box(tmp, px, h, w, r, w, 1);
+        }
+        b.setPixels(px, 0, w, 0, 0, w, h);
+    }
+
+    /** One box blur along lines of n pixels (step apart), lines next to each other `next` apart. */
+    private static void box(int[] in, int[] out, int n, int lines, int r, int step, int next) {
+        int size = 2 * r + 1;
+        for (int line = 0; line < lines; line++) {
+            int base = line * next;
+            int a = 0, rr = 0, g = 0, bl = 0;
+            for (int i = -r; i <= r; i++) {
+                int c = in[base + Math.max(0, Math.min(n - 1, i)) * step];
+                a += c >>> 24; rr += (c >> 16) & 255; g += (c >> 8) & 255; bl += c & 255;
+            }
+            for (int i = 0; i < n; i++) {
+                out[base + i * step] = (a / size) << 24 | (rr / size) << 16 | (g / size) << 8 | (bl / size);
+                int add = in[base + Math.min(n - 1, i + r + 1) * step];
+                int drop = in[base + Math.max(0, i - r) * step];
+                a += (add >>> 24) - (drop >>> 24);
+                rr += ((add >> 16) & 255) - ((drop >> 16) & 255);
+                g += ((add >> 8) & 255) - ((drop >> 8) & 255);
+                bl += (add & 255) - (drop & 255);
+            }
+        }
     }
 
     private static float clamp(float v, float lo, float hi) {

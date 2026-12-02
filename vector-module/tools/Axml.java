@@ -16,8 +16,8 @@ public class Axml {
     static final int T_STRING = 0x03, T_INT = 0x10, T_BOOL = 0x12;
 
     // attribute names with resource ids, in this order at the start of the string pool
-    static final String[] ATTRS = {"label", "name", "value", "minSdkVersion", "versionCode", "versionName", "targetSdkVersion"};
-    static final int[] IDS = {0x01010001, 0x01010003, 0x01010024, 0x0101020c, 0x0101021b, 0x0101021c, 0x01010270};
+    static final String[] ATTRS = {"label", "name", "exported", "authorities", "value", "minSdkVersion", "versionCode", "versionName", "targetSdkVersion"};
+    static final int[] IDS = {0x01010001, 0x01010003, 0x01010010, 0x01010018, 0x01010024, 0x0101020c, 0x0101021b, 0x0101021c, 0x01010270};
 
     static List<String> pool = new ArrayList<>();
     static int str(String s) {
@@ -78,10 +78,28 @@ public class Axml {
         start("manifest", a("versionCode", versionCode), a("versionName", versionName), new Attr(false, "package", T_STRING, pkg));
         start("uses-sdk", a("minSdkVersion", 35), a("targetSdkVersion", 35));
         end("uses-sdk");
+        // Launchable apps, for the settings' list of apps to leave out.
+        start("queries");
+        start("intent");
+        start("action", a("name", "android.intent.action.MAIN")); end("action");
+        start("category", a("name", "android.intent.category.LAUNCHER")); end("category");
+        end("intent");
+        end("queries");
         start("application", a("label", label));
         start("meta-data", a("name", "xposedmodule"), a("value", true)); end("meta-data");
         start("meta-data", a("name", "xposeddescription"), a("value", desc)); end("meta-data");
         start("meta-data", a("name", "xposedminversion"), a("value", 82)); end("meta-data");
+        // The settings screen: from Vector's module list (MODULE_SETTINGS) and from the app drawer.
+        start("activity", a("name", pkg + ".SettingsActivity"), a("label", label), a("exported", true));
+        start("intent-filter");
+        start("action", a("name", "android.intent.action.MAIN")); end("action");
+        start("category", a("name", "android.intent.category.LAUNCHER")); end("category");
+        start("category", a("name", "de.robv.android.xposed.category.MODULE_SETTINGS")); end("category");
+        end("intent-filter");
+        end("activity");
+        // The settings, for SystemUI to read.
+        start("provider", a("name", pkg + ".SettingsProvider"), a("authorities", pkg + ".settings"), a("exported", true));
+        end("provider");
         end("application");
         end("manifest");
         u16(body, 0x0101); u16(body, 16); u32(body, 24); u32(body, 1); u32(body, -1); u32(body, str("android")); u32(body, str(ANDROID));
