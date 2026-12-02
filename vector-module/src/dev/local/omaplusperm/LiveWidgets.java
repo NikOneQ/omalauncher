@@ -196,23 +196,32 @@ final class LiveWidgets {
         void forward(MotionEvent event) {
             Messenger to = input;
             if (!attached || to == null) return;
-            // Made anew from the widget's own coordinates, raw ones included: Compose finds where a touch is from its raw
-            // (screen) position, and the tile's window takes itself to be at the screen's corner.
+            // Made anew in the tile's own coordinates, raw ones included: Compose places a touch by its raw (screen)
+            // position, and the tile's window takes itself to be at the screen's corner. Worked out from the screen position
+            // through the SurfaceView's transform to the screen, as launchers hand their widgets events in their own ways
+            // (one in its window's coordinates) and may move or scale them.
+            android.graphics.Matrix toScreen = new android.graphics.Matrix();
+            surface.transformMatrixToGlobal(toScreen);
+            android.graphics.Matrix toTile = new android.graphics.Matrix();
+            if (!toScreen.invert(toTile)) return;
             int n = event.getPointerCount();
             MotionEvent.PointerProperties[] props = new MotionEvent.PointerProperties[n];
             MotionEvent.PointerCoords[] coords = new MotionEvent.PointerCoords[n];
-            float ox = surface.getLeft(), oy = surface.getTop();
+            float[] at = new float[2];
             for (int i = 0; i < n; i++) {
                 props[i] = new MotionEvent.PointerProperties();
                 event.getPointerProperties(i, props[i]);
                 coords[i] = new MotionEvent.PointerCoords();
                 event.getPointerCoords(i, coords[i]);
-                coords[i].x -= ox;
-                coords[i].y -= oy;
+                at[0] = event.getRawX(i);
+                at[1] = event.getRawY(i);
+                toTile.mapPoints(at);
+                coords[i].x = at[0];
+                coords[i].y = at[1];
             }
             MotionEvent copy = MotionEvent.obtain(event.getDownTime(), event.getEventTime(), event.getAction(), n, props, coords,
                     event.getMetaState(), event.getButtonState(), 1f, 1f, event.getDeviceId(), event.getEdgeFlags(), event.getSource(), event.getFlags());
-            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) XposedBridge.log(TAG + "touch at " + (int) coords[0].x + "," + (int) coords[0].y);
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) XposedBridge.log(TAG + "touch at " + (int) coords[0].x + "," + (int) coords[0].y + " of " + surface.getWidth() + "x" + surface.getHeight() + " (screen " + (int) event.getRawX() + "," + (int) event.getRawY() + ", given " + (int) event.getX() + "," + (int) event.getY() + ")");
             Message m = Message.obtain();
             m.obj = copy;
             try {
