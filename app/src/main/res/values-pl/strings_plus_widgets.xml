@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="outside_widget_label">widżet omalaunchera</string>
+    <string name="outside_widget_description">Jeden z twoich widżetów omalaunchera, na żywo z modułem Omalauncher+</string>
+    <string name="outside_widget_hint">na żywo z modułem Omalauncher+ · dotknij, by wybrać inny</string>
+    <string name="outside_widget_pick_title">który widżet?</string>
+    <string name="outside_widget_none">Brak widżetów: najpierw dodaj kilka na ekranie głównym omalaunchera.</string>
+    <string name="outside_widget_gone">tego widżetu już nie ma</string>
+    <string name="outside_widget_loading">wczytuję widżety…</string>
+</resources>

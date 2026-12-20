@@ -1,6 +1,3 @@
-// Thin JNI layer for the Wayland server: unix sockets with SCM_RIGHTS fd
-// passing, shm pool mapping, per-surface pixel stores and compositing them
-// into a window's ANativeWindow. All protocol logic lives in Kotlin.
 #include <jni.h>
 #include <android/log.h>
 #include <android/native_window.h>
@@ -23,8 +20,6 @@
 
 static inline int min_i(int a, int b) { return a < b ? a : b; }
 static inline int max_i(int a, int b) { return a > b ? a : b; }
-
-// --- sockets ---------------------------------------------------------------
 
 JNIEXPORT jint JNICALL FN(listen)(JNIEnv *env, jclass cls, jstring jpath) {
     const char *path = (*env)->GetStringUTFChars(env, jpath, NULL);
@@ -67,7 +62,7 @@ JNIEXPORT jint JNICALL FN(peerPid)(JNIEnv *env, jclass cls, jint fd) {
 JNIEXPORT jint JNICALL FN(recv)(JNIEnv *env, jclass cls, jint fd, jobject jbuf, jint off, jintArray jfds) {
     uint8_t *buf = (*env)->GetDirectBufferAddress(env, jbuf);
     jlong cap = (*env)->GetDirectBufferCapacity(env, jbuf);
-    if (!buf || off >= cap) return -ENOBUFS;
+    if (!buf || off < 0 || off >= cap) return -ENOBUFS;
     char cbuf[CMSG_SPACE(sizeof(int) * MAX_FDS)];
     struct iovec iov = {.iov_base = buf + off, .iov_len = (size_t) (cap - off)};
     struct msghdr msg = {.msg_iov = &iov, .msg_iovlen = 1, .msg_control = cbuf, .msg_controllen = sizeof(cbuf)};
@@ -138,8 +133,6 @@ JNIEXPORT jint JNICALL FN(openReadOnly)(JNIEnv *env, jclass cls, jstring jpath) 
     return fd < 0 ? -errno : fd;
 }
 
-// --- shm -------------------------------------------------------------------
-
 JNIEXPORT jlong JNICALL FN(mmap)(JNIEnv *env, jclass cls, jint fd, jint size) {
     if (size <= 0) return 0;
     void *p = mmap(NULL, (size_t) size, PROT_READ, MAP_SHARED, fd, 0);
@@ -150,8 +143,7 @@ JNIEXPORT void JNICALL FN(munmap)(JNIEnv *env, jclass cls, jlong ptr, jint size)
     if (ptr) munmap((void *) (intptr_t) ptr, (size_t) size);
 }
 
-// A client may shrink its pool file under us; guard reads against SIGBUS so a
-// misbehaving client can't take down the launcher.
+// A client may shrink its pool file under us: reads catch SIGBUS.
 static __thread sigjmp_buf *bus_jmp;
 static struct sigaction old_bus;
 
@@ -166,23 +158,15 @@ JNIEXPORT void JNICALL FN(installSigbusGuard)(JNIEnv *env, jclass cls) {
     sigaction(SIGBUS, &sa, &old_bus);
 }
 
-// --- pixel stores ----------------------------------------------------------
-//
-// A surface's latest content, RGBA with premultiplied alpha, kept by us so a
-// commit only copies what the client damaged and the client gets its buffer
-// back right away. Callers serialize access per store.
-
+// RGBA with premultiplied alpha. Callers serialize access per store.
 typedef struct {
     int width, height;
-    // Some pixel may have alpha below 255. Clients often send ARGB buffers
-    // that are fully opaque; those then draw with plain copies, no blending.
     int translucent;
     uint32_t px[];
 } Store;
 
 JNIEXPORT jlong JNICALL FN(storeAlloc)(JNIEnv *env, jclass cls, jint width, jint height) {
     if (width <= 0 || height <= 0 || width > 16384 || height > 16384) return 0;
-    // Zeroed: a store is transparent until its first copy lands.
     Store *s = calloc(1, sizeof(Store) + (size_t) width * height * 4);
     if (!s) return 0;
     s->width = width;
@@ -195,9 +179,7 @@ JNIEXPORT void JNICALL FN(storeFree)(JNIEnv *env, jclass cls, jlong ptr) {
     free((void *) (intptr_t) ptr);
 }
 
-// wl_shm ARGB8888 / XRGB8888 is 0xAARRGGBB, bytes B,G,R,A in memory; the store
-// wants bytes R,G,B,A (0xAABBGGRR). Written so the compiler vectorizes it.
-// Returns the AND of all pixels' alpha in the top byte.
+// wl_shm ARGB8888 / XRGB8888 is 0xAARRGGBB, bytes B,G,R,A in memory; the store wants bytes R,G,B,A (0xAABBGGRR).
 static inline uint32_t swizzle_row(uint32_t *restrict d, const uint32_t *restrict s, int n, uint32_t alpha) {
     uint32_t all = 0xff000000u;
     for (int x = 0; x < n; x++) {
@@ -229,7 +211,6 @@ JNIEXPORT jint JNICALL FN(storeCopy)(JNIEnv *env, jclass cls, jlong shm, jint of
                 const uint32_t *s = (const uint32_t *) (src + (size_t) y * stride) + x0;
                 all &= swizzle_row(st->px + (size_t) y * st->width + x0, s, x1 - x0, alpha);
             }
-            // Any translucent pixel makes the store blend; only a whole opaque copy makes it stop.
             if (all != 0xff000000u) {
                 st->translucent = 1;
             } else if (x0 == 0 && y0 == 0 && x1 == st->width && y1 == st->height) {
@@ -245,23 +226,14 @@ JNIEXPORT jint JNICALL FN(storeCopy)(JNIEnv *env, jclass cls, jlong shm, jint of
     return result;
 }
 
-// --- windows ---------------------------------------------------------------
-//
-// One Linux window's Android surface. A frame is begin (lock), clear (pick the
-// rect to draw and fill it), a blit per visible surface, bottom to top, then
-// end (post).
-//
-// The whole window is locked every time. Locking less makes Android copy the
-// rest of the frame over from the buffer on screen, a full-window memmove that
-// cost more than all our drawing. The caller instead keeps, per buffer, what
-// that buffer has missed since it was last drawn, and repaints just that.
-
+// Locking less than the whole window makes Android copy the rest of the frame over from the buffer on screen, a
+// full-window memmove that cost more than all our drawing. The caller keeps, per buffer, what that buffer has missed
+// since it was last drawn, and repaints just that.
 typedef struct {
     ANativeWindow *window;
     ANativeWindow_Buffer buf;
     ARect dirty;
     int locked;
-    // Keeps alpha, premultiplied, for what's behind the view to show through.
     int translucent;
 } Window;
 
@@ -287,9 +259,8 @@ JNIEXPORT void JNICALL FN(windowRelease)(JNIEnv *env, jclass cls, jlong ptr) {
     free(win);
 }
 
-// Locks the whole window for drawing. Returns the address of the buffer's
-// pixels, which is all Android tells us about which buffer of the window's few
-// this is, or 0 if the lock failed. Nothing may be drawn before windowClear.
+// The address of the locked buffer's pixels, which is all Android tells about which of the window's few buffers this
+// is, or 0 if the lock failed. Nothing may be drawn before windowClear.
 JNIEXPORT jlong JNICALL FN(windowBegin)(JNIEnv *env, jclass cls, jlong ptr) {
     Window *win = (Window *) (intptr_t) ptr;
     if (ANativeWindow_lock(win->window, &win->buf, NULL) != 0) return 0;
@@ -298,12 +269,10 @@ JNIEXPORT jlong JNICALL FN(windowBegin)(JNIEnv *env, jclass cls, jlong ptr) {
     return (jlong) (intptr_t) win->buf.bits;
 }
 
-// A fingerprint of the locked buffer: its geometry and 16 pixels spread over
-// it. Taken after drawing and again at the buffer's next lock, it tells a
-// buffer that still holds our last frame from another one that Android has
-// since put at the same address. (A new buffer is zeroed and an opaque window
-// has alpha 255 everywhere, so those never match; a translucent window whose
-// samples are all fully transparent is the one case it can't tell.)
+// A fingerprint of the locked buffer, taken after drawing and again at its next lock, tells a buffer that still holds
+// our last frame from another one that Android has since put at the same address. (A new buffer is zeroed and an
+// opaque window has alpha 255 everywhere, so those never match; a translucent window whose samples are all fully
+// transparent is the one case it can't tell.)
 JNIEXPORT jlong JNICALL FN(windowCanary)(JNIEnv *env, jclass cls, jlong ptr) {
     Window *win = (Window *) (intptr_t) ptr;
     if (!win->locked) return 0;
@@ -319,16 +288,17 @@ JNIEXPORT jlong JNICALL FN(windowCanary)(JNIEnv *env, jclass cls, jlong ptr) {
     return (jlong) h;
 }
 
-// Makes [rect] (left, top, right, bottom) the part of the locked window that
-// is drawn this frame: blits are clipped to it. Fills it with [background]
-// (0xAARRGGBB), whose alpha only a translucent window keeps.
-JNIEXPORT void JNICALL FN(windowClear)(JNIEnv *env, jclass cls, jlong ptr, jintArray jrect, jint background) {
+// Blits are clipped to dirty (left, top, right, bottom). The first count rects of fills (the same form) are filled
+// with background, 0xAARRGGBB, whose alpha only a translucent window keeps.
+JNIEXPORT void JNICALL FN(windowClear)(JNIEnv *env, jclass cls, jlong ptr, jintArray jdirty, jintArray jfills, jint count,
+                                       jint background) {
     Window *win = (Window *) (intptr_t) ptr;
     if (!win->locked) return;
     jint d[4];
-    (*env)->GetIntArrayRegion(env, jrect, 0, 4, d);
+    (*env)->GetIntArrayRegion(env, jdirty, 0, 4, d);
     ARect r = {.left = max_i(d[0], 0), .top = max_i(d[1], 0), .right = min_i(d[2], win->buf.width), .bottom = min_i(d[3], win->buf.height)};
     win->dirty = r;
+    if (count <= 0 || (*env)->GetArrayLength(env, jfills) < count * 4) return;
 
     uint32_t bg = (uint32_t) background;
     uint32_t fill = 0xff000000u | ((bg & 0xffu) << 16) | (bg & 0xff00u) | ((bg >> 16) & 0xffu);
@@ -338,16 +308,25 @@ JNIEXPORT void JNICALL FN(windowClear)(JNIEnv *env, jclass cls, jlong ptr, jintA
         uint32_t g = ((fill & 0x0000ff00u) * a + 0x00008000u) >> 8 & 0x0000ff00u;
         fill = (a << 24) | rb | g;
     }
+    jint *fills = (*env)->GetIntArrayElements(env, jfills, NULL);
+    if (!fills) return;
     uint32_t *px = win->buf.bits;
-    for (int y = r.top; y < r.bottom; y++) {
-        uint32_t *row = px + (size_t) y * win->buf.stride;
-        for (int x = r.left; x < r.right; x++) row[x] = fill;
+    for (int i = 0; i < count; i++) {
+        int x0 = max_i(fills[i * 4], r.left), y0 = max_i(fills[i * 4 + 1], r.top);
+        int x1 = min_i(fills[i * 4 + 2], r.right), y1 = min_i(fills[i * 4 + 3], r.bottom);
+        for (int y = y0; y < y1; y++) {
+            uint32_t *row = px + (size_t) y * win->buf.stride;
+            for (int x = x0; x < x1; x++) row[x] = fill;
+        }
     }
+    (*env)->ReleaseIntArrayElements(env, jfills, fills, JNI_ABORT);
 }
 
-// Draws a store at (dx, dy), scaled to dw x dh window pixels (nearest
-// neighbour when the client's buffer scale differs from ours), clipped to the
-// locked rect. Premultiplied source-over unless the store is opaque.
+JNIEXPORT jboolean JNICALL FN(storeOpaque)(JNIEnv *env, jclass cls, jlong store) {
+    Store *st = (Store *) (intptr_t) store;
+    return st && !st->translucent;
+}
+
 JNIEXPORT void JNICALL FN(windowBlit)(JNIEnv *env, jclass cls, jlong ptr, jlong store, jint dx, jint dy, jint dw, jint dh,
                                       jboolean opaque) {
     Window *win = (Window *) (intptr_t) ptr;
@@ -359,7 +338,6 @@ JNIEXPORT void JNICALL FN(windowBlit)(JNIEnv *env, jclass cls, jlong ptr, jlong 
     opaque = opaque || !st->translucent;
     uint32_t *px = win->buf.bits;
     int scaled = dw != st->width || dh != st->height;
-    // 16.16 fixed-point steps from window to store pixels.
     uint32_t sx = ((uint32_t) st->width << 16) / (uint32_t) dw;
     uint32_t sy = ((uint32_t) st->height << 16) / (uint32_t) dh;
     for (int y = y0; y < y1; y++) {
@@ -372,7 +350,6 @@ JNIEXPORT void JNICALL FN(windowBlit)(JNIEnv *env, jclass cls, jlong ptr, jlong 
         }
         for (int x = x0; x < x1;) {
             if (!scaled) {
-                // Runs of opaque pixels (most of a window with shadows or rounded corners) go as one copy.
                 int end = x;
                 while (end < x1 && src[end - dx] >= 0xff000000u) end++;
                 if (end > x) {

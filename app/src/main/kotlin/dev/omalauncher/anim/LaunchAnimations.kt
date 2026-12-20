@@ -12,7 +12,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.window.RemoteTransition
 import dev.omalauncher.theme.Style
-import dev.omalauncher.ui.LauncherStyle
+import dev.omalauncher.theme.LauncherStyle
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 import java.lang.ref.WeakReference
 

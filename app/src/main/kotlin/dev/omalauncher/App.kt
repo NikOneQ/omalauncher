@@ -6,6 +6,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.os.StrictMode
+import dev.omalauncher.backup.Backup
 import dev.omalauncher.system.AppLanguage
 import dev.omalauncher.widgets.lang.MeshKernels
 import dev.omalauncher.widgets.render.NativeMeshKernel
@@ -15,16 +17,18 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // Widgets' meshes are built in C; its library loads when the first one is.
+        if (BuildConfig.DEBUG) {
+            StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().detectDiskReads().detectDiskWrites().detectCustomSlowCalls().penaltyLog().build())
+        }
         MeshKernels.kernel = NativeMeshKernel
     }
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
+        Backup.applyPending(base)
         AppLanguage.load(this, base)
     }
 
-    /** In the language picked in settings, if one is: what the app's context reads its text from. */
     override fun getResources(): Resources = AppLanguage.resources(baseContext, super.getResources())
 
     override fun startActivity(intent: Intent) = startActivity(intent, null)
@@ -43,7 +47,7 @@ class App : Application() {
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
-        // Android has set the default Locale back to the phone's; the widgets' callbacks below read it.
+        // Android has set the default Locale back to the phone's.
         AppLanguage.applyDefault()
         super.onConfigurationChanged(newConfig)
     }

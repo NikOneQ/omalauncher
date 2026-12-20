@@ -9,7 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import dev.omalauncher.theme.Style
-import dev.omalauncher.ui.LauncherStyle
+import dev.omalauncher.theme.LauncherStyle
 
 /**
  * Omalauncher+: how SystemUI gets the launcher's back and close animations ([BackToHome], [CloseToHome]).

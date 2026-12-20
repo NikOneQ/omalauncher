@@ -4,17 +4,14 @@ import java.io.File
 
 data class LinuxApp(
     val name: String,
-    /** The command, without the terminal wrapper for terminal apps. */
     val exec: String,
     val terminal: Boolean,
     /** Desktop file id (foot.desktop -> "foot"); GUI apps usually use it as their Wayland app_id. */
     val id: String,
     val wmClass: String?,
-    /** Icon= value: a theme icon name or an absolute guest path. */
     val icon: String? = null,
 )
 
-/** Whether a window with Wayland [appId] belongs to this app: by desktop id, StartupWMClass, or reverse-DNS tail. */
 fun LinuxApp.matches(appId: String): Boolean {
     val id = appId.lowercase()
     return this.id.lowercase() == id || wmClass?.lowercase() == id || this.id.substringAfterLast('.').lowercase() == id
@@ -22,18 +19,19 @@ fun LinuxApp.matches(appId: String): Boolean {
 
 private val FIELD_CODE = Regex("%[fFuUdDnNickvm]")
 
-/**
- * Reads launchable entries from the guest's user and system application dirs.
- * A user entry replaces the system one with the same file name (XDG), so a
- * NoDisplay=true file in ~/.local/share/applications hides a package's entry.
- */
-fun loadLinuxApps(proot: Proot): List<LinuxApp> {
-    val dirs = listOf(proot.applications, File(proot.rootfs, "usr/share/applications"))
-    return dirs
-        .flatMap { it.listFiles { f -> f.extension == "desktop" }.orEmpty().toList() }
-        .distinctBy { it.name }
+/** A user entry replaces the system one with the same file name (XDG), so a NoDisplay=true file in ~/.local/share/applications hides a package's entry. */
+fun loadLinuxApps(
+    rootfs: File,
+    applications: File,
+): List<LinuxApp> {
+    val files =
+        listOf(applications, File(rootfs, "usr/share/applications"))
+            .flatMap { it.listFiles { f -> f.extension == "desktop" }.orEmpty().toList() }
+            .distinctBy { it.name }
+    val entries =
         // An entry may be a link to an absolute guest path (AUR packages link from /opt), which the host can't open.
-        .mapNotNull { runCatching { parseDesktopEntry(it) }.getOrNull() }
+        files.mapNotNull { runCatching { parseDesktopEntry(it) }.getOrNull() }
+    return withCliApps(entries, files.mapTo(HashSet()) { it.nameWithoutExtension }, rootfs)
         .distinctBy { it.name }
         .sortedBy { it.name.lowercase() }
 }
@@ -59,10 +57,6 @@ private fun parseDesktopEntry(file: File): LinuxApp? {
 
 private val ICON_SIZES = listOf("256x256", "192x192", "128x128", "96x96", "72x72", "64x64", "48x48")
 
-/**
- * Finds an icon file for [icon] in the guest: an absolute path, or a hicolor/pixmaps
- * lookup by name, largest PNG first, then SVG (many apps only ship hicolor/scalable).
- */
 fun resolveLinuxIcon(
     rootfs: File,
     icon: String,

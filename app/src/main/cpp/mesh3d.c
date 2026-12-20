@@ -1,7 +1,6 @@
-// The work of building a 3D mesh (owl's Mesh, Bsp and parseObj): its smooth corner normals, the tree that orders its
-// faces, and reading an OBJ file. A port of the Kotlin in owl/.../widgets/lang/Space3d.kt and Bsp.kt, which stays the
-// reference and is what runs off the phone; the two give the same numbers (no fused multiply-adds, see
-// CMakeLists.txt), which MeshNativeTest holds them to. Each answers null or false to leave the work to the Kotlin.
+// A port of owl's Space3d.kt and Bsp.kt, which stay the reference and are what runs off the phone; the two give the
+// same numbers, which MeshNativeTest holds them to. Each answers null or
+// false to leave the work to the Kotlin.
 #include <jni.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -10,7 +9,6 @@
 
 #define FN(name) Java_dev_omalauncher_widgets_render_MeshNative_##name
 
-// A growing array of ints or floats.
 typedef struct {
     int n, cap;
     void *a;
@@ -68,16 +66,13 @@ static jintArray newInts(JNIEnv *env, const int32_t *a, int n) {
     return r;
 }
 
-// ---- Mesh.cornerNormals ----
-
 static uint32_t bits(float f) {
     uint32_t u;
     memcpy(&u, &f, 4);
     return u;
 }
 
-// Each point's position, numbered: points at the same x, y, z (as bits, as Kotlin's Position compares them) share
-// one. Into pos; the number of positions, or -1 out of memory.
+// Points at the same x, y, z as bits, as Kotlin's Position compares them, share a position.
 static int positions(const float *pts, int count, int32_t *pos) {
     int size = 16;
     while (size < 2 * count) size *= 2;
@@ -184,10 +179,6 @@ JNIEXPORT jboolean JNICALL FN(cornerNormals)(JNIEnv *env, jclass cls, jfloatArra
     return ok ? JNI_TRUE : JNI_FALSE;
 }
 
-// ---- Bsp.build ----
-
-// Faces while the tree is built: nine floats of corners, six of uvs when the mesh has them, and the mesh face each
-// came from.
 typedef struct {
     Vec p, uv, src;
     int hasUv;
@@ -264,7 +255,6 @@ static int pickSplitter(const Pool *pool, const int32_t *list, int len, float ep
     return best;
 }
 
-// Bsp.fan: the polygon of n corners (x, y, z, u, v each) as triangles of face f, slivers left out, into list.
 static int fan(Pool *pool, float poly[][5], int n, int f, Vec *list) {
     float p[9], uv[6];
     for (int k = 1; k < n - 1; k++) {
@@ -289,9 +279,7 @@ static int fan(Pool *pool, float poly[][5], int n, int f, Vec *list) {
     return 1;
 }
 
-// Bsp.split: face f, its corners dist from the plane, cut into the part in front (to fs) and behind (to bs).
 static int split(Pool *pool, int f, const float *dist, float eps, Vec *fs, Vec *bs) {
-    // Each corner can go to both sides, and a cut after it too.
     float fp[6][5], bp[6][5], a[5], b[5];
     int nf = 0, nb = 0;
     for (int k = 0; k < 3; k++) {
@@ -328,8 +316,6 @@ typedef struct {
     int parent, isFront;
 } Work;
 
-// 1 with the tree in planes, nodes and out (the faces, in the order the nodes take them), 0 when there's none, -1 out
-// of memory.
 static int build(Pool *pool, const float *pts, int count, const int32_t *tris, int triangles, const float *uvs, const float *fn,
                  float radius, int maxTriangles, Vec *planes, Vec *nodes, Vec *out) {
     float eps = 1e-4f * (radius > 1.0f ? radius : 1.0f);
@@ -483,14 +469,11 @@ JNIEXPORT jobjectArray JNICALL FN(bsp)(JNIEnv *env, jclass cls, jfloatArray jpoi
             src[i] = INTS(pool.src)[f];
         }
         jobjectArray r = (*env)->NewObjectArray(env, 5, object, NULL);
-        jobject parts[5] = {
-            r ? newFloats(env, FLOATS(planes), planes.n) : NULL,
-            r ? newInts(env, INTS(nodes), nodes.n) : NULL,
-            r ? newFloats(env, cut, 9 * m) : NULL,
-            r && cutUv ? newFloats(env, cutUv, 6 * m) : NULL,
-            r ? newInts(env, src, m) : NULL,
-        };
-        if (r && parts[0] && parts[1] && parts[2] && (!cutUv || parts[3]) && parts[4]) {
+        jobject parts[5] = {0};
+        int made = r && (parts[0] = newFloats(env, FLOATS(planes), planes.n)) && (parts[1] = newInts(env, INTS(nodes), nodes.n)) &&
+                   (parts[2] = newFloats(env, cut, 9 * m)) && (!cutUv || (parts[3] = newFloats(env, cutUv, 6 * m))) &&
+                   (parts[4] = newInts(env, src, m));
+        if (made) {
             for (int i = 0; i < 5; i++) (*env)->SetObjectArrayElement(env, r, i, parts[i]);
             result = r;
         }
@@ -512,15 +495,13 @@ done:
     return result;
 }
 
-// ---- Meshes.parseObj ----
-
 // What Kotlin's Char.isWhitespace trims, of ASCII.
 static int trimmed(jchar c) { return (c >= 0x09 && c <= 0x0d) || (c >= 0x1c && c <= 0x20); }
 
 // What the Regex \s splits on.
 static int space(jchar c) { return c == ' ' || (c >= 0x09 && c <= 0x0d); }
 
-// Kotlin's toIntOrNull of ASCII: 1 with the number, 0 for null.
+// Kotlin's toIntOrNull of ASCII.
 static int toInt(const jchar *s, int n, int32_t *out) {
     if (n == 0) return 0;
     int i = 0, negative = 0;
@@ -542,8 +523,8 @@ static int toInt(const jchar *s, int n, int32_t *out) {
     return 1;
 }
 
-// A number as Kotlin's toFloatOrNull reads it, for plain decimals only: 1 with it, 0 for anything else (Java reads
-// 1f, 0x1p3, NaN and Infinity too, and rejects what this can't be sure of: the Kotlin then reads the whole file).
+// Kotlin's toFloatOrNull, for plain decimals only: Java reads 1f, 0x1p3, NaN and Infinity too, so anything else is
+// left to the Kotlin.
 static int toFloat(const jchar *s, int n, float *out) {
     char buf[128];
     if (n == 0 || n >= (int)sizeof buf) return 0;
@@ -578,13 +559,12 @@ static int same(const jchar *s, int n, const char *word) {
 }
 
 typedef struct {
-    Vec points, vt, faceStart, corners, cornerTex, faceTex, faceMaterial, materials; // materials: start, length in the text
+    Vec points, vt, faceStart, corners, cornerTex, faceTex, faceMaterial, materials;
     int smooth;
 } Obj;
 
 #define MAX_TOKENS 64
 
-// 1 read, 0 out of memory, -1 for a file the Kotlin should read.
 static int scanObj(const jchar *c, int len, Obj *o) {
     int pointCount = 0, vtCount = 0, material = -1;
     int start[MAX_TOKENS], size[MAX_TOKENS];
@@ -637,7 +617,6 @@ static int scanObj(const jchar *c, int len, Obj *o) {
                 int n = size[k], slash = 0;
                 while (slash < n && s[slash] != '/') slash++;
                 int32_t p, t = 0;
-                // Not a point number: the Kotlin says so.
                 if (!toInt(s, slash, &p)) return -1;
                 p = (int32_t)(p < 0 ? (uint32_t)pointCount + (uint32_t)p : (uint32_t)p - 1u);
                 if (slash < n) {
@@ -671,15 +650,15 @@ JNIEXPORT jobjectArray JNICALL FN(scanObj)(JNIEnv *env, jclass cls, jstring jtex
     jclass string = (*env)->FindClass(env, "java/lang/String");
     if (!object || !string) goto done;
     int faces = o.faceTex.n;
-    jbooleanArray faceTex = (*env)->NewBooleanArray(env, faces);
-    jbooleanArray smooth = (*env)->NewBooleanArray(env, 1);
     int names = o.materials.n / 2;
-    jobjectArray materials = (*env)->NewObjectArray(env, names, string, NULL);
-    if (!faceTex || !smooth || !materials) goto done;
-    for (int f = 0; f < faces; f++) {
-        jboolean b = INTS(o.faceTex)[f] ? JNI_TRUE : JNI_FALSE;
-        (*env)->SetBooleanArrayRegion(env, faceTex, f, 1, &b);
-    }
+    jbooleanArray faceTex = NULL, smooth = NULL;
+    jobjectArray materials = NULL;
+    if (!(faceTex = (*env)->NewBooleanArray(env, faces)) || !(smooth = (*env)->NewBooleanArray(env, 1)) ||
+        !(materials = (*env)->NewObjectArray(env, names, string, NULL)))
+        goto done;
+    jboolean *flags = (jboolean *)o.faceTex.a;
+    for (int f = 0; f < faces; f++) flags[f] = INTS(o.faceTex)[f] ? JNI_TRUE : JNI_FALSE;
+    if (faces) (*env)->SetBooleanArrayRegion(env, faceTex, 0, faces, flags);
     jboolean s = o.smooth ? JNI_TRUE : JNI_FALSE;
     (*env)->SetBooleanArrayRegion(env, smooth, 0, 1, &s);
     for (int m = 0; m < names; m++) {
@@ -688,19 +667,12 @@ JNIEXPORT jobjectArray JNICALL FN(scanObj)(JNIEnv *env, jclass cls, jstring jtex
         (*env)->SetObjectArrayElement(env, materials, m, name);
         (*env)->DeleteLocalRef(env, name);
     }
-    jobject parts[9] = {
-        newFloats(env, FLOATS(o.points), o.points.n),
-        newFloats(env, FLOATS(o.vt), o.vt.n),
-        newInts(env, INTS(o.faceStart), o.faceStart.n),
-        newInts(env, INTS(o.corners), o.corners.n),
-        newInts(env, INTS(o.cornerTex), o.cornerTex.n),
-        faceTex,
-        newInts(env, INTS(o.faceMaterial), o.faceMaterial.n),
-        materials,
-        smooth,
-    };
-    for (int k = 0; k < 9; k++)
-        if (!parts[k]) goto done;
+    jobject parts[9] = {[5] = faceTex, [7] = materials, [8] = smooth};
+    if (!(parts[0] = newFloats(env, FLOATS(o.points), o.points.n)) || !(parts[1] = newFloats(env, FLOATS(o.vt), o.vt.n)) ||
+        !(parts[2] = newInts(env, INTS(o.faceStart), o.faceStart.n)) || !(parts[3] = newInts(env, INTS(o.corners), o.corners.n)) ||
+        !(parts[4] = newInts(env, INTS(o.cornerTex), o.cornerTex.n)) ||
+        !(parts[6] = newInts(env, INTS(o.faceMaterial), o.faceMaterial.n)))
+        goto done;
     jobjectArray r = (*env)->NewObjectArray(env, 9, object, NULL);
     if (!r) goto done;
     for (int k = 0; k < 9; k++) (*env)->SetObjectArrayElement(env, r, k, parts[k]);

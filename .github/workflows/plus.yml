@@ -2,6 +2,7 @@ name: plus
 
 # Omalauncher+: builds the release APK on every push to main and keeps it as an artifact. It is signed with the
 # debug key only; the release key never leaves the phone, where the APK is signed again before it's installed.
+# The tests run after the APK is kept, so a failing one still leaves the build to look at.
 on:
   push:
     branches: [main]
@@ -14,14 +15,14 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 25
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: Fetch proot
         run: |
@@ -29,6 +30,31 @@ jobs:
           ndk=$(sed -n 's/^NDK_VERSION=//p' scripts/fetch-proot.sh)
           [ -d "$ANDROID_HOME/ndk/$ndk" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" >/dev/null
           scripts/fetch-proot.sh
+
+      # libghostty-vt, the built-in terminal's engine, as in the original's ci.yml.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            build/zig
+            ~/.cache/zig
+          key: ghostty-vt-${{ runner.os }}-${{ hashFiles('scripts/fetch-ghostty-vt.sh') }}
+
+      - name: Build libghostty-vt
+        run: scripts/fetch-ghostty-vt.sh
+
+      # sherpa-onnx, the library voice runs on: the app doesn't compile without it.
+      - uses: actions/cache@v6
+        id: sherpa
+        with:
+          path: app/libs
+          key: sherpa-onnx-${{ runner.os }}-${{ hashFiles('scripts/fetch-sherpa.sh') }}
+
+      - name: Build sherpa-onnx
+        if: steps.sherpa.outputs.cache-hit != 'true'
+        run: |
+          cmake=$(sed -n 's/^CMAKE_VERSION=//p' scripts/fetch-sherpa.sh)
+          [ -d "$ANDROID_HOME/cmake/$cmake" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;$cmake" >/dev/null
+          JAVA_HOME=$JAVA_HOME_17_X64 scripts/fetch-sherpa.sh
 
       - name: Build
         run: ./gradlew :app:assembleFossRelease
@@ -38,8 +64,19 @@ jobs:
           name=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
           cp app/build/outputs/apk/foss/release/app-foss-release.apk "omalauncher-plus-$name-unsigned.apk"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: omalauncher-plus-apk
           path: omalauncher-plus-*-unsigned.apk
           retention-days: 30
+
+      - name: Test
+        run: ./gradlew :owl:test :app:testFossDebugUnitTest
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: '*/build/reports/tests/'
+          if-no-files-found: ignore

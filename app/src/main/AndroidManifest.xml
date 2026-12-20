@@ -23,6 +23,10 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Widgets' android.calendar, only after a tap on calendar("request"). -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- Widgets' android.calls (a phone app's contacts, and calling back), only after a tap on calls("request"). The
+         call log is read by the foss build only: src/foss/AndroidManifest.xml. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
 
     <!-- AirPods' batteries and settings for android.airpods (AirPods.kt), over their own link. Asked for by a widget's
          first airpods(...); before Android 12, BLUETOOTH covers it. -->
@@ -36,6 +40,10 @@
 
     <uses-feature
         android:name="android.software.live_wallpaper"
+        android:required="false" />
+    <!-- CALL_PHONE would otherwise keep the launcher off tablets without a SIM; there, calls(...) opens a dialer if any. -->
+    <uses-feature
+        android:name="android.hardware.telephony"
         android:required="false" />
 
     <queries>
@@ -195,7 +203,7 @@
         <activity
             android:name=".LinuxWindowActivity"
             android:label="@string/activity_linux"
-            android:theme="@style/Theme.Omalauncher.Window"
+            android:theme="@style/Theme.Omalauncher.LinuxWindow"
             android:autoRemoveFromRecents="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
             android:documentLaunchMode="always"
@@ -208,6 +216,13 @@
             android:name=".TerminalWindow"
             android:exported="false"
             android:label="@string/activity_terminal"
+            android:targetActivity=".LinuxWindowActivity" />
+
+        <activity-alias
+            android:name=".OmaterminalWindow"
+            android:exported="false"
+            android:icon="@drawable/omaterminal"
+            android:label="omaterminal"
             android:targetActivity=".LinuxWindowActivity" />
 
         <activity-alias

@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.settings
 
+import dev.omalauncher.ui.LocalPanelScrollEnd
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -56,27 +57,29 @@ import dev.omalauncher.theme.ThemeCatalog
 import dev.omalauncher.theme.ThemeDirs
 import dev.omalauncher.theme.ThemeError
 import dev.omalauncher.theme.ThemeInstall
+import dev.omalauncher.theme.ThemeSort
 import dev.omalauncher.theme.ThemeStore
+import dev.omalauncher.theme.sortThemes
 import dev.omalauncher.ui.BracketAction
-import dev.omalauncher.ui.LauncherStyle
+import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.LocalPanelBack
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.OverlayPanel
-import dev.omalauncher.ui.Palette
+import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.RefreshButton
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.ZoomableImage
-import dev.omalauncher.ui.decodeForScreen
-import dev.omalauncher.ui.decodeSampled
+import dev.omalauncher.graphics.decodeForScreen
+import dev.omalauncher.graphics.Thumbnails
 import dev.omalauncher.ui.frame
-import dev.omalauncher.ui.hexColor
+import dev.omalauncher.theme.hexColor
 import dev.omalauncher.ui.home.SearchField
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** The community themes on omarchy.org/themes; a tap on one opens its preview, to install it from its repo. */
+/** The community themes on omarchy.org/themes. */
 @Composable
 fun ThemeCatalogScreen(
     store: ThemeStore,
@@ -87,15 +90,13 @@ fun ThemeCatalogScreen(
     val context = LocalContext.current
     val keyboard = LocalSoftwareKeyboardController.current
     var query by remember { mutableStateOf("") }
-    // The theme whose screenshot is open in the panel, in place of the grid.
+    var sort by remember { mutableStateOf(ThemeSort.LISTED) }
     var viewing by remember { mutableStateOf<CatalogTheme?>(null) }
-    // Out here, so the grid is where it was after a screenshot.
     val grid = rememberLazyGridState()
     BackHandler(onBack = onDismiss)
     BackHandler(enabled = viewing != null) { viewing = null }
     LaunchedEffect(catalog) { catalog.refresh() }
     RescanThemes(store)
-    // Which repos are installed, by github.com/owner/repo; read from the themes' source markers.
     val installedFrom by produceState(emptyMap<String, String>(), store.themes) {
         value =
             withContext(Dispatchers.IO) {
@@ -106,6 +107,7 @@ fun ThemeCatalogScreen(
         stringResource(R.string.store_theme_title),
         onDismiss,
         onBack = if (viewing != null) ({ viewing = null }) else LocalPanelBack.current,
+        scrollsUnderBars = viewing == null,
         actions = {
             if (viewing == null) RefreshButton(catalog.loading) { scope.launch { catalog.refresh() } }
         },
@@ -125,13 +127,15 @@ fun ThemeCatalogScreen(
             return@OverlayPanel
         }
         val q = query.trim().lowercase()
-        val shown = catalog.entries.filter { q.isEmpty() || q in it.title.lowercase() || q in it.repo.label.lowercase() }
-        SearchField(query, { query = it }, onGo = { keyboard?.hide() }, placeholder = stringResource(R.string.store_theme_search, catalog.entries.size))
+        val matched = catalog.entries.filter { q.isEmpty() || q in it.title.lowercase() || q in it.repo.label.lowercase() }
+        val shown = sortThemes(matched, sort)
+        SearchField(query, { query = it }, onGo = { keyboard?.hide() }, placeholder = pluralStringResource(R.plurals.store_theme_search, catalog.entries.size, catalog.entries.size))
         Spacer(Modifier.height(8.dp))
         LazyVerticalGrid(
             columns = GridCells.Adaptive(150.dp),
             modifier = Modifier.fillMaxSize(),
             state = grid,
+            contentPadding = LocalPanelScrollEnd.current,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -142,6 +146,12 @@ fun ThemeCatalogScreen(
                         Modifier.clickable { context.openUrl(ThemeCatalog.PAGE) },
                         style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
                     )
+                    BasicText(stringResource(R.string.store_theme_sort), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+                    LazyRow(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(ThemeSort.entries.toList(), key = { it.name }) { option ->
+                            SortChip(option.label(), option == sort) { sort = option }
+                        }
+                    }
                     InstallStatus(store)
                     when {
                         catalog.loading && catalog.entries.isEmpty() -> BasicText(stringResource(R.string.store_loading), style = Mono.copy(color = Palette.muted))
@@ -162,7 +172,32 @@ fun ThemeCatalogScreen(
     }
 }
 
-/** What [theme] is here, in words and their color: installing, in use, installed, or the repo it would come from. */
+@Composable
+private fun ThemeSort.label() =
+    stringResource(
+        when (this) {
+            ThemeSort.LISTED -> R.string.store_theme_sort_listed
+            ThemeSort.NEWEST -> R.string.store_theme_sort_newest
+            ThemeSort.RATING -> R.string.store_theme_sort_rating
+        },
+    )
+
+@Composable
+private fun SortChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    BasicText(
+        label,
+        Modifier
+            .frame(1.dp, if (selected) Palette.accent else Palette.border, if (selected) Palette.accent.copy(alpha = 0.15f) else Color.Transparent, radius = 14.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        style = Mono.copy(color = if (selected) Palette.accent else Palette.muted, fontSize = TextSize.Small),
+    )
+}
+
 @Composable
 private fun catalogStatus(
     store: ThemeStore,
@@ -176,12 +211,6 @@ private fun catalogStatus(
         else -> theme.repo.label.removePrefix("github.com/") to Palette.muted
     }
 
-/**
- * [theme]'s screenshot as large as the panel allows, to zoom into, or one of its wallpapers picked from the row under
- * it, with its colors, its repo and what it can do: install it with [onInstall], saying first what that brings and
- * what it replaces, or use the [installed] one. What comes from GitHub has its space kept from the start, so nothing
- * moves when it arrives.
- */
 @Composable
 private fun ColumnScope.ThemePreview(
     store: ThemeStore,
@@ -193,9 +222,7 @@ private fun ColumnScope.ThemePreview(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val details by produceState<CatalogDetails?>(null, theme) { value = store.catalog.details(theme) }
-    // The wallpaper shown large, by its path in the repo; null for the screenshot.
     var picked by remember(theme) { mutableStateOf<String?>(null) }
-    // At screen size, not the card's: zoomed in, it has the detail to show.
     val image by produceState<ImageBitmap?>(null, theme, picked) {
         value = null
         val file = (picked?.let { store.catalog.wallpaper(theme, it) } ?: if (picked == null) store.catalog.image(theme) else null) ?: return@produceState
@@ -216,7 +243,6 @@ private fun ColumnScope.ThemePreview(
     }
     PictureRow(store, theme, details?.wallpapers.orEmpty(), picked) { picked = it }
     ThemeDetails(details)
-    // What installing brings, and which theme of the same name it replaces or goes over: said here, as [ install ] doesn't ask.
     if (installed == null) {
         val existing = store.themes.firstOrNull { it.name == theme.repo.themeName }
         val note =
@@ -230,7 +256,6 @@ private fun ColumnScope.ThemePreview(
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
         BracketAction(stringResource(R.string.store_theme_github), Palette.muted) { context.openUrl("https://${theme.repo.label}") }
         when {
-            // Installing shows above, and one in use says so.
             store.installing is ThemeInstall.Running || (installed != null && installed.name == store.current?.name) -> {}
             installed != null -> BracketAction(stringResource(R.string.store_theme_use), Palette.accent) { scope.launch { store.apply(installed) } }
             else -> BracketAction(stringResource(R.string.store_install), Palette.accent, onClick = onInstall)
@@ -238,7 +263,6 @@ private fun ColumnScope.ThemePreview(
     }
 }
 
-/** The screenshot and then [wallpapers] as small pictures, [picked] one outlined; a tap shows one large. Always its height. */
 @Composable
 private fun PictureRow(
     store: ThemeStore,
@@ -248,23 +272,23 @@ private fun PictureRow(
     onPick: (String?) -> Unit,
 ) {
     LazyRow(Modifier.fillMaxWidth().height(THUMB_HEIGHT), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        item(key = "screenshot") { Thumb(picked == null, { store.catalog.image(theme) }) { onPick(null) } }
-        items(wallpapers, key = { it }) { path -> Thumb(picked == path, { store.catalog.wallpaper(theme, path) }) { onPick(path) } }
+        item(key = "screenshot") { Thumb(picked == null, theme.image, { store.catalog.image(theme) }) { onPick(null) } }
+        items(wallpapers, key = { it }) { path -> Thumb(picked == path, "${theme.repo.label}/$path", { store.catalog.wallpaper(theme, path) }) { onPick(path) } }
     }
 }
 
 private val THUMB_HEIGHT = 56.dp
 
-/** A small picture from [file], decoded when it comes into view; outlined in the accent when it's the one shown. */
 @Composable
 private fun Thumb(
     selected: Boolean,
+    name: String,
     file: suspend () -> File?,
     onClick: () -> Unit,
 ) {
-    val image by produceState<ImageBitmap?>(null) {
+    val image by produceState(Thumbnails.cached(name, 200)) {
         val f = file() ?: return@produceState
-        value = withContext(Dispatchers.IO) { runCatching { decodeSampled(f, 200, 0)?.asImageBitmap() }.getOrNull() }
+        value = withContext(Dispatchers.IO) { runCatching { Thumbnails.load(name, f, 200) }.getOrNull() }
     }
     Box(
         Modifier
@@ -278,11 +302,6 @@ private fun Thumb(
     }
 }
 
-/**
- * A catalog theme's terminal colors on its background, and whether it's light or dark, how many wallpapers it has and
- * about how much installing it downloads; what GitHub didn't tell is left out. Takes the same space before [details]
- * are in, and when they have no colors.
- */
 @Composable
 private fun ThemeDetails(details: CatalogDetails?) {
     val context = LocalContext.current
@@ -299,7 +318,6 @@ private fun ThemeDetails(details: CatalogDetails?) {
             .height(14.dp),
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        // Blank swatches while loading, as many as most themes show.
         (terminal ?: if (details == null) List(15) { Palette.border } else emptyList())
             .forEach { Box(Modifier.weight(1f).fillMaxHeight().clip(LauncherStyle.shape(3.dp)).background(it)) }
     }
@@ -309,7 +327,6 @@ private fun ThemeDetails(details: CatalogDetails?) {
             details?.wallpapers?.size?.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.store_theme_wallpapers, it, it) },
             details?.bytes?.takeIf { it > 0 }?.let { Formatter.formatShortFileSize(context, it) },
         )
-    // A space while there's nothing, so the line keeps its height.
     BasicText(words.joinToString(" · ").ifEmpty { " " }, Modifier.padding(top = 4.dp, bottom = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small), maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
@@ -320,10 +337,9 @@ private fun CatalogCard(
     status: Pair<String, Color>,
     onClick: () -> Unit,
 ) {
-    // Decoded per card, not kept: 146 screenshots in memory would be a lot.
-    val image by produceState<ImageBitmap?>(null, theme.image) {
+    val image by produceState(Thumbnails.cached(theme.image, 400), theme.image) {
         val file = store.catalog.image(theme) ?: return@produceState
-        value = withContext(Dispatchers.IO) { decodeSampled(file, 400, 0)?.asImageBitmap() }
+        value = withContext(Dispatchers.IO) { Thumbnails.load(theme.image, file, 400) }
     }
     Column(
         Modifier
@@ -348,7 +364,6 @@ private fun CatalogCard(
     }
 }
 
-/** How installing a theme from its repo is going; tapping a failure clears it. Nothing while idle. */
 @Composable
 internal fun InstallStatus(store: ThemeStore) {
     when (val state = store.installing) {
@@ -358,11 +373,9 @@ internal fun InstallStatus(store: ThemeStore) {
     }
 }
 
-/** What [ThemeError] says, in words. */
 @Composable
 private fun ThemeError.text() = reason?.let { if (detail.isEmpty()) stringResource(it) else stringResource(it, detail) } ?: detail
 
-/** Picks up themes added or removed in Linux since the launcher started, when the calling screen opens. */
 @Composable
 internal fun RescanThemes(store: ThemeStore) {
     LaunchedEffect(store) { if (store.loaded) store.rescan() }

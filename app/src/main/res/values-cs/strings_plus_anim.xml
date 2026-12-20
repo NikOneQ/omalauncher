@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="anim_title">animace</string>
+    <string name="anim_settings_subtitle">otevírání, zavírání, gesto zpět</string>
+    <string name="anim_status_full">✓ plné animace: launcher sám přehrává otevírání a zavírání aplikací</string>
+    <string name="anim_status_simple">jen jednoduché animace: pro plné zapněte ve Vectoru systémový most Omalauncher+</string>
+    <string name="anim_open_title">otevírání a zavírání aplikací</string>
+    <string name="anim_open_hint">jak aplikace vyroste ze své ikony a vletí zpět do ní</string>
+    <string name="anim_ios_hint">měkká pružina s odskokem, plocha ustoupí, ztmavne a rozmaže se</string>
+    <string name="anim_coloros_hint">rychlé a pevné, plocha trochu ztmavne a rozmaže se</string>
+    <string name="anim_pixel_hint">pružná pružina, aplikace se prolne přes ikonu, plocha se rozmaže</string>
+    <string name="anim_oneui_hint">z ikony bez odskoku, jako u Samsungu</string>
+    <string name="anim_fade_hint">aplikace se prolne přes plochu a trochu se zvětší</string>
+    <string name="anim_slide_hint">aplikace vyjede zdola</string>
+    <string name="anim_system_style_hint">vlastní animace Androidu</string>
+    <string name="anim_none_hint">aplikace se otevírají a zavírají okamžitě</string>
+    <string name="anim_back_title">gesto zpět</string>
+    <string name="anim_back_hint">okno aplikace pod prstem při gestu zpět, ve všech aplikacích</string>
+    <string name="anim_back_card">karta</string>
+    <string name="anim_back_card_hint">zmenší se na kartu a sleduje prst dolů</string>
+    <string name="anim_back_slide">posun</string>
+    <string name="anim_back_slide_hint">odjede od okraje a skoro se nezmenší</string>
+    <string name="anim_back_subtle">jemné</string>
+    <string name="anim_back_subtle_hint">lehký dotek, okno se skoro nehne</string>
+    <string name="anim_back_follow">za prstem</string>
+    <string name="anim_back_follow_hint">zůstává přímo pod prstem</string>
+    <string name="anim_back_strength">síla</string>
+    <string name="anim_system_title">systém</string>
+    <string name="anim_system_hint">po změně modulu Vector nebo když se něco zasekne; potřebuje root</string>
+    <string name="anim_restart_systemui">restartovat System UI</string>
+    <string name="anim_restart_systemui_message">Stavový řádek, gesta a oznámení na pár sekund zmizí a vrátí se.</string>
+    <string name="anim_restart_launcher">restartovat launcher</string>
+    <string name="anim_restart_launcher_message">Launcher a vše, co běží v jeho Linuxu, se zastaví a launcher se znovu otevře.</string>
+    <string name="anim_soft_reboot">měkký restart</string>
+    <string name="anim_soft_reboot_message">Všechny aplikace se restartují jako po vypnutí a zapnutí telefonu, ale rychleji, a jádro i root zůstanou.</string>
+    <string name="anim_restart_confirm">restartovat</string>
+    <string name="anim_restart_failed">Nefungovalo to: je potřeba root. Povolte Omalauncher+ ve správci rootu.</string>
+</resources>

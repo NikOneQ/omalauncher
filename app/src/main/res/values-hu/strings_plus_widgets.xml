@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="outside_widget_label">omalauncher widget</string>
+    <string name="outside_widget_description">Az egyik omalauncher widgeted, élőben az Omalauncher+ modullal</string>
+    <string name="outside_widget_hint">élőben az Omalauncher+ modullal · koppints egy másikért</string>
+    <string name="outside_widget_pick_title">melyik widget?</string>
+    <string name="outside_widget_none">Még nincsenek widgetek: előbb adj hozzá néhányat az omalauncher kezdőképernyőjén.</string>
+    <string name="outside_widget_gone">ez a widget már nincs meg</string>
+    <string name="outside_widget_loading">widgetek betöltése…</string>
+</resources>

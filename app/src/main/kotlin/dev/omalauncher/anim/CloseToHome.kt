@@ -11,7 +11,7 @@ import android.window.TransitionInfo
 import android.window.WindowAnimationState
 import androidx.annotation.RequiresApi
 import dev.omalauncher.theme.Style
-import dev.omalauncher.ui.LauncherStyle
+import dev.omalauncher.theme.LauncherStyle
 
 /**
  * Omalauncher+: an app closing to home (back out of its last screen, Home on the buttons) flies into its icon in

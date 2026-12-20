@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plus_move_title">přenést vše z omalauncheru</string>
+    <string name="plus_move_subtitle">widgety, plocha, vzhled, motivy a Linux, přes root</string>
+    <string name="plus_move_confirm_title">přenést z omalauncheru?</string>
+    <string name="plus_move_confirm_message">Data tohoto launcheru se nahradí daty Omalauncheru: widgety, plocha, vzhled, motivy a celý Linux. Během kopírování se oba launchery zastaví (u velkého Linuxu na pár minut), pak se tento znovu otevře. Omalauncher si svou kopii ponechá.</string>
+    <string name="plus_move_confirm">přenést</string>
+    <string name="plus_move_waiting">čekám na root…</string>
+    <string name="plus_move_no_root">Ke čtení dat jiné aplikace je potřeba root, ale su neodpověděl jako root. Povolte tento launcher ve správci rootu a zkuste to znovu.</string>
+    <string name="plus_move_notice_moving">Přenáším vše z Omalauncheru… Launcher se znovu otevře, až budu hotov.</string>
+    <string name="plus_move_notice_done">Přeneseno: widgety, plocha, vzhled, motivy a Linux jsou teď tady.</string>
+    <string name="plus_move_notice_failed">Přenos z Omalauncheru se nezdařil; data obou launcherů zůstala, jak byla.</string>
+    <string name="style_wallpaper_sync">stejná tapeta v androidu</string>
+    <string name="style_animations">animace</string>
+    <string name="style_animation">otevírání aplikací</string>
+    <string name="style_animation_ios">ios</string>
+    <string name="style_animation_coloros">coloros</string>
+    <string name="style_animation_pixel">pixel</string>
+    <string name="style_animation_oneui">one ui (výchozí)</string>
+    <string name="style_animation_fade">prolnutí</string>
+    <string name="style_animation_slide">vysunutí</string>
+    <string name="style_animation_system">systémová</string>
+    <string name="style_animation_none">žádná</string>
+    <string name="style_animation_speed">rychlost</string>
+    <string name="style_animation_corners">rohy</string>
+    <string name="style_animation_module">naplno s modulem Omalauncher+ pro KernelSU; bez něj jednodušší zvětšení</string>
+    <string name="style_animation_blur">rozmazání</string>
+    <string name="style_animation_back_preview">okno sleduje prst ve všech aplikacích</string>
+</resources>

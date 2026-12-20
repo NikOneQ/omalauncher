@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.settings
 
+import dev.omalauncher.ui.LocalPanelScrollEnd
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,7 +34,7 @@ import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.Glyph
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.OverlayPanel
-import dev.omalauncher.ui.Palette
+import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.ReadingWidth
 import dev.omalauncher.ui.Symbol
 import dev.omalauncher.ui.TextSize
@@ -41,9 +42,8 @@ import dev.omalauncher.ui.card
 import dev.omalauncher.ui.keyScrolled
 
 /**
- * What the app ships that others wrote. [license] names a text in assets/licenses; [notice] is
- * the component's copyright line, which MIT and BSD need next to the text. [source] is where the
- * code is: for proot and talloc that's the offer of source their licenses ask for.
+ * MIT and BSD need the copyright line, [notice], next to the text. For proot and talloc, [source] is the offer of
+ * source their licenses ask for.
  */
 private class Component(
     val name: String,
@@ -57,7 +57,7 @@ private class Component(
 private const val APACHE = "apache-2.0"
 
 // proot is built from Termux's source with our patches (patches/proot), talloc and libandroid-shmem
-// are Termux's builds (scripts/fetch-proot.sh); libproot.so and libtalloc.so are patched to need
+// from their release sources (scripts/fetch-proot.sh); libproot.so and libtalloc.so are patched to need
 // libtalloc.so instead of libtalloc.so.2, so the notice says so. The source links name the versions
 // that script pins; change them together.
 private val COMPONENTS =
@@ -66,7 +66,7 @@ private val COMPONENTS =
             "PRoot",
             R.string.licenses_use_proot,
             "gpl-2.0",
-            "Copyright (C) 2015 STMicroelectronics. Built from Termux's 5.1.107.96 with omalauncher's patches; the binary's libtalloc.so.2 dependency is renamed to libtalloc.so.",
+            "Copyright (C) 2015 STMicroelectronics. Built from Termux's 5.1.107.105 with omalauncher's patches; the binary's libtalloc.so.2 dependency is renamed to libtalloc.so.",
             "https://proot-me.github.io",
             source = "https://github.com/SimonSchubert/omalauncher/tree/main/patches/proot",
         ),
@@ -74,7 +74,7 @@ private val COMPONENTS =
             "talloc",
             R.string.licenses_use_talloc,
             "lgpl-3.0",
-            "Copyright (C) Andrew Tridgell 2004, Stefan Metzmacher 2006. Termux build of 2.5.0, renamed to libtalloc.so. The LGPL adds to the GPL 3.0 below it.",
+            "Copyright (C) Andrew Tridgell 2004, Stefan Metzmacher 2006. Built from 2.5.0, renamed to libtalloc.so. The LGPL adds to the GPL 3.0 below it.",
             "https://talloc.samba.org",
             source = "https://www.samba.org/ftp/talloc/talloc-2.5.0.tar.gz",
         ),
@@ -111,15 +111,13 @@ private val COMPONENTS =
             "Copyright (c) David Heinemeier Hansson",
             "https://github.com/omacom/omarchy",
         ),
-        // libghostty-vt, omaterminal's engine (scripts/fetch-ghostty-vt.sh pins the release), and what its Zig build
-        // compiles into it. Builds without it don't have these, but list them anyway: one list for every build.
         Component(
             "libghostty-vt",
             R.string.licenses_use_ghostty,
             "mit",
-            "Copyright (c) 2024 Mitchell Hashimoto, Ghostty contributors. Release vt-1.0.2.",
+            "Copyright (c) 2024 Mitchell Hashimoto, Ghostty contributors. Release vt-1.1.0.",
             "https://ghostty.org",
-            source = "https://github.com/ghostty-org/ghostty/tree/573c4a21e02311ae87844af26b6a7a179f82858e",
+            source = "https://github.com/ghostty-org/ghostty/tree/58deb5fb92503433c9da25047f9e7932b0ef1a2c",
         ),
         Component("simdutf", R.string.licenses_use_ghostty_part, "mit", "Copyright 2021 The simdutf authors", "https://simdutf.github.io/simdutf/"),
         Component("Highway", R.string.licenses_use_ghostty_part, APACHE, "Copyright (c) The Highway Project Authors", "https://github.com/google/highway"),
@@ -146,6 +144,20 @@ private val COMPONENTS =
             APACHE,
             "Copyright (c) Pictogrammers",
             "https://pictogrammers.com/library/mdi/",
+        ),
+        Component(
+            "Digital eye",
+            R.string.licenses_use_digital_eye,
+            "mit",
+            "Copyright (c) 2026 daniil43ru",
+            "https://github.com/SimonSchubert/omarchy-widgets/tree/main/faces/daniil43ru/digital-eye",
+        ),
+        Component(
+            "JetBrains Mono",
+            R.string.licenses_use_jetbrains_mono,
+            "ofl-1.1",
+            "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono). Licensed under the SIL Open Font License 1.1.",
+            "https://www.jetbrains.com/lp/mono/",
         ),
         Component(
             "Compose Multiplatform",
@@ -181,12 +193,11 @@ private val COMPONENTS =
         Component("JSON-java", R.string.licenses_use_json, "public-domain", "Public Domain.", "https://github.com/stleary/JSON-java"),
     )
 
-/** Third-party notices, opened from settings. Tapping an entry shows its full license text. */
 @Composable
 fun LicensesScreen(onDismiss: () -> Unit) {
     var open by rememberSaveable { mutableStateOf<String?>(null) }
-    OverlayPanel(stringResource(R.string.licenses_title), onDismiss, contentWidth = ReadingWidth) {
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    OverlayPanel(stringResource(R.string.licenses_title), onDismiss, contentWidth = ReadingWidth, scrollsUnderBars = true) {
+        LazyColumn(contentPadding = LocalPanelScrollEnd.current, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 BasicText(
                     stringResource(R.string.licenses_header, BuildConfig.VERSION_NAME),
@@ -196,8 +207,6 @@ fun LicensesScreen(onDismiss: () -> Unit) {
             }
             items(COMPONENTS, key = { it.name }) { c ->
                 val expanded = open == c.name
-                // Only its header opens and closes it: keys go from there into what it shows, which a tap target around
-                // it all would keep them out of.
                 Column(Modifier.card()) {
                     Row(Modifier.clickable { open = if (expanded) null else c.name }, verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {

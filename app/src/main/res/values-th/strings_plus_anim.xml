@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="anim_title">แอนิเมชัน</string>
+    <string name="anim_settings_subtitle">การเปิด การปิด ท่าทางย้อนกลับ</string>
+    <string name="anim_status_full">✓ แอนิเมชันเต็มรูปแบบ: launcher เล่นการเปิดและปิดแอปเอง</string>
+    <string name="anim_status_simple">แอนิเมชันแบบง่ายเท่านั้น: เปิด system bridge ของ Omalauncher+ ใน Vector เพื่อแบบเต็ม</string>
+    <string name="anim_open_title">การเปิดและปิดแอป</string>
+    <string name="anim_open_hint">แอปขยายออกจากไอคอนและบินกลับเข้าไปอย่างไร</string>
+    <string name="anim_ios_hint">สปริงนุ่มที่เด้ง หน้าหลักถอยไป มืดลงและเบลอ</string>
+    <string name="anim_coloros_hint">เร็วและหนักแน่น หน้าหลักหรี่และเบลอเล็กน้อย</string>
+    <string name="anim_pixel_hint">สปริงเด้ง แอปค่อยๆ ปรากฏเหนือไอคอน หน้าหลักเบลอ</string>
+    <string name="anim_oneui_hint">ออกจากไอคอนโดยไม่เด้ง แบบของ Samsung</string>
+    <string name="anim_fade_hint">แอปค่อยๆ ปรากฏเหนือหน้าหลัก ขยายขึ้นเล็กน้อย</string>
+    <string name="anim_slide_hint">แอปเลื่อนขึ้นจากด้านล่าง</string>
+    <string name="anim_system_style_hint">แอนิเมชันของ Android เอง</string>
+    <string name="anim_none_hint">แอปเปิดและปิดทันที</string>
+    <string name="anim_back_title">ท่าทางย้อนกลับ</string>
+    <string name="anim_back_hint">หน้าต่างแอปอยู่ใต้นิ้วขณะปัดย้อนกลับ ในทุกแอป</string>
+    <string name="anim_back_card">การ์ด</string>
+    <string name="anim_back_card_hint">หดเป็นการ์ดและตามนิ้วลงไป</string>
+    <string name="anim_back_slide">เลื่อน</string>
+    <string name="anim_back_slide_hint">เคลื่อนออกจากขอบ แทบไม่หดลง</string>
+    <string name="anim_back_subtle">เบาๆ</string>
+    <string name="anim_back_subtle_hint">สัมผัสเบาๆ หน้าต่างแทบไม่ขยับ</string>
+    <string name="anim_back_follow">ตามนิ้ว</string>
+    <string name="anim_back_follow_hint">อยู่ใต้นิ้วพอดี</string>
+    <string name="anim_back_strength">ความแรง</string>
+    <string name="anim_system_title">ระบบ</string>
+    <string name="anim_system_hint">หลังเปลี่ยนโมดูล Vector หรือเมื่อมีอะไรค้าง ต้องใช้ root</string>
+    <string name="anim_restart_systemui">รีสตาร์ท System UI</string>
+    <string name="anim_restart_systemui_message">แถบสถานะ ท่าทาง และการแจ้งเตือนจะหายไปไม่กี่วินาทีแล้วกลับมา</string>
+    <string name="anim_restart_launcher">รีสตาร์ท launcher</string>
+    <string name="anim_restart_launcher_message">launcher และทุกอย่างที่ทำงานใน Linux ของมันจะหยุด แล้ว launcher จะเปิดอีกครั้ง</string>
+    <string name="anim_soft_reboot">ซอฟต์รีบูต</string>
+    <string name="anim_soft_reboot_message">ทุกแอปจะรีสตาร์ทเหมือนปิดและเปิดโทรศัพท์ แต่เร็วกว่า และเคอร์เนลกับ root ยังอยู่</string>
+    <string name="anim_restart_confirm">รีสตาร์ท</string>
+    <string name="anim_restart_failed">ไม่สำเร็จ: ต้องใช้ root อนุญาต Omalauncher+ ในตัวจัดการ root</string>
+</resources>

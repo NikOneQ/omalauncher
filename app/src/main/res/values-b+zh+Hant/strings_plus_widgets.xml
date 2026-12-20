@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="outside_widget_label">omalauncher 小工具</string>
+    <string name="outside_widget_description">你的 omalauncher 小工具之一,透過 Omalauncher+ 模組即時顯示</string>
+    <string name="outside_widget_hint">透過 Omalauncher+ 模組即時顯示 · 輕觸以選擇其他</string>
+    <string name="outside_widget_pick_title">哪個小工具?</string>
+    <string name="outside_widget_none">還沒有小工具:請先在 omalauncher 主畫面加入一些。</string>
+    <string name="outside_widget_gone">此小工具已不存在</string>
+    <string name="outside_widget_loading">正在載入小工具…</string>
+</resources>

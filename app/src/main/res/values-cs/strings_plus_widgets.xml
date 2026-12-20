@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="outside_widget_label">widget omalauncheru</string>
+    <string name="outside_widget_description">Jeden z vašich widgetů omalauncheru, živě s modulem Omalauncher+</string>
+    <string name="outside_widget_hint">živě s modulem Omalauncher+ · klepnutím vyberete jiný</string>
+    <string name="outside_widget_pick_title">který widget?</string>
+    <string name="outside_widget_none">Zatím žádné widgety: nejdřív si nějaké přidejte na plochu omalauncheru.</string>
+    <string name="outside_widget_gone">tento widget už neexistuje</string>
+    <string name="outside_widget_loading">načítám widgety…</string>
+</resources>

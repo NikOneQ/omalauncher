@@ -1,6 +1,3 @@
-// The built-in terminal's screen (terminal/Vt.kt): libghostty-vt (scripts/fetch-ghostty-vt.sh) fed what the
-// program writes, and asked how to encode the keys sent to it. No pty here: what the terminal answers the program
-// (cursor position reports, device attributes) is kept for the session to send, so the tests run without one.
 // A lock per terminal: the session's reading thread writes while the UI thread reads the screen and sends keys.
 #include <jni.h>
 #include <pthread.h>
@@ -9,6 +6,7 @@
 #include <ghostty/vt.h>
 
 #define FN(name) Java_dev_omalauncher_terminal_VtNative_##name
+#define WRITE_SLICE (16 * 1024)
 
 typedef struct {
     pthread_mutex_t lock;
@@ -19,25 +17,18 @@ typedef struct {
     GhosttyKeyEncoder keys;
     GhosttyKeyEvent key;
     GhosttyFormatter text;
-    // The selected text: unwrapped, as Ghostty copies it.
     GhosttyFormatter selection;
     GhosttyMouseEncoder mouse;
     GhosttyMouseEvent mouse_event;
-    // Replies to the program, until taken (replies()).
     uint8_t *reply;
     size_t reply_len, reply_cap;
-    // Synchronized output (mode 2026): the program asked for the screen not to be drawn yet.
+    // Synchronized output (mode 2026).
     int held;
-    // The grid cells() last read: another one is read whole.
     int read_cols, read_rows;
-    // Which row was where at that read, ids_rows of them (0: not known), and room for the next read's: a screen
-    // that only scrolled is told by them.
     GhosttyRenderStateRowId *ids, *ids_next;
     int ids_rows, ids_cap;
-    // What happened since events() last asked: bells, a new title, a clipboard write (OSC 52), a notification
-    // (OSC 9/777). Strings are malloc'd, NULL when there is none.
+    // Bells, a clipboard write (OSC 52), a notification (OSC 9/777). Strings are malloc'd, NULL when there is none.
     int bells;
-    int title_changed;
     char *clipboard;
     char *notify_title, *notify_body;
 } Vt;
@@ -68,11 +59,6 @@ static void on_bell(GhosttyTerminal t, void *ud) {
     ((Vt *)ud)->bells++;
 }
 
-static void on_title(GhosttyTerminal t, void *ud) {
-    (void)t;
-    ((Vt *)ud)->title_changed = 1;
-}
-
 static char *copy(GhosttyString s) {
     char *out = malloc(s.len + 1);
     if (!out) return NULL;
@@ -85,7 +71,7 @@ static int is_text(GhosttyString mime) {
     return mime.len >= 5 && memcmp(mime.ptr, "text/", 5) == 0;
 }
 
-// A program copies (OSC 52): taken, as foot does, into the clipboard events() hands on. Reads aren't offered.
+// OSC 52 copies go into the clipboard, as foot does. Reads aren't offered.
 static void on_clipboard(GhosttyTerminal t, void *ud, const GhosttyClipboardWrite *w) {
     (void)t;
     Vt *v = ud;
@@ -133,7 +119,6 @@ static void destroy(Vt *v) {
     free(v);
 }
 
-// A terminal of cols x rows cells of cellWidth x cellHeight pixels, or 0.
 JNIEXPORT jlong JNICALL FN(create)(JNIEnv *env, jclass cls, jint cols, jint rows, jint cellWidth, jint cellHeight) {
     (void)env;
     (void)cls;
@@ -169,7 +154,6 @@ JNIEXPORT jlong JNICALL FN(create)(JNIEnv *env, jclass cls, jint cols, jint rows
     GhosttyTerminalModeConfig alt_esc = {.mode = ghostty_mode_new(1036, false), .value = true};
     ghostty_terminal_set(v->term, GHOSTTY_TERMINAL_OPT_MODE_DEFAULT, &alt_esc);
     ghostty_terminal_set(v->term, GHOSTTY_TERMINAL_OPT_BELL, (const void *)on_bell);
-    ghostty_terminal_set(v->term, GHOSTTY_TERMINAL_OPT_TITLE_CHANGED, (const void *)on_title);
     ghostty_terminal_set(v->term, GHOSTTY_TERMINAL_OPT_CLIPBOARD_WRITE, (const void *)on_clipboard);
     ghostty_terminal_set(v->term, GHOSTTY_TERMINAL_OPT_DESKTOP_NOTIFICATION, (const void *)on_notify);
     return (jlong)(intptr_t)v;
@@ -181,22 +165,27 @@ JNIEXPORT void JNICALL FN(free)(JNIEnv *env, jclass cls, jlong h) {
     if (h) destroy(vt(h));
 }
 
-// Feeds len bytes the program wrote. Returns what that left to fetch: 1 for replies(), 2 for events(), or both.
+// What that left to fetch: 1 for replies(), 2 for events(), or both.
 JNIEXPORT jint JNICALL FN(write)(JNIEnv *env, jclass cls, jlong h, jbyteArray jbuf, jint len) {
     (void)cls;
     Vt *v = vt(h);
     jbyte *buf = (*env)->GetByteArrayElements(env, jbuf, NULL);
     if (!buf) return 0;
+    size_t total = len > 0 ? (size_t)len : 0;
+    for (size_t done = 0; done < total;) {
+        size_t n = total - done < WRITE_SLICE ? total - done : WRITE_SLICE;
+        pthread_mutex_lock(&v->lock);
+        ghostty_terminal_vt_write(v->term, (const uint8_t *)buf + done, n);
+        pthread_mutex_unlock(&v->lock);
+        done += n;
+    }
     pthread_mutex_lock(&v->lock);
-    ghostty_terminal_vt_write(v->term, (const uint8_t *)buf, (size_t)len);
-    jint left = (v->reply_len ? 1 : 0) |
-                (v->bells || v->title_changed || v->clipboard || v->notify_title || v->notify_body ? 2 : 0);
+    jint left = (v->reply_len ? 1 : 0) | (v->bells || v->clipboard || v->notify_title || v->notify_body ? 2 : 0);
     pthread_mutex_unlock(&v->lock);
     (*env)->ReleaseByteArrayElements(env, jbuf, buf, JNI_ABORT);
     return left;
 }
 
-// What the terminal has answered the program since the last call, or null.
 JNIEXPORT jbyteArray JNICALL FN(replies)(JNIEnv *env, jclass cls, jlong h) {
     (void)cls;
     Vt *v = vt(h);
@@ -221,7 +210,6 @@ JNIEXPORT void JNICALL FN(resize)(JNIEnv *env, jclass cls, jlong h, jint cols, j
     pthread_mutex_unlock(&v->lock);
 }
 
-// Moves the view through the scrollback: delta rows, up when negative.
 JNIEXPORT void JNICALL FN(scroll)(JNIEnv *env, jclass cls, jlong h, jint delta) {
     (void)env;
     (void)cls;
@@ -263,7 +251,6 @@ JNIEXPORT jbyteArray JNICALL FN(key)(JNIEnv *env, jclass cls, jlong h, jint key,
     return arr;
 }
 
-// The screen as plain text, trailing blanks trimmed, as UTF-8.
 JNIEXPORT jbyteArray JNICALL FN(text)(JNIEnv *env, jclass cls, jlong h) {
     (void)cls;
     Vt *v = vt(h);
@@ -286,7 +273,7 @@ static bool mode(Vt *v, uint16_t value, bool ansi) {
     return ghostty_terminal_get(v->term, GHOSTTY_TERMINAL_DATA_MODE, &m) == GHOSTTY_SUCCESS && m.value;
 }
 
-// Vt.state's bits: what the program asked of the terminal, read together. With the lock held.
+// Vt.state's bits. With the lock held.
 static jint state(Vt *v) {
     bool tracking = false;
     ghostty_terminal_get(v->term, GHOSTTY_TERMINAL_DATA_MOUSE_TRACKING, &tracking);
@@ -294,9 +281,8 @@ static jint state(Vt *v) {
     ghostty_terminal_get(v->term, GHOSTTY_TERMINAL_DATA_ACTIVE_SCREEN, &screen);
     bool bottom = true;
     ghostty_terminal_get(v->term, GHOSTTY_TERMINAL_DATA_VIEWPORT_ACTIVE, &bottom);
-    return (tracking ? 1 : 0) | (screen == GHOSTTY_TERMINAL_SCREEN_ALTERNATE ? 2 : 0) | (mode(v, 1007, false) ? 4 : 0) |
-           (mode(v, 1, false) ? 8 : 0) | (bottom ? 16 : 0) | (mode(v, 2004, false) ? 32 : 0) | (mode(v, 1004, false) ? 64 : 0) |
-           (v->held ? 128 : 0);
+    return (tracking ? 1 : 0) | (screen == GHOSTTY_TERMINAL_SCREEN_ALTERNATE ? 2 : 0) | (mode(v, 1, false) ? 8 : 0) |
+           (bottom ? 16 : 0) | (mode(v, 2004, false) ? 32 : 0) | (v->held ? 128 : 0);
 }
 
 JNIEXPORT jint JNICALL FN(state)(JNIEnv *env, jclass cls, jlong h) {
@@ -309,7 +295,7 @@ JNIEXPORT jint JNICALL FN(state)(JNIEnv *env, jclass cls, jlong h) {
     return s;
 }
 
-// What cells() writes into its info array (Vt.kt has the same), and INFO_RESULT's values.
+// What cells() writes into its info array, and INFO_RESULT's values.
 enum {
     INFO_RESULT,
     INFO_COLS,
@@ -330,14 +316,12 @@ enum {
 };
 enum { RESULT_HELD, RESULT_READ, RESULT_SMALL, RESULT_MORE };
 
-// The arrays cells() fills, and how much of more is used and would be needed.
 typedef struct {
     jint *cp, *fg, *bg, *flags, *more;
     jsize more_cap;
     jint more_len, more_need;
 } Out;
 
-// The row the iterator is on into the arrays from index at, cols cells. Whether any cell differs from what was there.
 static bool read_row(Vt *v, Out *o, int at, int cols, const GhosttyRenderStateColors *colors) {
     bool changed = false;
     jint default_fg = argb(colors->foreground), default_bg = argb(colors->background);
@@ -404,7 +388,6 @@ static bool read_row(Vt *v, Out *o, int at, int cols, const GhosttyRenderStateCo
     return changed;
 }
 
-// The ids of the render state's rows into ids_next. False without room for them.
 static bool row_ids(Vt *v, int rows) {
     if (rows > v->ids_cap) {
         GhosttyRenderStateRowId *a = realloc(v->ids, sizeof *a * (size_t)rows);
@@ -426,8 +409,6 @@ static bool same_row(GhosttyRenderStateRowId a, GhosttyRenderStateRowId b) {
     return (a.bits[0] || a.bits[1]) && a.bits[0] == b.bits[0] && a.bits[1] == b.bits[1];
 }
 
-// How many rows the screen moved up since the last read (down when negative), going by where its first or its last
-// row was then; 0 when neither was on screen. A guess is enough: rows are still compared with what's moved there.
 static int scrolled(const Vt *v, int rows) {
     for (int d = 1; d < rows; d++)
         if (same_row(v->ids_next[0], v->ids[d])) return d;
@@ -436,7 +417,6 @@ static int scrolled(const Vt *v, int rows) {
     return 0;
 }
 
-// Moves the rows of a by d rows up (down when negative), as the screen moved.
 static void move_rows(jint *a, int cols, int rows, int d) {
     size_t n = sizeof(jint) * (size_t)cols;
     if (d > 0) memmove(a, a + (size_t)d * cols, n * (size_t)(rows - d));
@@ -505,7 +485,6 @@ JNIEXPORT jboolean JNICALL FN(cells)(JNIEnv *env, jclass cls, jlong h, jintArray
         } else if (all || dirty != GHOSTTY_RENDER_STATE_DIRTY_FALSE) {
             bool ids = row_ids(v, rows);
             int moved = ids && !all && v->ids_rows == rows ? scrolled(v, rows) : 0;
-            // A screen that moved is compared row by row, whatever the terminal marked.
             bool every = all || moved || dirty == GHOSTTY_RENDER_STATE_DIRTY_FULL;
             // No JNI call and nothing that waits while the arrays are held.
             Out o = {.more_cap = (*env)->GetArrayLength(env, jmore)};
@@ -523,7 +502,6 @@ JNIEXPORT jboolean JNICALL FN(cells)(JNIEnv *env, jclass cls, jlong h, jintArray
                     move_rows(o.flags, cols, rows, moved);
                 }
                 ghostty_render_state_get(v->render, GHOSTTY_RENDER_STATE_DATA_ROW_ITERATOR, &v->rows);
-                // Every row, or the ones the terminal marked: clean rows are as the arrays have them.
                 for (uint16_t y = 0, n = 0;; n++) {
                     if (every) {
                         if (n >= rows || !ghostty_render_state_row_iterator_next(v->rows)) break;
@@ -531,7 +509,6 @@ JNIEXPORT jboolean JNICALL FN(cells)(JNIEnv *env, jclass cls, jlong h, jintArray
                     } else if (!ghostty_render_state_row_iterator_next_dirty(v->rows, &y) || y >= rows) {
                         break;
                     }
-                    // A row that came into view counts as changed even if it looks like the one that was there.
                     bool came = moved > 0 ? y >= rows - moved : y < -moved;
                     changed[y] = read_row(v, &o, y * cols, cols, &colors) || all || came;
                 }
@@ -545,7 +522,6 @@ JNIEXPORT jboolean JNICALL FN(cells)(JNIEnv *env, jclass cls, jlong h, jintArray
                 (*env)->ReleaseBooleanArrayElements(env, jchanged, changed, JNI_ABORT);
                 return JNI_FALSE;
             }
-            // The arrays no longer hold the last call's rows, whether or not all of more fitted.
             v->read_cols = v->read_rows = v->ids_rows = 0;
             if (o.more_need > o.more_len) {
                 info[INFO_RESULT] = RESULT_MORE;
@@ -614,7 +590,6 @@ JNIEXPORT jlongArray JNICALL FN(scrollbar)(JNIEnv *env, jclass cls, jlong h) {
     return arr;
 }
 
-// Moves the view back to the bottom, where the program writes.
 JNIEXPORT void JNICALL FN(scrollToBottom)(JNIEnv *env, jclass cls, jlong h) {
     (void)env;
     (void)cls;
@@ -729,8 +704,8 @@ JNIEXPORT jbyteArray JNICALL FN(link)(JNIEnv *env, jclass cls, jlong h, jint x, 
     return arr;
 }
 
-// Selects from cell x1, y1 to x2, y2 of the view, both included; the word at x1, y1 when word.
-// Which end stays where it is when a handle is dragged: SELECT_* (Vt.kt). False when nothing was selected.
+// Selects by how: 0 from cell x1, y1 to x2, y2 of the view, both included; 1 the word at x1, y1; 2 and 3 move the
+// selection's first or last end to x1, y1, as a dragged handle does. False when nothing was selected.
 JNIEXPORT jboolean JNICALL FN(select)(JNIEnv *env, jclass cls, jlong h, jint x1, jint y1, jint x2, jint y2, jint how) {
     (void)env;
     (void)cls;
@@ -740,11 +715,9 @@ JNIEXPORT jboolean JNICALL FN(select)(JNIEnv *env, jclass cls, jlong h, jint x1,
     GhosttySelection sel = {0};
     GhosttyGridRef a, b;
     if (how == 1) {
-        // A word.
         GhosttyTerminalSelectWordOptions o = GHOSTTY_INIT_SIZED(GhosttyTerminalSelectWordOptions);
         if (ref_at(v, x1, y1, &o.ref)) ok = ghostty_terminal_select_word(v->term, &o, &sel) == GHOSTTY_SUCCESS;
     } else if (how == 2 || how == 3) {
-        // Moves the start (2) or the end (3) of the selection there is, in order, to x1, y1.
         GhosttySelection cur = {0}, ordered = {0};
         if (ghostty_terminal_get(v->term, GHOSTTY_TERMINAL_DATA_SELECTION, &cur) == GHOSTTY_SUCCESS &&
             ghostty_terminal_selection_ordered(v->term, &cur, GHOSTTY_SELECTION_ORDER_FORWARD, &ordered) == GHOSTTY_SUCCESS &&
@@ -802,7 +775,7 @@ JNIEXPORT jintArray JNICALL FN(selection)(JNIEnv *env, jclass cls, jlong h) {
     return arr;
 }
 
-// The selected text as UTF-8, lines a program wrapped joined again, or null.
+// Ghostty joins lines a program wrapped. UTF-8, or null.
 JNIEXPORT jbyteArray JNICALL FN(selectedText)(JNIEnv *env, jclass cls, jlong h) {
     (void)cls;
     Vt *v = vt(h);
@@ -836,23 +809,18 @@ static jstring utf(JNIEnv *env, const char *s) {
     return out;
 }
 
-// What happened since the last call, as pairs of strings: {"bell", ""}, {"title", the title}, {"clipboard", text},
+// What happened since the last call, as pairs of strings: {"bell", ""}, {"clipboard", text},
 // {"notify", title + "\n" + body}. Null when nothing did.
 JNIEXPORT jobjectArray JNICALL FN(events)(JNIEnv *env, jclass cls, jlong h) {
     (void)cls;
     Vt *v = vt(h);
     pthread_mutex_lock(&v->lock);
-    int bells = v->bells, titled = v->title_changed;
-    char *clip = v->clipboard, *nt = v->notify_title, *nb = v->notify_body, *title = NULL;
+    int bells = v->bells;
+    char *clip = v->clipboard, *nt = v->notify_title, *nb = v->notify_body;
     v->bells = 0;
-    v->title_changed = 0;
     v->clipboard = v->notify_title = v->notify_body = NULL;
-    if (titled) {
-        GhosttyString t = {0};
-        if (ghostty_terminal_get(v->term, GHOSTTY_TERMINAL_DATA_TITLE, &t) == GHOSTTY_SUCCESS) title = copy(t);
-    }
     pthread_mutex_unlock(&v->lock);
-    int n = (bells ? 2 : 0) + (title ? 2 : 0) + (clip ? 2 : 0) + (nt || nb ? 2 : 0);
+    int n = (bells ? 2 : 0) + (clip ? 2 : 0) + (nt || nb ? 2 : 0);
     jobjectArray out = NULL;
     if (n) {
         out = (*env)->NewObjectArray(env, n, (*env)->FindClass(env, "java/lang/String"), NULL);
@@ -865,7 +833,6 @@ JNIEXPORT jobjectArray JNICALL FN(events)(JNIEnv *env, jclass cls, jlong h) {
         }                                                                               \
     } while (0)
         if (bells) PUT("bell", (*env)->NewStringUTF(env, ""));
-        if (title) PUT("title", utf(env, title));
         if (clip) PUT("clipboard", utf(env, clip));
         if (nt || nb) {
             size_t a = nt ? strlen(nt) : 0, b = nb ? strlen(nb) : 0;
@@ -881,7 +848,6 @@ JNIEXPORT jobjectArray JNICALL FN(events)(JNIEnv *env, jclass cls, jlong h) {
         }
 #undef PUT
     }
-    free(title);
     free(clip);
     free(nt);
     free(nb);

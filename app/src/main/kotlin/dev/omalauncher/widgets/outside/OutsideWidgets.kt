@@ -38,10 +38,10 @@ import dev.omalauncher.App
 import dev.omalauncher.R
 import dev.omalauncher.ui.LauncherDirection
 import dev.omalauncher.ui.Mono
-import dev.omalauncher.ui.Palette
+import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.home.LocalOffscreen
 import dev.omalauncher.ui.home.WidgetTile
-import dev.omalauncher.widgets.Previews
+import dev.omalauncher.widgets.render.OffscreenOwner
 import dev.omalauncher.widgets.WidgetEngine
 
 /**
@@ -130,7 +130,7 @@ internal object OutsideWidgets {
     @RequiresApi(Build.VERSION_CODES.R)
     private class Live(
         val host: SurfaceControlViewHost,
-        val owner: Previews.Owner,
+        val owner: OffscreenOwner,
         val file: MutableState<String>,
         val view: View,
     )
@@ -165,7 +165,7 @@ internal object OutsideWidgets {
         val display = displays.getDisplay(displayId) ?: displays.getDisplay(Display.DEFAULT_DISPLAY)
         val context = app.createDisplayContext(display)
         val host = SurfaceControlViewHost(context, display, hostToken)
-        val owner = Previews.Owner()
+        val owner = OffscreenOwner()
         val chosen = mutableStateOf(file)
         val view =
             ComposeView(context).apply {

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plus_move_title">przenieś wszystko z omalaunchera</string>
+    <string name="plus_move_subtitle">widżety, ekran główny, styl, motywy i Linux, przez roota</string>
+    <string name="plus_move_confirm_title">przenieść z omalaunchera?</string>
+    <string name="plus_move_confirm_message">Dane tego launchera zostaną zastąpione danymi Omalaunchera: widżety, ekran główny, styl, motywy i cały Linux. Podczas kopiowania oba launchery się zatrzymają (przy dużym Linuksie na kilka minut), potem ten otworzy się ponownie. Omalauncher zachowa swoją kopię.</string>
+    <string name="plus_move_confirm">przenieś</string>
+    <string name="plus_move_waiting">czekam na roota…</string>
+    <string name="plus_move_no_root">Do odczytu danych innej aplikacji potrzebny jest root, a su nie odpowiedział jako root. Zezwól temu launcherowi w menedżerze roota i spróbuj ponownie.</string>
+    <string name="plus_move_notice_moving">Przenoszę wszystko z Omalaunchera… Launcher otworzy się ponownie po zakończeniu.</string>
+    <string name="plus_move_notice_done">Przeniesiono: widżety, ekran główny, styl, motywy i Linux są teraz tutaj.</string>
+    <string name="plus_move_notice_failed">Przeniesienie z Omalaunchera nie powiodło się; dane obu launcherów są bez zmian.</string>
+    <string name="style_wallpaper_sync">ta sama tapeta w androidzie</string>
+    <string name="style_animations">animacje</string>
+    <string name="style_animation">otwieranie aplikacji</string>
+    <string name="style_animation_ios">ios</string>
+    <string name="style_animation_coloros">coloros</string>
+    <string name="style_animation_pixel">pixel</string>
+    <string name="style_animation_oneui">one ui (fabryczna)</string>
+    <string name="style_animation_fade">przenikanie</string>
+    <string name="style_animation_slide">wysunięcie</string>
+    <string name="style_animation_system">systemowa</string>
+    <string name="style_animation_none">brak</string>
+    <string name="style_animation_speed">szybkość</string>
+    <string name="style_animation_corners">rogi</string>
+    <string name="style_animation_module">w pełni z modułem Omalauncher+ dla KernelSU; bez niego prostsze powiększenie</string>
+    <string name="style_animation_blur">rozmycie</string>
+    <string name="style_animation_back_preview">okno podąża za palcem w każdej aplikacji</string>
+</resources>

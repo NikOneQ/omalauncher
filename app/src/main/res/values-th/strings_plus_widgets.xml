@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="outside_widget_label">วิดเจ็ต omalauncher</string>
+    <string name="outside_widget_description">หนึ่งในวิดเจ็ต omalauncher ของคุณ แสดงสดด้วยโมดูล Omalauncher+</string>
+    <string name="outside_widget_hint">แสดงสดด้วยโมดูล Omalauncher+ · แตะเพื่อเลือกอันอื่น</string>
+    <string name="outside_widget_pick_title">วิดเจ็ตไหน</string>
+    <string name="outside_widget_none">ยังไม่มีวิดเจ็ต: เพิ่มบนหน้าหลักของ omalauncher ก่อน</string>
+    <string name="outside_widget_gone">วิดเจ็ตนี้ไม่มีแล้ว</string>
+    <string name="outside_widget_loading">กำลังโหลดวิดเจ็ต…</string>
+</resources>

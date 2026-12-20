@@ -3,11 +3,12 @@ package dev.omalauncher.linux
 import android.content.Context
 import android.os.FileObserver
 import android.util.Log
+import androidx.annotation.AnyThread
 import dev.omalauncher.BuildConfig
 import dev.omalauncher.storage.PhoneFolders
 import dev.omalauncher.PickActivity
 import dev.omalauncher.R
-import dev.omalauncher.ui.files.mimeOf
+import dev.omalauncher.storage.mimeOf
 import dev.omalauncher.widgets.lang.Str
 import dev.omalauncher.widgets.runtime.battery
 import android.content.ActivityNotFoundException
@@ -32,6 +33,8 @@ import dev.omalauncher.widgets.runtime.Aap
 import dev.omalauncher.widgets.runtime.AirPods
 import dev.omalauncher.widgets.runtime.PhoneCalendar
 import dev.omalauncher.widgets.runtime.PhoneLocation
+import dev.omalauncher.widgets.runtime.StepCounter
+import dev.omalauncher.widgets.runtime.Surroundings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -46,26 +49,24 @@ import java.io.File
 private const val TAG = "phone"
 
 /**
- * `omalauncher` for the guest (`phone` until 0.20, which stays as another name for it): the phone's location, calendar
- * AirPods and battery for agents and scripts, as JSON, from the same sources widgets read; and notifications and
- * Android's share sheet for them. Only what the launcher was already
- * allowed: nothing here asks for a permission; a widget's tap does that. A request is a file in the runtime dir's
- * phone/ (<id>.req, the command and its arguments, each ended by a NUL, so a text can span lines), the answer <id>.done: `ok` and then the JSON, or
- * `usage: ...`, `denied: ...` or `error: ...`, which the script tells apart by exit code; like owl-send's inbox. <id>.ack, made
- * as soon as a request is seen, tells the script the launcher is listening, so it waits longer for a slow answer.
+ * Only what the launcher was already allowed: nothing here asks for a permission; a widget's tap does that. A
+ * request is a file in the runtime dir's phone/ (<id>.req, the command and its arguments, each ended by a NUL, so a
+ * text can span lines), the answer <id>.done: `ok` and then the JSON, or `usage: ...`, `denied: ...` or `error: ...`,
+ * which the script tells apart by exit code; like owl-send's inbox. <id>.ack, made as soon as a request is seen,
+ * tells the script the launcher is listening, so it waits longer for a slow answer.
  */
 class PhoneBridge(
     private val context: Context,
     private val proot: Proot,
     private val location: PhoneLocation,
     private val calendar: PhoneCalendar,
+    private val steps: StepCounter,
     private val airpods: () -> AirPods,
+    private val surroundings: () -> Surroundings,
     private val folders: PhoneFolders,
-    /** Linked computers' requests (`omalauncher link`, from omalauncher-link). */
     private val link: () -> ComputerLink,
-    /** The devices this phone follows, for `omalauncher devices`. */
     private val deviceSync: () -> DeviceSync,
-    /** Main: the sources are read on the main thread, as widgets read them. */
+    private val screen: () -> ScreenCommands,
     private val scope: CoroutineScope,
 ) {
     private val inbox = File(proot.runtimeDir, "phone")
@@ -82,11 +83,10 @@ class PhoneBridge(
         )
     }
 
-    /** Any thread. */
+    @AnyThread
     fun start() {
         if (observer != null) return
         inbox.mkdirs()
-        // Answers nobody waited for, from an `omalauncher` killed while it waited: nothing reads them now.
         inbox.listFiles()?.forEach { it.delete() }
         observer =
             object : FileObserver(inbox, CLOSE_WRITE or MOVED_TO) {
@@ -96,7 +96,6 @@ class PhoneBridge(
                 ) {
                     if (path == null || !path.endsWith(".req") || '/' in path) return
                     val id = path.removeSuffix(".req")
-                    // Here, not on main: the script tells a launcher that's busy from one that isn't listening by it.
                     runCatching { File(inbox, "$id.ack").createNewFile() }
                     scope.launch { receive(id) }
                 }
@@ -112,6 +111,8 @@ class PhoneBridge(
                     "location" -> location()
                     "calendar" -> calendar(args.getOrNull(1))
                     "battery" -> battery()
+                    "environment" -> environment()
+                    "steps" -> steps()
                     "share" -> share(args.drop(1).filter { it.isNotEmpty() })
                     "version" -> Answer.Ok(Obj(mapOf("version" to Str(BuildConfig.VERSION_NAME), "versionCode" to Num(BuildConfig.VERSION_CODE.toDouble()), "commands" to Lst(COMMANDS.map(::Str)))))
                     "notify" -> notify(args.getOrNull(1).orEmpty(), args.getOrNull(2)?.takeIf { it.isNotEmpty() })
@@ -123,6 +124,7 @@ class PhoneBridge(
                     "pick" -> pick(args.getOrNull(1)?.takeIf { it.isNotEmpty() } ?: Proot.GUEST_DOWNLOADS)
                     "link" -> link().handle(args.drop(1), deviceSync())
                     "devices" -> link().devices(args.drop(1), deviceSync())
+                    "screen" -> withContext(Dispatchers.Default) { screen().run(args.drop(1)) }
                     else -> Answer.Usage("unknown command '${args[0]}'")
                 }
             } catch (e: Exception) {
@@ -131,12 +133,10 @@ class PhoneBridge(
             }
         val text = reply.text
         withContext(Dispatchers.IO) {
-            // Its .ack gone, the script gave up waiting: nothing would read the answer.
             if (File(inbox, "$id.ack").exists()) runCatching { writeAtomically(File(inbox, "$id.done"), (text + "\n").toByteArray()) }
         }
     }
 
-    /** The fix android.location has, or the first one within [LOCATION_MS]. */
     private suspend fun location(): Answer {
         location.recheck()
         val v = location.updates().settle(LOCATION_MS) { !it.flag("granted") || it.flag("available") }
@@ -153,7 +153,6 @@ class PhoneBridge(
         return Answer.Ok(Lst(events))
     }
 
-    /** A notification on the phone, which opens the home screen; posted, it prints nothing. */
     private fun notify(
         title: String,
         text: String?,
@@ -163,29 +162,40 @@ class PhoneBridge(
         return if (posted) Answer.Ok(null) else Answer.Denied(NO_NOTIFICATIONS)
     }
 
-    /** android.battery's fields, and whether the phone is saving power. */
+    private suspend fun environment(): Answer {
+        val v = withTimeoutOrNull(ENVIRONMENT_MS) { surroundings().updates().first() } ?: return Answer.Error("the sensors didn't answer")
+        if ((v as Obj).fields.values.all { it == Null }) return Answer.Error("this phone has no air pressure, light, temperature or humidity sensor")
+        return Answer.Ok(v)
+    }
+
+    private fun steps(): Answer {
+        steps.recheck()
+        val v = steps.now() as Obj
+        return when {
+            v.fields["available"] != bool(true) -> Answer.Error("no step counter: this phone has none, or this is the launcher from Google Play")
+            v.fields["granted"] != bool(true) -> Answer.Denied(NOT_ALLOWED.format("physical activity"))
+            v.fields["since"] == Null -> Answer.Error("no steps counted yet; the launcher counts from when it was allowed")
+            else -> Answer.Ok(v.without("granted", "available"))
+        }
+    }
+
     private fun battery(): Answer {
         val saver = context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
         val v = battery(context) as Obj
         return Answer.Ok(Obj(v.fields + ("saver" to bool(saver))))
     }
 
-    /**
-     * Android's share sheet for [paths], absolute guest paths, as Files shares: the user picks the app. Only files Linux
-     * sees, through the launcher's FileProvider, which can't reach the launcher's own.
-     */
+    /** Only files Linux sees, through the launcher's FileProvider, which can't reach the launcher's own. */
     private suspend fun share(paths: List<String>): Answer {
         if (paths.isEmpty()) return Answer.Usage("share: one or more files")
         val uris = ArrayList<Uri>()
         val mimes = HashSet<String>()
         for (path in paths) {
-            // Not there for Android: one Linux makes up (/proc), or behind a link out of Linux.
             val file = withContext(Dispatchers.IO) { proot.guestFile(path)?.takeIf { it.isFile } }
             val uri = file?.let { runCatching { FileProvider.getUriForFile(context, context.packageName + ".files", it) }.getOrNull() } ?: return Answer.Error("share: $path can't be handed to Android")
             uris += uri
             mimes += mimeOf(file.name) ?: "*/*"
         }
-        // One type for them all, or the family they share (image/*), or anything.
         val mime = mimes.singleOrNull() ?: mimes.map { it.substringBefore('/') }.toSet().singleOrNull()?.let { "$it/*" } ?: "*/*"
         val send =
             if (uris.size == 1) {
@@ -204,10 +214,8 @@ class PhoneBridge(
         }
     }
 
-    /** The phone folders Linux may reach, by the names the other commands take. */
     private fun folders(): Answer = Answer.Ok(Lst(folders.folders().map { Obj(mapOf("name" to Str(it.name))) }))
 
-    /** What's in a phone folder, or the one file [path] names. */
     private fun ls(path: String): Answer {
         if (path.isEmpty()) return folders()
         val doc = folders.find(path) ?: return noSuch(path)
@@ -221,10 +229,6 @@ class PhoneBridge(
         )
     }
 
-    /**
-     * Phone files or folders into Linux, as cp -r does: into [args]' last, a folder there, or as that name for one.
-     * Answers the Linux paths written.
-     */
     private fun get(args: List<String>): Answer {
         if (args.size < 2) return Answer.Usage("get: <folder>/<path>... <linux path>")
         val all = folders.folders()
@@ -243,7 +247,6 @@ class PhoneBridge(
         return Answer.Ok(Lst(written))
     }
 
-    /** Linux files or folders into a phone folder, as cp -r does, the last of [args]. Answers the phone paths written. */
     private fun put(args: List<String>): Answer {
         if (args.size < 2) return Answer.Usage("put: <linux path>... <folder>[/path]")
         val sources = args.dropLast(1).map { p -> (proot.guestFile(p)?.takeIf { it.exists() } ?: return Answer.Error("put: $p can't be read from Linux")) }
@@ -254,7 +257,6 @@ class PhoneBridge(
         if (there?.isDir == true) {
             for (src in sources) written += Str(folders.copyOut(src, there).path)
         } else {
-            // A new name for the one file or folder, in a folder that's there.
             val parent = dest.substringBeforeLast('/', "").takeIf { it.isNotEmpty() }?.let { folders.find(it, all) }
             if (sources.size > 1 || parent == null || !parent.isDir) return noSuch(dest)
             written += Str(folders.copyOut(sources[0], parent, dest.substringAfterLast('/')).path)
@@ -262,7 +264,6 @@ class PhoneBridge(
         return Answer.Ok(Lst(written))
     }
 
-    /** Android's file picker, for the user to choose files from anywhere on the phone; copied into [dir], as they're named. */
     private suspend fun pick(dir: String): Answer {
         val into = withContext(Dispatchers.IO) { proot.guestFile(dir)?.takeIf { it.isDirectory || (dir == Proot.GUEST_DOWNLOADS && it.mkdirs()) } } ?: return Answer.Usage("pick: $dir isn't a folder")
         val picked = PickActivity.picked()
@@ -286,10 +287,6 @@ class PhoneBridge(
         }
     }
 
-    /**
-     * The AirPods connected to the phone, once their link is up and they've said their batteries; with [word], one of
-     * airpods(...)'s controls first.
-     */
     private suspend fun airpods(
         word: String?,
         arg: String?,
@@ -310,14 +307,16 @@ class PhoneBridge(
         return Answer.Ok(after.without("supported", "granted"))
     }
 
-    /** What the script reads: its first line tells it the exit code. */
     internal sealed class Answer(
         val text: String,
     ) {
-        /** [value] as JSON, or nothing. */
         class Ok(
             value: Value?,
         ) : Answer("ok" + (value?.let { "\n" + (Json.write(it) ?: "null") } ?: ""))
+
+        class OkJson(
+            json: String,
+        ) : Answer("ok\n$json")
 
         /** Nothing to say: exit code 1. */
         class Error(
@@ -339,13 +338,13 @@ class PhoneBridge(
         const val COMMAND = "omalauncher"
         const val OLD_COMMAND = "phone"
         const val SCRIPT = "$COMMAND.sh"
-        /** What this launcher's `omalauncher` answers, for `omalauncher version`. */
-        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "version")
+        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "environment", "steps", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "screen", "version")
         const val NO_NOTIFICATIONS = "the launcher may not post notifications; turn them on in its settings (permissions), or the \"agents and scripts\" ones in Android's"
         const val NOT_ALLOWED = "the launcher isn't allowed the %s; a widget that shows it asks, or Android's settings for the app"
         const val LOCATION_MS = 10_000L
         const val AIRPODS_MS = 12_000L
         const val CONTROL_MS = 2_000L
+        const val ENVIRONMENT_MS = 3_000L
         /** Under the script's 2 minutes, so a picker left open says nothing was picked. */
         const val PICK_MS = 110_000L
         const val DAYS = 14
@@ -353,7 +352,6 @@ class PhoneBridge(
         const val MAX_EVENTS = 1000
         val CONTROLS = Aap.MODES + listOf("next", "conversation", "oneBud", "earDetection", "adaptiveLevel")
 
-        /** on/off as well as JSON: `omalauncher airpods conversation off`. */
         fun argument(text: String): Value =
             when (text) {
                 "on" -> bool(true)
@@ -367,7 +365,6 @@ class PhoneBridge(
 
         fun Value.without(vararg keys: String): Value = (this as? Obj)?.let { o -> Obj(o.fields - keys.toSet()) } ?: this
 
-        /** The first value that's [done], or the last one by [ms]; null if none came. */
         suspend fun <T> Flow<T>.settle(
             ms: Long,
             done: (T) -> Boolean,

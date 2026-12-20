@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plus_move_title">從 omalauncher 搬移全部</string>
+    <string name="plus_move_subtitle">小工具、主畫面、風格、主題與 Linux,透過 root</string>
+    <string name="plus_move_confirm_title">要從 omalauncher 搬移嗎?</string>
+    <string name="plus_move_confirm_message">此啟動器的資料會被 Omalauncher 的資料取代:小工具、主畫面、風格、主題與整個 Linux。複製期間兩個啟動器都會停止(大型 Linux 需要幾分鐘),之後此啟動器會再次開啟。Omalauncher 會保留自己的副本。</string>
+    <string name="plus_move_confirm">搬移</string>
+    <string name="plus_move_waiting">正在等待 root…</string>
+    <string name="plus_move_no_root">讀取其他應用程式的資料需要 root,但 su 沒有以 root 身分回應。請在 root 管理器中允許此啟動器後再試一次。</string>
+    <string name="plus_move_notice_moving">正在從 Omalauncher 搬移全部…完成後啟動器會再次開啟。</string>
+    <string name="plus_move_notice_done">已搬移:小工具、主畫面、風格、主題與 Linux 現在都在這裡。</string>
+    <string name="plus_move_notice_failed">從 Omalauncher 搬移失敗;兩個啟動器的資料維持原樣。</string>
+    <string name="style_wallpaper_sync">android 桌布相同</string>
+    <string name="style_animations">動畫</string>
+    <string name="style_animation">開啟應用程式</string>
+    <string name="style_animation_ios">ios</string>
+    <string name="style_animation_coloros">coloros</string>
+    <string name="style_animation_pixel">pixel</string>
+    <string name="style_animation_oneui">one ui(原廠)</string>
+    <string name="style_animation_fade">淡入</string>
+    <string name="style_animation_slide">滑入</string>
+    <string name="style_animation_system">系統</string>
+    <string name="style_animation_none">無</string>
+    <string name="style_animation_speed">速度</string>
+    <string name="style_animation_corners">圓角</string>
+    <string name="style_animation_module">搭配 Omalauncher+ 的 KernelSU 模組完整播放;沒有它則為簡單放大</string>
+    <string name="style_animation_blur">模糊</string>
+    <string name="style_animation_back_preview">視窗在所有應用程式中跟隨手指</string>
+</resources>

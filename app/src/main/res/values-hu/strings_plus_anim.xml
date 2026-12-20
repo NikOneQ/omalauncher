@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="anim_title">animációk</string>
+    <string name="anim_settings_subtitle">megnyitás, bezárás, vissza kézmozdulat</string>
+    <string name="anim_status_full">✓ teljes animációk: az indító maga játssza le az alkalmazások megnyitását és bezárását</string>
+    <string name="anim_status_simple">csak egyszerű animációk: a teljesekhez kapcsold be a Vectorban az Omalauncher+ rendszerhidat</string>
+    <string name="anim_open_title">alkalmazások megnyitása és bezárása</string>
+    <string name="anim_open_hint">hogyan nő ki az alkalmazás az ikonjából, és repül vissza bele</string>
+    <string name="anim_ios_hint">puha rugó pattanással, a kezdőképernyő hátrébb húzódik, elsötétül és elmosódik</string>
+    <string name="anim_coloros_hint">gyors és határozott, a kezdőképernyő kissé elsötétül és elmosódik</string>
+    <string name="anim_pixel_hint">ruganyos rugó, az alkalmazás az ikon fölött tűnik elő, a kezdőképernyő elmosódik</string>
+    <string name="anim_oneui_hint">az ikonból pattanás nélkül, mint a Samsungé</string>
+    <string name="anim_fade_hint">az alkalmazás a kezdőképernyő fölött tűnik elő, kissé nőve</string>
+    <string name="anim_slide_hint">az alkalmazás alulról csúszik fel</string>
+    <string name="anim_system_style_hint">az Android saját animációja</string>
+    <string name="anim_none_hint">az alkalmazások azonnal nyílnak és záródnak</string>
+    <string name="anim_back_title">vissza kézmozdulat</string>
+    <string name="anim_back_hint">az alkalmazás ablaka az ujjad alatt, amíg visszafelé húzol, minden alkalmazásban</string>
+    <string name="anim_back_card">kártya</string>
+    <string name="anim_back_card_hint">kártyává zsugorodik, és lefelé követi az ujjat</string>
+    <string name="anim_back_slide">csúszás</string>
+    <string name="anim_back_slide_hint">eltávolodik a széltől, alig zsugorodva</string>
+    <string name="anim_back_subtle">finom</string>
+    <string name="anim_back_subtle_hint">könnyed érintés, az ablak alig mozdul</string>
+    <string name="anim_back_follow">követés</string>
+    <string name="anim_back_follow_hint">pontosan az ujj alatt marad</string>
+    <string name="anim_back_strength">erősség</string>
+    <string name="anim_system_title">rendszer</string>
+    <string name="anim_system_hint">egy Vector-modul módosítása után, vagy ha valami beragad; root kell hozzá</string>
+    <string name="anim_restart_systemui">System UI újraindítása</string>
+    <string name="anim_restart_systemui_message">Az állapotsor, a kézmozdulatok és az értesítések néhány másodpercre eltűnnek, majd visszajönnek.</string>
+    <string name="anim_restart_launcher">az indító újraindítása</string>
+    <string name="anim_restart_launcher_message">Az indító és minden, ami a Linuxában fut, leáll, majd az indító újra megnyílik.</string>
+    <string name="anim_soft_reboot">gyors újraindítás</string>
+    <string name="anim_soft_reboot_message">Minden alkalmazás újraindul, mint a telefon ki- és bekapcsolása után, de gyorsabban, és a kernel meg a root megmarad.</string>
+    <string name="anim_restart_confirm">újraindítás</string>
+    <string name="anim_restart_failed">Nem sikerült: root kell. Engedélyezd az Omalauncher+-t a rootkezelőben.</string>
+</resources>

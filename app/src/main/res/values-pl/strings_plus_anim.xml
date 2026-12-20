@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="anim_title">animacje</string>
+    <string name="anim_settings_subtitle">otwieranie, zamykanie, gest wstecz</string>
+    <string name="anim_status_full">✓ pełne animacje: launcher sam odtwarza otwieranie i zamykanie aplikacji</string>
+    <string name="anim_status_simple">tylko proste animacje: aby mieć pełne, włącz w Vectorze mostek systemowy Omalauncher+</string>
+    <string name="anim_open_title">otwieranie i zamykanie aplikacji</string>
+    <string name="anim_open_hint">jak aplikacja wyrasta ze swojej ikony i wlatuje z powrotem</string>
+    <string name="anim_ios_hint">miękka sprężyna z odbiciem, ekran główny cofa się, ciemnieje i rozmywa</string>
+    <string name="anim_coloros_hint">szybko i zdecydowanie, ekran główny lekko ciemnieje i rozmywa się</string>
+    <string name="anim_pixel_hint">sprężysta sprężyna, aplikacja pojawia się nad ikoną, ekran główny się rozmywa</string>
+    <string name="anim_oneui_hint">z ikony bez odbicia, jak u Samsunga</string>
+    <string name="anim_fade_hint">aplikacja pojawia się nad ekranem głównym, lekko rosnąc</string>
+    <string name="anim_slide_hint">aplikacja wysuwa się od dołu</string>
+    <string name="anim_system_style_hint">własna animacja Androida</string>
+    <string name="anim_none_hint">aplikacje otwierają się i zamykają od razu</string>
+    <string name="anim_back_title">gest wstecz</string>
+    <string name="anim_back_hint">okno aplikacji pod palcem podczas przesuwania wstecz, w każdej aplikacji</string>
+    <string name="anim_back_card">karta</string>
+    <string name="anim_back_card_hint">zmniejsza się do karty i podąża za palcem w dół</string>
+    <string name="anim_back_slide">przesunięcie</string>
+    <string name="anim_back_slide_hint">odsuwa się od krawędzi, prawie się nie zmniejszając</string>
+    <string name="anim_back_subtle">delikatny</string>
+    <string name="anim_back_subtle_hint">lekki dotyk, okno prawie się nie rusza</string>
+    <string name="anim_back_follow">za palcem</string>
+    <string name="anim_back_follow_hint">zostaje tuż pod palcem</string>
+    <string name="anim_back_strength">siła</string>
+    <string name="anim_system_title">system</string>
+    <string name="anim_system_hint">po zmianie modułu Vectora lub gdy coś się zatnie; wymaga roota</string>
+    <string name="anim_restart_systemui">uruchom ponownie System UI</string>
+    <string name="anim_restart_systemui_message">Pasek stanu, gesty i powiadomienia znikną na kilka sekund i wrócą.</string>
+    <string name="anim_restart_launcher">uruchom ponownie launcher</string>
+    <string name="anim_restart_launcher_message">Launcher i wszystko, co działa w jego Linuksie, zatrzyma się, a launcher otworzy się ponownie.</string>
+    <string name="anim_soft_reboot">miękki restart</string>
+    <string name="anim_soft_reboot_message">Wszystkie aplikacje uruchomią się ponownie jak po wyłączeniu i włączeniu telefonu, ale szybciej, a jądro i root zostaną.</string>
+    <string name="anim_restart_confirm">uruchom ponownie</string>
+    <string name="anim_restart_failed">Nie udało się: potrzebny jest root. Zezwól Omalauncherowi+ w menedżerze roota.</string>
+</resources>

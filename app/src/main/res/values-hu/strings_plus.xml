@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plus_move_title">minden áthozása az omalauncherből</string>
+    <string name="plus_move_subtitle">widgetek, kezdőképernyő, stílus, témák és Linux, roottal</string>
+    <string name="plus_move_confirm_title">áthozod az omalauncherből?</string>
+    <string name="plus_move_confirm_message">Ennek az indítónak az adatait az Omalauncher adatai váltják fel: widgetek, kezdőképernyő, stílus, témák és a teljes Linux. Másolás közben mindkét indító leáll (nagy Linuxnál néhány percre), aztán ez újra megnyílik. Az Omalauncher megtartja a saját példányát.</string>
+    <string name="plus_move_confirm">áthozás</string>
+    <string name="plus_move_waiting">várakozás a rootra…</string>
+    <string name="plus_move_no_root">Egy másik alkalmazás adatainak olvasásához root kell, de az su nem rootként válaszolt. Engedélyezd ezt az indítót a rootkezelőben, és próbáld újra.</string>
+    <string name="plus_move_notice_moving">Minden áthozása az Omalauncherből… Az indító újra megnyílik, ha kész.</string>
+    <string name="plus_move_notice_done">Áthozva: a widgetek, a kezdőképernyő, a stílus, a témák és a Linux most itt vannak.</string>
+    <string name="plus_move_notice_failed">Az áthozás az Omalauncherből nem sikerült; mindkét indító adatai változatlanok.</string>
+    <string name="style_wallpaper_sync">ugyanaz az android háttérképe</string>
+    <string name="style_animations">animációk</string>
+    <string name="style_animation">alkalmazások megnyitása</string>
+    <string name="style_animation_ios">ios</string>
+    <string name="style_animation_coloros">coloros</string>
+    <string name="style_animation_pixel">pixel</string>
+    <string name="style_animation_oneui">one ui (gyári)</string>
+    <string name="style_animation_fade">áttűnés</string>
+    <string name="style_animation_slide">becsúszás</string>
+    <string name="style_animation_system">rendszer</string>
+    <string name="style_animation_none">nincs</string>
+    <string name="style_animation_speed">sebesség</string>
+    <string name="style_animation_corners">sarkok</string>
+    <string name="style_animation_module">teljes egészében az Omalauncher+ KernelSU-modullal; nélküle egyszerűbb nagyítás</string>
+    <string name="style_animation_blur">elmosás</string>
+    <string name="style_animation_back_preview">az ablak követi az ujjat minden alkalmazásban</string>
+</resources>

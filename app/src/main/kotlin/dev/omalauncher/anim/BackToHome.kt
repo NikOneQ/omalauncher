@@ -19,7 +19,7 @@ import android.window.IBackAnimationHandoffHandler
 import android.window.IOnBackInvokedCallback
 import androidx.annotation.RequiresApi
 import dev.omalauncher.theme.Style
-import dev.omalauncher.ui.LauncherStyle
+import dev.omalauncher.theme.LauncherStyle
 import java.lang.reflect.Method
 import kotlin.math.max
 import kotlin.math.min

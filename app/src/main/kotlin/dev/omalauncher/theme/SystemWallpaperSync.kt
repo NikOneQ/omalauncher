@@ -10,7 +10,8 @@ import java.io.File
 /**
  * Omalauncher+: keeps Android's wallpaper the launcher's background (style.toml's wallpaper.system), so the phone's
  * own screens (lock screen, recents, an app opening over home) show what home shows and nothing flashes between the
- * two. The home screen's is set only while our live wallpaper isn't Android's: that one already follows the theme.
+ * two. Each of home and the lock screen is set only while our live wallpaper isn't Android's there: that one already
+ * follows the theme.
  * Each background is set once; [sync] remembers the last in [prefs].
  *
  * A Samsung foldable keeps a wallpaper for each screen, picked by a screen bit next to FLAG_SYSTEM and FLAG_LOCK (4 the
@@ -29,15 +30,17 @@ internal object SystemWallpaperSync {
         context: Context,
         prefs: SharedPreferences,
         file: File?,
-        liveWallpaperActive: Boolean,
+        homeLive: Boolean,
+        lockLive: Boolean,
     ) {
         if (file == null || !file.isFile) return
-        val stamp = "${file.path}|${file.lastModified()}|${file.length()}|$liveWallpaperActive"
+        val which = (if (homeLive) 0 else WallpaperManager.FLAG_SYSTEM) or (if (lockLive) 0 else WallpaperManager.FLAG_LOCK)
+        if (which == 0) return
+        val stamp = "${file.path}|${file.lastModified()}|${file.length()}|$which"
         if (prefs.getString(SYNCED, null) == stamp) return
         runCatching {
             val wm = WallpaperManager.getInstance(context)
             if (!wm.isWallpaperSupported || !wm.isSetWallpaperAllowed) return
-            val which = if (liveWallpaperActive) WallpaperManager.FLAG_LOCK else WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
             val screens =
                 if (Build.MANUFACTURER.equals("samsung", ignoreCase = true)) listOf(SAMSUNG_MAIN_SCREEN, SAMSUNG_COVER_SCREEN) else emptyList()
             val perScreen =

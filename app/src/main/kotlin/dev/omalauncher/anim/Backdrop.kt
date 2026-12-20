@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import dev.omalauncher.theme.ThemeStore
+import dev.omalauncher.theme.WallpaperPlace
 
 /**
  * Omalauncher+: home's background, small and already blurred, for SystemUI's back preview to show around a shrinking
@@ -17,7 +18,7 @@ object Backdrop {
 
     @Synchronized
     fun bitmap(context: Context): Bitmap? {
-        val file = runCatching { ThemeStore.savedSelection(context)?.second }.getOrNull() ?: return null
+        val file = runCatching { ThemeStore.savedWallpaper(context, setOf(WallpaperPlace.Home)).sources[WallpaperPlace.Home]?.image }.getOrNull() ?: return null
         val k = "${file.path}|${file.lastModified()}"
         if (k == key) return cached
         val made =

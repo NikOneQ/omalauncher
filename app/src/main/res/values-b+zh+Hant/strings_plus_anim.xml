@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="anim_title">動畫</string>
+    <string name="anim_settings_subtitle">開啟、關閉、返回手勢</string>
+    <string name="anim_status_full">✓ 完整動畫:啟動器自行播放應用程式的開啟與關閉</string>
+    <string name="anim_status_simple">僅有簡單動畫:要完整動畫,請在 Vector 中開啟 Omalauncher+ 系統橋接</string>
+    <string name="anim_open_title">開啟與關閉應用程式</string>
+    <string name="anim_open_hint">應用程式如何從圖示長出並飛回其中</string>
+    <string name="anim_ios_hint">帶回彈的柔和彈簧,主畫面後退、變暗並模糊</string>
+    <string name="anim_coloros_hint">快速而俐落,主畫面略微變暗並模糊</string>
+    <string name="anim_pixel_hint">有彈性的彈簧,應用程式在圖示上淡入,主畫面模糊</string>
+    <string name="anim_oneui_hint">從圖示展開不回彈,如同 Samsung 原廠</string>
+    <string name="anim_fade_hint">應用程式在主畫面上淡入並稍微放大</string>
+    <string name="anim_slide_hint">應用程式從底部滑上來</string>
+    <string name="anim_system_style_hint">Android 自己的動畫</string>
+    <string name="anim_none_hint">應用程式立即開啟與關閉</string>
+    <string name="anim_back_title">返回手勢</string>
+    <string name="anim_back_hint">返回滑動時應用程式視窗在手指下,所有應用程式皆然</string>
+    <string name="anim_back_card">卡片</string>
+    <string name="anim_back_card_hint">縮成卡片並跟隨手指向下</string>
+    <string name="anim_back_slide">滑動</string>
+    <string name="anim_back_slide_hint">離開邊緣,幾乎不縮小</string>
+    <string name="anim_back_subtle">細微</string>
+    <string name="anim_back_subtle_hint">輕觸,視窗幾乎不動</string>
+    <string name="anim_back_follow">跟隨</string>
+    <string name="anim_back_follow_hint">停留在手指正下方</string>
+    <string name="anim_back_strength">強度</string>
+    <string name="anim_system_title">系統</string>
+    <string name="anim_system_hint">變更 Vector 模組後或有東西卡住時;需要 root</string>
+    <string name="anim_restart_systemui">重新啟動 System UI</string>
+    <string name="anim_restart_systemui_message">狀態列、手勢與通知會消失幾秒鐘後再回來。</string>
+    <string name="anim_restart_launcher">重新啟動啟動器</string>
+    <string name="anim_restart_launcher_message">啟動器及其 Linux 中執行的一切都會停止,然後啟動器再次開啟。</string>
+    <string name="anim_soft_reboot">軟重新啟動</string>
+    <string name="anim_soft_reboot_message">所有應用程式都會重新啟動,如同手機關機再開機,但更快,且核心與 root 保留。</string>
+    <string name="anim_restart_confirm">重新啟動</string>
+    <string name="anim_restart_failed">沒有成功:需要 root。請在 root 管理器中允許 Omalauncher+。</string>
+</resources>

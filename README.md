@@ -109,16 +109,21 @@ window opens as its own Android task, with its own card in Recents.
 
 <a href="https://play.google.com/store/apps/details?id=dev.omalauncher"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="80"></a>
 
-![The home screen in twelve Omarchy themes, each with different widgets](art/collage.png)
-
 <p>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01.png" width="24%" alt="Screenshot">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02.png" width="24%" alt="Screenshot">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03.png" width="24%" alt="Screenshot">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04.png" width="24%" alt="Screenshot">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01.png" width="24%" alt="The manga face">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02.png" width="24%" alt="Arch Linux widgets and a terminal tile in Aetheria">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03.png" width="24%" alt="A rocket-launch home screen in Redshift">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04.png" width="24%" alt="Coding agent widgets in Tokyo Night">
 </p>
 
-- **Themes**: all 22 Omarchy themes, with their wallpapers, applied to the
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05.png" width="24%" alt="Vantablack">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06.png" width="24%" alt="Voice: talk to your coding agent">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/07.png" width="24%" alt="The terminal">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08.png" width="24%" alt="The widget store">
+</p>
+
+- **Themes**: all 23 Omarchy themes, with their wallpapers, applied to the
   launcher and to the Linux apps, plus the community themes from
   [omarchy.org/themes](https://omarchy.org/themes/), or your own in
   `~/.config/omarchy/themes`
@@ -157,22 +162,36 @@ Scripts and agents in Linux reach the phone through `omalauncher`:
 omalauncher location          # approximate {lat, lon, accuracy, time}
 omalauncher calendar 7        # the events of the next 7 days (14 if not given)
 omalauncher battery           # level, charging, temperature, health...
+omalauncher environment       # air pressure, altitude, light, temperature, humidity, where the phone has the sensor
+omalauncher steps             # the steps walked today
 omalauncher airpods anc       # the connected AirPods: read them, or change a mode or setting
 omalauncher notify "build done" "all tests passed"
 omalauncher share report.pdf  # Android's share sheet, for you to pick an app
 omalauncher folders           # the phone folders you let Linux reach
+omalauncher ls Camera         # what's in one
 omalauncher get Camera/IMG_1.jpg .          # copy from one into Linux
 omalauncher put report.pdf Documents        # and back
 omalauncher pick              # Android's file picker; what you pick is copied to ~/Downloads
+omalauncher devices           # the other phones and Omarchy computers that sync with this one
+omalauncher devices sync Laptop theme off   # what syncs with one; also connect, disconnect
+omalauncher-sync call widgets # a request to a device this phone follows
+omalauncher screen            # what's on the screen; shot, open, tap, scroll, type, notifications, wait… (GitHub/F-Droid build)
 omalauncher version           # the launcher's version and the commands it has
 ```
 
 It prints JSON and only uses what the launcher was already allowed: it never
 asks for a permission itself. Exit codes: 1 nothing to say (no location fix
-yet, no AirPods connected), 2 wrong arguments, 3 the launcher isn't allowed
-it, 4 the launcher isn't running or didn't answer. `omalauncher --help` has the details. The
-coding agents are told about it, so you can ask one to tell you when a long
-task is done. `phone`, its name before 0.20, still works.
+yet, no AirPods connected, no such file), 2 wrong arguments, 3 the launcher
+isn't allowed it, 4 the launcher isn't running or didn't answer.
+`omalauncher --help` has the details. The coding agents are told about it, so
+you can ask one to tell you when a long task is done. `phone`, its name before 0.20, still works.
+
+`omalauncher screen` needs the build from GitHub or F-Droid and "screen lock
+and agents" on in settings › permissions, an accessibility service Google Play
+doesn't allow. With it an agent reads the screen and takes screenshots, and taps
+and types in an app after you allow that app on a card that comes up. While a
+voice conversation is going, its bubble then also floats over other apps: tap
+to talk, hold to go back to the conversation, drag it onto the × to end it.
 
 ### Phone files
 
@@ -220,7 +239,8 @@ itself, so Omarchy's Super+Space and Super+Enter can't be used.
 ### Building
 
 ```sh
-./scripts/fetch-proot.sh          # Termux's proot -> app/src/main/jniLibs (needs bsdtar)
+./scripts/fetch-proot.sh          # Termux's proot, built with patches/proot -> app/src/main/jniLibs (needs bsdtar, python3)
+JAVA_HOME=<JDK 17> ./scripts/fetch-sherpa.sh  # sherpa-onnx, voice's speech recognition -> app/libs (needs unzip)
 ./gradlew :app:installFossDebug
 # optional: skip the 830 MB download on the device
 adb push ArchLinuxARM-aarch64-latest.tar.gz /sdcard/Android/data/dev.omalauncher/files/
@@ -254,9 +274,10 @@ In debug builds you can launch guest commands with
 MIT, see [LICENSE](LICENSE), for Omalauncher's own code and artwork. The
 coding agents' logos, the symbol font and Omarchy's theme colors are not
 covered; [THIRD_PARTY.md](THIRD_PARTY.md) lists them with their sources and
-licenses. The app also ships proot, talloc and libandroid-shmem (GPL-2.0,
-LGPL-3.0 and BSD-3-Clause, prebuilt by Termux), listed in the app under
-settings › licenses.
+licenses. The app also ships proot (GPL-2.0, built from Termux's source with
+`patches/proot`), talloc and libandroid-shmem (LGPL-3.0 and BSD-3-Clause,
+built from source the way Termux builds them) and libghostty-vt (MIT) with what it builds in, listed in
+the app under settings › licenses.
 
 Omalauncher is an independent project and is not affiliated with or endorsed
 by Omarchy, Arch Linux, or the makers of the coding agents it installs.

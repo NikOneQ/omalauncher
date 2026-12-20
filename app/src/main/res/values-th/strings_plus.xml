@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plus_move_title">ย้ายทั้งหมดจาก omalauncher</string>
+    <string name="plus_move_subtitle">วิดเจ็ต หน้าหลัก สไตล์ ธีม และ Linux ผ่าน root</string>
+    <string name="plus_move_confirm_title">ย้ายจาก omalauncher ไหม</string>
+    <string name="plus_move_confirm_message">ข้อมูลของ launcher นี้จะถูกแทนที่ด้วยข้อมูลของ Omalauncher: วิดเจ็ต หน้าหลัก สไตล์ ธีม และ Linux ทั้งหมด ระหว่างคัดลอก launcher ทั้งสองจะหยุด (Linux ขนาดใหญ่ใช้เวลาไม่กี่นาที) แล้วตัวนี้จะเปิดขึ้นอีกครั้ง Omalauncher ยังเก็บสำเนาของตัวเองไว้</string>
+    <string name="plus_move_confirm">ย้าย</string>
+    <string name="plus_move_waiting">กำลังรอ root…</string>
+    <string name="plus_move_no_root">ต้องใช้ root เพื่ออ่านข้อมูลของแอปอื่น แต่ su ไม่ตอบในฐานะ root อนุญาต launcher นี้ในตัวจัดการ root แล้วลองอีกครั้ง</string>
+    <string name="plus_move_notice_moving">กำลังย้ายทั้งหมดจาก Omalauncher… launcher จะเปิดอีกครั้งเมื่อเสร็จ</string>
+    <string name="plus_move_notice_done">ย้ายแล้ว: วิดเจ็ต หน้าหลัก สไตล์ ธีม และ Linux อยู่ที่นี่แล้ว</string>
+    <string name="plus_move_notice_failed">ย้ายจาก Omalauncher ไม่สำเร็จ ข้อมูลของ launcher ทั้งสองยังเหมือนเดิม</string>
+    <string name="style_wallpaper_sync">วอลเปเปอร์ android เหมือนกัน</string>
+    <string name="style_animations">แอนิเมชัน</string>
+    <string name="style_animation">การเปิดแอป</string>
+    <string name="style_animation_ios">ios</string>
+    <string name="style_animation_coloros">coloros</string>
+    <string name="style_animation_pixel">pixel</string>
+    <string name="style_animation_oneui">one ui (ค่าเริ่มต้น)</string>
+    <string name="style_animation_fade">จางเข้า</string>
+    <string name="style_animation_slide">เลื่อน</string>
+    <string name="style_animation_system">ระบบ</string>
+    <string name="style_animation_none">ไม่มี</string>
+    <string name="style_animation_speed">ความเร็ว</string>
+    <string name="style_animation_corners">มุม</string>
+    <string name="style_animation_module">เล่นเต็มรูปแบบกับโมดูล KernelSU ของ Omalauncher+ ถ้าไม่มีจะเป็นการขยายแบบง่าย</string>
+    <string name="style_animation_blur">เบลอ</string>
+    <string name="style_animation_back_preview">หน้าต่างตามนิ้วในทุกแอป</string>
+</resources>

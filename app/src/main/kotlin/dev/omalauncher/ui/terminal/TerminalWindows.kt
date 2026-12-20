@@ -2,44 +2,36 @@ package dev.omalauncher.ui.terminal
 
 import android.os.Handler
 import android.os.Looper
+import androidx.annotation.MainThread
+import androidx.annotation.WorkerThread
 import dev.omalauncher.linux.Agent
 import dev.omalauncher.linux.Proot
 import dev.omalauncher.terminal.TerminalSession
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
-/**
- * The built-in terminal windows that are open, each shown by a LinuxWindowActivity task of its own
- * (`omarchy://terminal/<id>`), as a foot window is by its handle. A window outlives its activity being made again
- * (Android may do that while it's in Recents) and ends with its program or when its task is closed. Main thread.
- */
+/** Android may make an activity again while it's in Recents: a window outlives that. */
+@MainThread
 class TerminalWindows(
     private val proot: Proot,
     private val scope: CoroutineScope,
+    private val fontFiles: FontFilesCache,
 ) {
-    /** One terminal window: [command] (a shell if null) named [name] in Recents, with [agent]'s logo if it runs one. */
     class Window internal constructor(
         val id: String,
         val command: String?,
         val name: String,
         val agent: Agent?,
-        /** A point size of its own (btop's, to fit its layout), which the text size doesn't change; null follows it. */
         val ownSize: Double?,
     ) {
-        /** The program, once the window had a grid to start it at; it stays when the activity is made again. */
         var session: TerminalSession? = null
             internal set
 
-        /** Whether the program has ended; the window is then gone from [TerminalWindows]. */
         var ended = false
             internal set
 
-        /**
-         * Called once the program has ended, by the activity showing the window, which then closes and calls [close];
-         * without one the terminal is freed at once.
-         */
         var onEnd: (() -> Unit)? = null
     }
 
@@ -49,7 +41,6 @@ class TerminalWindows(
     private val process = System.currentTimeMillis().toString(36)
     private var next = 0
 
-    /** A new window, not started yet: its activity starts the program once it knows how many columns fit. */
     fun add(
         command: String?,
         name: String,
@@ -59,10 +50,6 @@ class TerminalWindows(
 
     operator fun get(id: String?): Window? = open[id]
 
-    /**
-     * Starts [window]'s program on a terminal of [cols] by [rows] cells. Throws IOException where it can't (Linux
-     * stopped, no library). When it ends the window goes and [Window.onEnd] runs, on the main thread.
-     */
     fun start(
         window: Window,
         cols: Int,
@@ -76,7 +63,7 @@ class TerminalWindows(
 
     private val main = Handler(Looper.getMainLooper())
 
-    /** The window's task was closed: hangs its terminal up, as closing foot's window does, and frees it. */
+    /** Hangs its terminal up, as closing foot's window does. */
     fun close(window: Window) {
         open.remove(window.id)
         window.session?.close()
@@ -89,20 +76,36 @@ class TerminalWindows(
         window.onEnd?.invoke() ?: window.session?.close()
     }
 
-    private var faces: Pair<String, Deferred<TerminalFaces>>? = null
+    private val faces = FacesByFamily(scope, Dispatchers.IO, ::loadFaces)
 
-    /**
-     * [family]'s faces, asked of the guest's fontconfig once per family rather than once per window. [TerminalFaces.Fallback]
-     * (Linux not running yet) isn't kept, so the next window asks again.
-     */
-    suspend fun faces(family: String): TerminalFaces {
-        val known = faces?.takeIf { it.first == family }
-        val loading = known ?: (family to scope.async(Dispatchers.IO) { TerminalFaces.load(proot, family) }).also { faces = it }
-        return loading.second.await().also { if (it === TerminalFaces.Fallback && faces === loading) faces = null }
+    suspend fun faces(family: String): TerminalFaces = faces.get(family)
+
+    @WorkerThread
+    private fun loadFaces(family: String): FacesByFamily.Loaded<TerminalFaces> {
+        val stamp = TerminalFaces.stamp(proot)
+        val cached = fontFiles.read(family, stamp)?.takeIf { files -> files.all { it.isEmpty() || proot.hostFile(it).isFile } }
+        if (cached != null) {
+            val faces = TerminalFaces.build(proot, family, cached)
+            if (faces !== TerminalFaces.Fallback) {
+                scope.launch(Dispatchers.IO) {
+                    delay(FONT_REFRESH_DELAY_MS)
+                    val files = TerminalFaces.ask(proot, family) ?: return@launch
+                    val after = TerminalFaces.stamp(proot)
+                    if (files != cached || after != stamp) fontFiles.write(family, after, files)
+                }
+                return FacesByFamily.Loaded(faces, answered = true)
+            }
+        }
+        val files = TerminalFaces.ask(proot, family) ?: return FacesByFamily.Loaded(TerminalFaces.Fallback, answered = false)
+        val faces = TerminalFaces.build(proot, family, files)
+        if (faces !== TerminalFaces.Fallback) fontFiles.write(family, TerminalFaces.stamp(proot), files)
+        return FacesByFamily.Loaded(faces, answered = true)
     }
 
     companion object {
-        /** The host of a built-in terminal window's task data, `omarchy://terminal/<id>`; foot windows' is "window". */
+        /** `omarchy://terminal/<id>`; foot windows' is "window". */
         const val HOST = "terminal"
+
+        private const val FONT_REFRESH_DELAY_MS = 5_000L
     }
 }
