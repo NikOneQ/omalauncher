@@ -2,7 +2,6 @@ package dev.omalauncher
 
 import android.annotation.SuppressLint
 import android.app.ActivityManager
-import android.view.MotionEvent
 import dev.omalauncher.anim.BackToHomeProvider
 import dev.omalauncher.anim.HomeArrival
 import dev.omalauncher.anim.LaunchAnimations
@@ -64,11 +63,6 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Omalauncher+: where home was last touched, for the app that tap opens to grow out of (LaunchAnimations). */
-    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        LaunchAnimations.onTouch(window.decorView, ev)
-        return super.dispatchTouchEvent(ev)
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // While a backup or device transfer runs, Android gives the process a plain Application, and Home starts this activity in it anyway.
@@ -185,6 +179,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        LaunchAnimations.onTouch(window.decorView, event)
         runtime.androidApps.openAnimation.touched(window.decorView, event)
         return super.dispatchTouchEvent(event)
     }

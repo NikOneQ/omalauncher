@@ -93,8 +93,8 @@ fun AnimationsScreen(
             Section(R.string.anim_open_title, R.string.anim_open_hint)
             Choices(OPEN_STYLES, style.style[Style.ANIMATION_STYLE]) { key -> style.update { it.with(Style.ANIMATION_STYLE, key) } }
             Spacer(Modifier.height(8.dp))
-            NumberSlider(R.string.style_animation_speed, style, Style.ANIMATION_SPEED)
-            NumberSlider(R.string.style_animation_blur, style, Style.ANIMATION_BLUR)
+            NumberSlider(R.string.style_animation_speed, style, Style.ANIMATION_SPEED, remember { mutableStateOf<Double?>(null) })
+            NumberSlider(R.string.style_animation_blur, style, Style.ANIMATION_BLUR, remember { mutableStateOf<Double?>(null) })
             Stepper(R.string.style_animation_corners, style, Style.ANIMATION_CORNERS)
 
             Section(R.string.anim_back_title, R.string.anim_back_hint)
@@ -102,7 +102,7 @@ fun AnimationsScreen(
             if (style.style[Style.ANIMATION_BACK_PREVIEW]) {
                 Choices(BACK_STYLES, style.style[Style.ANIMATION_BACK_STYLE]) { key -> style.update { it.with(Style.ANIMATION_BACK_STYLE, key) } }
                 Spacer(Modifier.height(8.dp))
-                NumberSlider(R.string.anim_back_strength, style, Style.ANIMATION_BACK_STRENGTH)
+                NumberSlider(R.string.anim_back_strength, style, Style.ANIMATION_BACK_STRENGTH, remember { mutableStateOf<Double?>(null) })
             }
 
             Section(R.string.anim_system_title, R.string.anim_system_hint)
