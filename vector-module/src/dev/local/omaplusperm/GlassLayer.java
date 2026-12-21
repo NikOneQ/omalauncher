@@ -15,7 +15,9 @@ import android.graphics.PorterDuff;
 import android.graphics.Rect;
 import android.graphics.RuntimeShader;
 import android.graphics.Shader;
-import android.view.Surface;
+import android.hardware.HardwareBuffer;
+import android.media.Image;
+import android.media.ImageReader;
 import android.view.SurfaceControl;
 import android.view.SurfaceView;
 import android.view.View;
@@ -34,7 +36,9 @@ import de.robv.android.xposed.XposedBridge;
  * moves with the widget. It draws the launcher's picture exactly as its home shows it (scaled to cover the window, with
  * Folio's dark dim and its bands behind text) and over it, inside the widget's rounded shape, the glass: the picture
  * blurred, Folio's edge that bends it, its rim of light and its darkening, from Folio's own Liquid Glass settings. Outside
- * the shape the picture stays sharp, so the corners can't be told from home. It's drawn again whenever the widget moves.
+ * the shape it is clear when the tile is over the launcher's window, and the picture as home shows it when the tile is
+ * under it (an older Omalauncher+). It's drawn again whenever the widget moves, and handed to the screen with the
+ * launcher's frame that moved it (applyTransactionOnDraw), so it never lags behind a scroll.
  */
 final class GlassLayer implements ViewTreeObserver.OnPreDrawListener {
     private static final String TAG = "OmaPlusWidgets: ";
@@ -47,7 +51,9 @@ final class GlassLayer implements ViewTreeObserver.OnPreDrawListener {
 
     private final SurfaceView view;
     private SurfaceControl layer;
-    private Surface surface;
+    private ImageReader reader;
+    /** Over the launcher's window (the module put the SurfaceView on top): outside the glass shows the launcher itself. */
+    private boolean onTop;
     private int width, height;
     private final int[] at = new int[2];
     private int drawnX = Integer.MIN_VALUE, drawnY, drawnW, drawnH;
@@ -73,6 +79,14 @@ final class GlassLayer implements ViewTreeObserver.OnPreDrawListener {
         return new GlassLayer(view);
     }
 
+    /** The tile is over the launcher's window from now on. */
+    void overWindow() {
+        onTop = true;
+        drawnX = Integer.MIN_VALUE;
+        draw();
+        view.invalidate();
+    }
+
     /** The SurfaceView has a surface (again), [w] x [h]. Main thread. */
     void shown(int w, int h) {
         width = w;
@@ -82,12 +96,14 @@ final class GlassLayer implements ViewTreeObserver.OnPreDrawListener {
             if (parent == null || !parent.isValid()) return;
             if (layer == null || !layer.isValid()) {
                 release();
-                layer = new SurfaceControl.Builder().setName("OmaPlus glass").setParent(parent).setBufferSize(w, h)
+                layer = new SurfaceControl.Builder().setName("OmaPlus glass").setParent(parent)
                         .setFormat(PixelFormat.TRANSLUCENT).setHidden(false).build();
                 new SurfaceControl.Transaction().setLayer(layer, -1).setVisibility(layer, true).apply();
-                surface = new Surface(layer);
-            } else {
-                new SurfaceControl.Transaction().setBufferSize(layer, w, h).apply();
+            }
+            if (reader == null || reader.getWidth() != w || reader.getHeight() != h) {
+                if (reader != null) reader.close();
+                reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 4,
+                        HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE | HardwareBuffer.USAGE_GPU_COLOR_OUTPUT | HardwareBuffer.USAGE_COMPOSER_OVERLAY);
             }
             if (!listening) {
                 view.getViewTreeObserver().addOnPreDrawListener(this);
@@ -95,6 +111,7 @@ final class GlassLayer implements ViewTreeObserver.OnPreDrawListener {
             }
             drawnX = Integer.MIN_VALUE;
             draw();
+            view.invalidate();
         } catch (Throwable t) {
             XposedBridge.log(TAG + "no glass: " + t);
             release();
@@ -112,8 +129,8 @@ final class GlassLayer implements ViewTreeObserver.OnPreDrawListener {
     }
 
     private void release() {
-        if (surface != null) surface.release();
-        surface = null;
+        if (reader != null) reader.close();
+        reader = null;
         if (layer != null && layer.isValid()) new SurfaceControl.Transaction().reparent(layer, null).apply();
         if (layer != null) layer.release();
         layer = null;
@@ -131,7 +148,7 @@ final class GlassLayer implements ViewTreeObserver.OnPreDrawListener {
     }
 
     private void draw() {
-        if (surface == null || !surface.isValid() || width <= 0 || height <= 0) return;
+        if (reader == null || layer == null || !layer.isValid() || width <= 0 || height <= 0) return;
         View root = view.getRootView();
         int ww = root.getWidth(), wh = root.getHeight();
         if (ww <= 0 || wh <= 0) return;
@@ -165,15 +182,43 @@ final class GlassLayer implements ViewTreeObserver.OnPreDrawListener {
         s.setFloatUniform("shine", b.shine);
         s.setFloatUniform("edge", b.edge);
         s.setFloatUniform("tint", b.dark ? b.darken : 0f);
+        s.setFloatUniform("clear", onTop ? 1f : 0f);
         Paint p = new Paint();
         p.setShader(s);
-        Canvas c = surface.lockHardwareCanvas();
+        Canvas c = reader.getSurface().lockHardwareCanvas();
         try {
             c.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
             c.drawRect(0, 0, width, height, p);
         } finally {
-            surface.unlockCanvasAndPost(c);
+            reader.getSurface().unlockCanvasAndPost(c);
         }
+        final Image image;
+        try {
+            image = reader.acquireLatestImage();
+        } catch (IllegalStateException full) {
+            drawnX = Integer.MIN_VALUE;
+            return;
+        }
+        if (image == null) {
+            drawnX = Integer.MIN_VALUE;
+            return;
+        }
+        HardwareBuffer hb = image.getHardwareBuffer();
+        if (hb == null) {
+            image.close();
+            return;
+        }
+        android.hardware.SyncFence ready = null;
+        try {
+            ready = image.getFence();
+        } catch (java.io.IOException noFence) {
+            ready = null;
+        }
+        SurfaceControl.Transaction t = new SurfaceControl.Transaction()
+                .setBuffer(layer, hb, ready, fence -> image.close());
+        hb.close();
+        if (view.getRootSurfaceControl() != null) view.getRootSurfaceControl().applyTransactionOnDraw(t);
+        else t.apply();
     }
 
     /** Made once per window size, picture and appearance; read on the main thread, as it is drawn. */
@@ -304,12 +349,13 @@ final class GlassLayer implements ViewTreeObserver.OnPreDrawListener {
             + "uniform float shine;\n"
             + "uniform float edge;\n"
             + "uniform float tint;\n"
+            + "uniform float clear;\n"
             + "half4 main(float2 p) {\n"
             + "  float2 c = size * 0.5;\n"
             + "  float2 q = abs(p - c) - (c - float2(radius));\n"
             + "  float d = -(length(max(q, float2(0.0))) + min(max(q.x, q.y), 0.0) - radius);\n"
             + "  half3 home = sharp.eval(p).rgb;\n"
-            + "  if (d < -1.0) return half4(home, 1.0);\n"
+            + "  if (d < -1.0) return clear > 0.5 ? half4(0.0) : half4(home, 1.0);\n"
             + "  float W = bevel;\n"
             + "  half3 inside = mix(soft.eval(p).rgb, half3(1.0), half(0.04)) * half(1.0 - tint);\n"
             + "  half3 col = inside;\n"
@@ -350,6 +396,7 @@ final class GlassLayer implements ViewTreeObserver.OnPreDrawListener {
             + "    float a = 1.0 - smoothstep(0.45, 0.95, t);\n"
             + "    col = mix(inside, b, half(a));\n"
             + "  }\n"
-            + "  return half4(mix(home, col, half(clamp(d + 1.0, 0.0, 1.0))), 1.0);\n"
+            + "  half k = half(clamp(d + 1.0, 0.0, 1.0));\n"
+            + "  return clear > 0.5 ? half4(col * k, k) : half4(mix(home, col, k), 1.0);\n"
             + "}\n";
 }

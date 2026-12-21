@@ -125,6 +125,7 @@ internal object OutsideWidgets {
     class Attached(
         val surface: SurfaceControlViewHost.SurfacePackage,
         val input: Messenger,
+        val transfersTouches: Boolean,
     )
 
     @RequiresApi(Build.VERSION_CODES.R)
@@ -175,7 +176,9 @@ internal object OutsideWidgets {
                 setContent { CompositionLocalProvider(LocalOffscreen provides true) { LauncherDirection { Tile(engine, chosen.value) } } }
             }
         // SurfaceControlViewHost turns hardware drawing on for its window itself, which a terminal's TextureView needs.
-        host.setView(view, width.coerceAtLeast(1), height.coerceAtLeast(1))
+        val transfers = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+        val root = if (transfers) TouchesToHost(context, host).apply { addView(view) } else view
+        host.setView(root, width.coerceAtLeast(1), height.coerceAtLeast(1))
         if (live.isEmpty()) engine.homeStarted()
         live[id] = Live(host, owner, chosen, view)
         Log.i(TAG, "widget $id shows $file live, ${width}x$height on display ${display.displayId}")
@@ -200,7 +203,18 @@ internal object OutsideWidgets {
                     true
                 },
             )
-        return Attached(surface, input)
+        return Attached(surface, input, transfers)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private class TouchesToHost(
+        context: Context,
+        private val host: SurfaceControlViewHost,
+    ) : android.widget.FrameLayout(context) {
+        override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) host.transferTouchGestureToHost()
+            return true
+        }
     }
 
     @Volatile private var touchedAt = 0L

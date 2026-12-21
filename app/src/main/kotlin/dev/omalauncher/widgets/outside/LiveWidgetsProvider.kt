@@ -48,6 +48,7 @@ class LiveWidgetsProvider : ContentProvider() {
                         Bundle().apply {
                             putParcelable(PACKAGE, it.surface)
                             putParcelable(INPUT, it.input)
+                            putBoolean(TRANSFERS_TOUCHES, it.transfersTouches)
                         }
                     }
                 }
@@ -106,6 +107,7 @@ class LiveWidgetsProvider : ContentProvider() {
 
     companion object {
         const val ATTACH = "attach"
+        const val TRANSFERS_TOUCHES = "transfersTouches"
         const val RESIZE = "resize"
         const val DETACH = "detach"
         const val ID = "id"

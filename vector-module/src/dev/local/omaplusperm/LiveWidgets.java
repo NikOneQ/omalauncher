@@ -279,6 +279,7 @@ final class LiveWidgets {
             new Thread(() -> {
                 SurfaceControlViewHost.SurfacePackage pkg = null;
                 Messenger in = null;
+                boolean overWindow = false;
                 try {
                     Bundle b = new Bundle();
                     b.putInt("id", id);
@@ -291,6 +292,7 @@ final class LiveWidgets {
                     if (r != null) {
                         pkg = r.getParcelable("package", SurfaceControlViewHost.SurfacePackage.class);
                         in = r.getParcelable("input", Messenger.class);
+                        overWindow = r.getBoolean("transfersTouches");
                     }
                     if (pkg == null) XposedBridge.log(TAG + "widget " + id + ": no live tile (none picked, or Omalauncher+ not answering)");
                 } catch (Throwable t) {
@@ -298,10 +300,18 @@ final class LiveWidgets {
                 }
                 final SurfaceControlViewHost.SurfacePackage got = pkg;
                 final Messenger gotInput = in;
+                final boolean over = overWindow && glass != null;
                 main.post(() -> {
                     asking = false;
                     if (got == null) return;
                     try {
+                        // Over the window only where the launcher's own picture would cover a hole (Folio's offscreen
+                        // fade layers do while its list scrolls), and only with an Omalauncher+ whose tile hands every
+                        // touch straight back to the launcher, which then copies it to the tile as before.
+                        if (over) {
+                            surface.setZOrderOnTop(true);
+                            glass.overWindow();
+                        }
                         surface.setChildSurfacePackage(got);
                         input = gotInput;
                         attached = true;
