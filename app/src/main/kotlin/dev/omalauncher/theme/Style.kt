@@ -236,6 +236,11 @@ class Style(
                 "How much widgets, terminal widgets among them, the prompt bar and the rails cover the wallpaper: 0 clear, 1 solid. The system bars' bands have their own.",
             )
         val TILE_FROST = Setting.Flag("widgets.frost", false, "The wallpaper behind widgets, the prompt bar and the rails blurred, like frosted glass, under widgets.opacity's tint.")
+        val TILE_LIQUID = Setting.Flag(
+            "widgets.liquid-glass",
+            false,
+            "Liquid Glass instead: widgets, the prompt bar, the rails and every frosted node show home's wallpaper, the animated one too, live, blurred and bent at their edges with a rim of light, under widgets.opacity's tint (a low one, like 0.1, keeps it clear). Home then draws the wallpaper itself. Android 13 and later.",
+        )
 
         /** owl's frost: 24, as its examples use. */
         const val TILE_FROST_DP = 24.0
@@ -353,7 +358,7 @@ object StyleFile {
 
     val ALL: List<Setting<*>> =
         with(Style) {
-            listOf(THEME, BACKGROUND, WALLPAPER, LOCK_WALLPAPER, FONT, APP_TILES, RECENT_APPS, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
+            listOf(THEME, BACKGROUND, WALLPAPER, LOCK_WALLPAPER, FONT, APP_TILES, RECENT_APPS, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_LIQUID, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, SCREEN_WRAP, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, MONOCHROME_ICONS, ICON_PACK, ICON_STYLE, CORNER_SCALE, WALLPAPER_SYNC, ANIMATION_STYLE, ANIMATION_SPEED, ANIMATION_CORNERS, ANIMATION_BLUR, ANIMATION_BACK_PREVIEW, ANIMATION_BACK_STYLE, ANIMATION_BACK_STRENGTH) +
                 listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP)
         }

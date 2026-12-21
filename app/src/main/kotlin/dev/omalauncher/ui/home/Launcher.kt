@@ -77,6 +77,9 @@ import dev.omalauncher.widgets.render.LocalInputFocus
 import dev.omalauncher.widgets.render.LocalMenuOpened
 import dev.omalauncher.ui.EdgeGap
 import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.ui.LocalGlassBackdrop
+import dev.omalauncher.ui.liquidGlassSupported
+import dev.omalauncher.ui.rememberGlassBackdrop
 import dev.omalauncher.ui.LeftToRight
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.theme.Palette
@@ -111,7 +114,11 @@ fun LauncherRoot(
             .then(if (showOwnBackground) Modifier.background(Palette.background) else Modifier)
             .keysRoot(),
     ) {
-        if (ready) DesktopScreen(runtime, state) else SetupScreen(runtime)
+        val glass = rememberGlassBackdrop()
+        val liquid = LauncherStyle.style[Style.TILE_LIQUID] && liquidGlassSupported
+        CompositionLocalProvider(LocalGlassBackdrop provides glass.takeIf { liquid && ready }) {
+            if (ready) DesktopScreen(runtime, state) else SetupScreen(runtime)
+        }
     }
 }
 
@@ -131,7 +138,10 @@ private fun DesktopScreen(
         }
     }
 
-    if (!runtime.themes.liveWallpaperActive) {
+    val glass = LocalGlassBackdrop.current
+    if (glass != null) {
+        GlassWallpaper(runtime, glass) { state.wallpaperOffset }
+    } else if (!runtime.themes.liveWallpaperActive) {
         runtime.themes.wallpaper?.let { bmp ->
             Canvas(Modifier.fillMaxSize().graphicsLayer()) {
                 drawWallpaper(bmp, state.wallpaperOffset)

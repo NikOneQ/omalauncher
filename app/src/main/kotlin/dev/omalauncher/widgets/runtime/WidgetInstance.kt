@@ -471,7 +471,7 @@ class WidgetInstance(
                 "gapsIn", "gapsOut", "borderWidth" -> return Num(LauncherStyle.style[frameSetting(name)])
                 "pixelIcons" -> return bool(LauncherStyle.pixelIcons)
                 "tileOpacity" -> return Num(LauncherStyle.style[Style.TILE_OPACITY])
-                "tileFrost" -> return Num(if (LauncherStyle.style[Style.TILE_FROST]) Style.TILE_FROST_DP else 0.0)
+                "tileFrost" -> return Num(if (LauncherStyle.style[Style.TILE_FROST] || LauncherStyle.style[Style.TILE_LIQUID]) Style.TILE_FROST_DP else 0.0)
                 "screenWidth" -> screenSize.value[0]
                 "screenHeight" -> screenSize.value[1]
                 "screenInset" -> screenInset.doubleValue
