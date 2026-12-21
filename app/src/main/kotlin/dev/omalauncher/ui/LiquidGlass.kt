@@ -130,7 +130,7 @@ private class LiquidGlassNode(
         val blur = BLUR_DP * density
         val margin = ceil(blur * 2f).toInt()
         val runtime = shader ?: RuntimeShader(SOURCE).also { shader = it }
-        layer.renderEffect = glassEffect(runtime, size.width, size.height, margin.toFloat(), corner, short, blur)
+        layer.renderEffect = glassEffect(runtime, size.width, size.height, margin.toFloat(), corner, short, blur, density)
         layer.topLeft = IntOffset(-margin, -margin)
         layer.record(IntSize(size.width.toInt() + 2 * margin, size.height.toInt() + 2 * margin)) {
             translate(margin - at.x, margin - at.y) { drawLayer(backdrop.layer) }
@@ -150,12 +150,13 @@ private class LiquidGlassNode(
         corner: Float,
         short: Float,
         blur: Float,
+        px: Float,
     ): androidx.compose.ui.graphics.RenderEffect {
         s.setFloatUniform("box", margin, margin, margin + w, margin + h)
         s.setFloatUniform("radius", corner)
-        s.setFloatUniform("bevel", maxOf(min(short * BEVEL, MAX_BEVEL_DP * density), 2f))
+        s.setFloatUniform("bevel", maxOf(min(short * BEVEL, MAX_BEVEL_DP * px), 2f))
         s.setFloatUniform("bend", BEND)
-        s.setFloatUniform("px", density)
+        s.setFloatUniform("px", px)
         val lens = RenderEffect.createRuntimeShaderEffect(s, "content")
         val soft = RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP)
         return RenderEffect.createChainEffect(lens, soft).asComposeRenderEffect()
