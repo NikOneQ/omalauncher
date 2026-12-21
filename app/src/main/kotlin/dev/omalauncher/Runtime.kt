@@ -747,7 +747,14 @@ class Runtime(
             openSettings(SettingsPage.Linux)
             return
         }
-        if (runs != null && runs > 1) wm.windowRunning(runs)?.let { if (showWindow(it)) return }
+        if (runs != null && runs > 1) {
+            val line = WindowManager.processLine(runs)
+            wm.windowRunning(line)?.let { if (showWindow(it)) return }
+            terminalWindows.running(line)?.let {
+                openWindowTask(it.name, it.agent, "omarchy://${TerminalWindows.HOST}/${it.id}", newTask = false)
+                return
+            }
+        }
         if (builtIn) {
             // An agent's own app-list entry comes without its agent: found by name, as agentOf does for foot windows.
             val runs = agent ?: AGENTS.firstOrNull { it.name == name }

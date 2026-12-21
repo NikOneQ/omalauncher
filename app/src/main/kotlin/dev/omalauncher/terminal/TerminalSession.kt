@@ -23,7 +23,7 @@ class TerminalSession(
     val vt = Vt(cols, rows, cellWidth, cellHeight)
 
     private val fd: Int
-    private val pid: Int
+    val pid: Int
     private val wakeRead: Int
     private val wakeWrite: Int
 

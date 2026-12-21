@@ -50,6 +50,8 @@ class TerminalWindows(
 
     operator fun get(id: String?): Window? = open[id]
 
+    fun running(line: Set<Int>): Window? = open.values.firstOrNull { w -> !w.ended && w.session?.pid?.let { it in line } == true }
+
     fun start(
         window: Window,
         cols: Int,
