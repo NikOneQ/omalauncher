@@ -149,6 +149,8 @@ final class LiveWidgets {
         }));
         private boolean asking;
         private int width, height;
+        /** Folio's glass under the tile, or null in a launcher whose holes show the real wallpaper. */
+        private final GlassLayer glass;
 
         Holder(AppWidgetHostView view) {
             host = new WeakReference<>(view);
@@ -159,6 +161,7 @@ final class LiveWidgets {
             surface.getHolder().setFormat(PixelFormat.TRANSLUCENT);
             surface.getHolder().addCallback(this);
             surface.addOnAttachStateChangeListener(this);
+            glass = GlassLayer.forWidget(surface);
         }
 
         /** The SurfaceView as the widget's top child, the stand-in hidden while the live tile shows. */
@@ -194,12 +197,15 @@ final class LiveWidgets {
             boolean resized = attached && (w != width || h != height);
             width = w;
             height = h;
+            if (glass != null) glass.shown(w, h);
             if (!attached) ask();
             else if (resized) call("resize", null);
         }
 
         @Override
-        public void surfaceDestroyed(SurfaceHolder holder) {}
+        public void surfaceDestroyed(SurfaceHolder holder) {
+            if (glass != null) glass.hidden();
+        }
 
         @Override
         public void onViewAttachedToWindow(View v) {}
