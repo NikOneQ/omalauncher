@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">tombol pesan</string>
+    <string name="style_message_button_hint">✎ di sudut terminal: tulis di kolom seperti di aplikasi lain, pilih semua, atur ukuran teks</string>
+    <string name="style_sans_font">font android</string>
+    <string name="look_title">tampilan</string>
+    <string name="look_hint">bentuk, jarak, kaca, ikon, font, dan animasi sekali ketuk; tema dan wallpaper tetap</string>
+</resources>

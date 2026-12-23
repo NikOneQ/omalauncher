@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_message">ข้อความ</string>
+    <string name="terminal_send">ส่ง</string>
+    <string name="terminal_smaller">ตัวอักษรเล็กลง</string>
+    <string name="terminal_larger">ตัวอักษรใหญ่ขึ้น</string>
+    <string name="terminal_text_reset">ขนาดตัวอักษรปกติ</string>
+    <string name="terminal_select_typed">เลือกข้อความที่พิมพ์</string>
+    <string name="terminal_select_screen">ทั้งหน้าจอ</string>
+    <string name="terminal_photo">รูปภาพ</string>
+</resources>

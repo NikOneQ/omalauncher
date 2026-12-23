@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_message">메시지</string>
+    <string name="terminal_send">보내기</string>
+    <string name="terminal_smaller">글자 작게</string>
+    <string name="terminal_larger">글자 크게</string>
+    <string name="terminal_text_reset">기본 글자 크기</string>
+    <string name="terminal_select_typed">내가 쓴 글 선택</string>
+    <string name="terminal_select_screen">화면 전체</string>
+    <string name="terminal_photo">사진</string>
+</resources>

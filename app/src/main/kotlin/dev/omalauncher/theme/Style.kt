@@ -268,6 +268,7 @@ class Style(
         val NAVIGATION_BAR = Bar("navigation-bar", "Android's gesture or button bar on home")
 
         const val SYSTEM_FONT = "system"
+        const val SANS_FONT = "sans"
 
         val WALLPAPER =
             Setting.Name(
@@ -280,7 +281,7 @@ class Style(
                 "The lock screen's wallpaper: an animated one's file name, like \"wallpaper-aurora.owl\"; \"background\" for the image background picks; or the file name of another image from the folders background takes them from. Unset: the same as home. It shows once the launcher is Android's wallpaper on the lock screen too, which only the user can set (settings › style › wallpaper).",
             )
 
-        val FONT = Setting.Text("font", SYSTEM_FONT, "The font family of the launcher's text and widgets: \"system\" is Android's monospace; fc-list :spacing=100 lists those Linux has.")
+        val FONT = Setting.Text("font", SYSTEM_FONT, "The font family of the launcher's text and widgets: \"system\" is Android's monospace, \"sans\" the phone's own font as in its settings; fc-list :spacing=100 lists those Linux has.")
         val TERMINAL_FONT = Setting.Text("terminal.font", "JetBrains Mono", "The terminals' font family; fc-list :spacing=100 lists those installed.")
         val TERMINAL_TEXT = Setting.Number("terminal.text", 12.0, 6.0..32.0, "The terminals' em size in dp, before Android's font size: 10 smaller, 12 default, 14 larger.")
         val TERMINAL_BUILT_IN =
@@ -290,6 +291,14 @@ class Style(
                 "New terminal windows in the launcher's own terminal rather than foot: the phone's keyboard as in any app, the theme and font set directly. false opens them in foot instead; foot stays installed either way, and terminals already open stay as they are.",
             )
         val TERMINAL_SUGGESTIONS = Setting.Flag("terminal.keyboard-suggestions", true,"The terminals' input as a normal text field, so the keyboard can suggest words and clipboard items, glide-type and dictate; false hides these but passes raw keys. Text reaches the terminal a word at a time. Takes effect when the keyboard next opens.")
+
+        val TERMINAL_OPACITY = Setting.Number("terminal.opacity", 1.0, 0.3..1.0, "How much the launcher's own terminal covers home's background, blurred behind it: 1 solid, 0.3 the clearest.")
+        val MESSAGE_BUTTON =
+            Setting.Flag(
+                "terminal.message-button",
+                true,
+                "The ✎ button in the corner of the launcher's own terminals, which opens a field to write a message in as in any app, with keys to select all of it, size the text and send it to the program in the terminal.",
+            )
 
         val TERMINAL_SPLASH =
             Setting.Picks(
@@ -353,7 +362,7 @@ object StyleFile {
         with(Style) {
             listOf(THEME, BACKGROUND, WALLPAPER, LOCK_WALLPAPER, FONT, APP_TILES, RECENT_APPS, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, ForkStyle.PAGE_BACKGROUNDS, HOME_PAGE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_LIQUID, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, SCREEN_WRAP, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, MONOCHROME_ICONS) + ForkStyle.ICONS + listOf(ICON_STYLE, CORNER_SCALE, WALLPAPER_SYNC, ANIMATION_STYLE, ANIMATION_SPEED, ANIMATION_CORNERS, ANIMATION_BLUR, ANIMATION_BACK_PREVIEW, ANIMATION_BACK_STYLE, ANIMATION_BACK_STRENGTH) +
-                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN) + GestureStyle.MORE +
+                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_OPACITY, MESSAGE_BUTTON, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN) + GestureStyle.MORE +
                 SearchStyle.ALL + AgentStatusStyle.ALL + TileStyle.ALL + SnapshotStyle.ALL
         }
 

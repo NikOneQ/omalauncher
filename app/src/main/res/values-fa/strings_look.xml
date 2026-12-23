@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">دکمهٔ پیام</string>
+    <string name="style_message_button_hint">✎ در گوشهٔ ترمینال: نوشتن در کادری مثل هر برنامهٔ دیگر، انتخاب همه و تغییر اندازهٔ متن</string>
+    <string name="style_sans_font">قلم اندروید</string>
+    <string name="look_title">ظاهر</string>
+    <string name="look_hint">شکل، فاصله‌ها، شیشه، آیکون‌ها، قلم و پویانمایی‌ها با یک لمس؛ پوسته و کاغذدیواری می‌مانند</string>
+</resources>

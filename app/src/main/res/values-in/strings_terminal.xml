@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_message">pesan</string>
+    <string name="terminal_send">kirim</string>
+    <string name="terminal_smaller">teks lebih kecil</string>
+    <string name="terminal_larger">teks lebih besar</string>
+    <string name="terminal_text_reset">ukuran teks normal</string>
+    <string name="terminal_select_typed">pilih teksku</string>
+    <string name="terminal_select_screen">seluruh layar</string>
+    <string name="terminal_photo">foto</string>
+</resources>

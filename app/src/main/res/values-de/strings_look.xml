@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">nachrichten-knopf</string>
+    <string name="style_message_button_hint">✎ in der ecke eines terminals: in einem feld wie in jeder app schreiben, alles auswählen, textgröße ändern</string>
+    <string name="style_sans_font">androids schrift</string>
+    <string name="look_title">look</string>
+    <string name="look_hint">form, abstände, glas, icons, schrift und animationen mit einem tipp; theme und hintergrund bleiben</string>
+</resources>

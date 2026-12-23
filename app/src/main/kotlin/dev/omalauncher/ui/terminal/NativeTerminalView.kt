@@ -20,6 +20,7 @@ import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.EditText
 import android.widget.OverScroller
@@ -28,13 +29,17 @@ import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
 import androidx.core.net.toUri
 import dev.omalauncher.LogText
+import dev.omalauncher.R
 import dev.omalauncher.system.postLinuxNotification
 import dev.omalauncher.terminal.Cells
+import dev.omalauncher.terminal.ScreenText
 import dev.omalauncher.terminal.TerminalKeyboard
 import dev.omalauncher.terminal.TerminalSession
+import dev.omalauncher.terminal.TypedText
 import dev.omalauncher.terminal.Vt
 import dev.omalauncher.terminal.VtEvent
 import dev.omalauncher.terminal.VtKey
+import dev.omalauncher.terminal.typedText
 import dev.omalauncher.ui.KeyTarget
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
@@ -99,6 +104,13 @@ class NativeTerminalView(
             invalidateRows()
         }
 
+    var opacity = 1f
+        set(value) {
+            if (value == field) return
+            field = value
+            invalidateRows()
+        }
+
     var keyboardFocus = false
         set(value) {
             if (value == field) return
@@ -127,7 +139,15 @@ class NativeTerminalView(
         private set
     private var baseline = 0f
 
-    private var zoom = 1f
+    var zoom = 1f
+        set(value) {
+            val kept = value.coerceIn(MIN_EM_PX / emPx, MAX_EM_PX / emPx)
+            if (kept == field) return
+            field = kept
+            measureCells()
+        }
+
+    var onZoomed: (Float) -> Unit = {}
 
     private val keys = TerminalKeyboard()
 
@@ -216,7 +236,7 @@ class NativeTerminalView(
         val atlas = atlas ?: return
         val read = session?.vt?.let(::read) == true
         val bg = if (cells.cols > 0) cells.defaultBg else colors.background
-        canvas.drawColor(bg)
+        canvas.drawColor((bg and 0x00ffffff) or ((opacity * 255).roundToInt() shl 24))
         if (cells.cols == 0) return
         if (read && !cells.blank) firstContent()
         val hardware = canvas.isHardwareAccelerated
@@ -589,6 +609,7 @@ class NativeTerminalView(
     }
 
     private fun refreshSelection() {
+        typedSelected = null
         selection = session?.vt?.selection()
         if (selection == null) {
             actionMode?.finish()
@@ -607,6 +628,90 @@ class NativeTerminalView(
         invalidate()
     }
 
+    val selecting get() = selection != null
+
+    private var typedSelected: TypedText? = null
+
+    private fun typed(): TypedText? {
+        val vt = session?.vt ?: return null
+        if (!vt.state.has(Vt.AT_BOTTOM)) {
+            vt.scrollToBottom()
+            vt.cells(cells, true)
+            invalidateRows()
+        }
+        return typedInSight()
+    }
+
+    private fun typedInSight() = typedText(ScreenText(cells), cells.cursorX, cells.cursorY)
+
+    fun selectTyped(): Boolean {
+        val typed = typed() ?: return false
+        val vt = session?.vt ?: return false
+        vt.select(typed.startCol, typed.startRow, typed.endCol, typed.endRow)
+        refreshSelection()
+        typedSelected = typed
+        return true
+    }
+
+    fun selectScreen() {
+        val vt = session?.vt ?: return
+        if (cells.cols == 0) return
+        vt.select(0, 0, cells.cols - 1, cells.rows - 1)
+        refreshSelection()
+    }
+
+    fun copyAndClear() {
+        copySelection()
+        clearSelection()
+    }
+
+    fun takeTyped(agent: Boolean): String? {
+        val s = session ?: return null
+        if (!agent && s.vt.state.has(Vt.ALTERNATE)) return null
+        val typed = typed() ?: return null
+        if (typed.attached || typed.rows > minOf(MOST_TAKEN_ROWS, cells.rows / 3)) return null
+        clearSelection()
+        repeat(typed.endRow - cells.cursorY) { s.press(VtKey.ARROW_DOWN) }
+        s.press(VtKey.E, Vt.CTRL)
+        repeat(typed.rows * 2) {
+            s.press(VtKey.U, Vt.CTRL)
+            s.press(VtKey.BACKSPACE)
+        }
+        return typed.text
+    }
+
+    fun submit(text: String) {
+        val s = session ?: return
+        clearSelection()
+        onInput()
+        toBottom()
+        if ('\n' in text) {
+            s.paste(text)
+        } else {
+            val first = text.offsetByCodePoints(0, 1)
+            s.type(text.substring(0, first))
+            if (first < text.length) postDelayed({ s.type(text.substring(first)) }, AFTER_FIRST_MS)
+        }
+        postDelayed({ s.press(VtKey.ENTER) }, BEFORE_ENTER_MS)
+    }
+
+    fun press(
+        key: VtKey,
+        mods: Int = 0,
+    ) {
+        val s = session ?: return
+        clearSelection()
+        onInput()
+        s.press(key, mods)
+        toBottom()
+    }
+
+    fun zoomBy(steps: Int) {
+        val step = resources.displayMetrics.density
+        zoom = if (steps == 0) 1f else ((emPx * zoom / step).roundToInt() + steps) * step / emPx
+        onZoomed(zoom)
+    }
+
     private val selectionActions =
         object : ActionMode.Callback2() {
             override fun onCreateActionMode(
@@ -615,7 +720,8 @@ class NativeTerminalView(
             ): Boolean {
                 menu.add(Menu.NONE, android.R.id.copy, 0, android.R.string.copy)
                 menu.add(Menu.NONE, android.R.id.paste, 1, android.R.string.paste)
-                menu.add(Menu.NONE, android.R.id.selectAll, 2, android.R.string.selectAll)
+                if (typedInSight() != null) menu.add(Menu.NONE, R.id.select_typed, 2, R.string.terminal_select_typed)
+                menu.add(Menu.NONE, android.R.id.selectAll, 3, android.R.string.selectAll)
                 return true
             }
 
@@ -630,17 +736,15 @@ class NativeTerminalView(
             ): Boolean {
                 when (item.itemId) {
                     android.R.id.copy -> {
-                        copySelection()
-                        clearSelection()
+                        copyAndClear()
                     }
+                    R.id.select_typed -> selectTyped()
                     android.R.id.paste -> {
                         clearSelection()
                         pasteClipboard()
                     }
                     android.R.id.selectAll -> {
-                        val vt = session?.vt ?: return true
-                        vt.select(0, 0, cells.cols - 1, cells.rows - 1)
-                        refreshSelection()
+                        selectScreen()
                     }
                     else -> return false
                 }
@@ -673,7 +777,7 @@ class NativeTerminalView(
     private fun clipboard() = context.getSystemService(ClipboardManager::class.java)
 
     private fun copySelection() {
-        val text = session?.vt?.selectedText()?.takeIf { it.isNotEmpty() } ?: return
+        val text = (typedSelected?.text ?: session?.vt?.selectedText())?.takeIf { it.isNotEmpty() } ?: return
         clipboard()?.setPrimaryClip(ClipData.newPlainText(null, text))
     }
 
@@ -764,6 +868,39 @@ class NativeTerminalView(
     private var dragging = 0
     private var anchor: IntArray? = null
     private var scaling = false
+    private var tapCleared = false
+    private var secondTapAt = 0L
+    private var secondTapX = 0f
+    private var secondTapY = 0f
+
+    private fun selectFrom(
+        x: Float,
+        y: Float,
+    ) {
+        val vt = session?.vt ?: return
+        val col = colAt(x)
+        val row = rowAt(y)
+        if (!vt.selectWord(col, row)) vt.select(col, row, col, row)
+        anchor = vt.selection()
+        dragging = 3
+        refreshSelection()
+    }
+
+    private fun selectRow(y: Float) {
+        val vt = session?.vt ?: return
+        val row = rowAt(y)
+        val last = (cells.cols - 1 downTo 0).firstOrNull { cells.text(cells.index(it, row)).isNotBlank() } ?: return
+        val first = (0..last).first { cells.text(cells.index(it, row)).isNotBlank() }
+        vt.select(first, row, last, row)
+        anchor = vt.selection()
+        dragging = 4
+        performHapticFeedback(HapticFeedbackConstants.TEXT_HANDLE_MOVE)
+        refreshSelection()
+    }
+
+    private fun isThirdTap(e: MotionEvent) =
+        e.eventTime - secondTapAt <= ViewConfiguration.getDoubleTapTimeout() &&
+            hypot(e.x - secondTapX, e.y - secondTapY) <= ViewConfiguration.get(context).scaledDoubleTapSlop
 
     private val gestures =
         GestureDetector(
@@ -776,38 +913,44 @@ class NativeTerminalView(
                 }
 
                 override fun onSingleTapUp(e: MotionEvent): Boolean {
-                    if (selection != null) {
+                    tapCleared = selection != null
+                    if (tapCleared) {
                         clearSelection()
                         return true
                     }
-                    val col = colAt(e.x)
-                    val row = rowAt(e.y)
                     if (mouseReports) {
                         mouse(Vt.PRESS, Vt.LEFT, e.x, e.y)
                         mouse(Vt.RELEASE, Vt.LEFT, e.x, e.y)
+                        return true
+                    }
+                    return true
+                }
+
+                override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                    if (tapCleared) return true
+                    val col = colAt(e.x)
+                    val row = rowAt(e.y)
+                    if (mouseReports) {
                         // Claude Code's prompt takes the mouse too; a tap on a foot window's prompt also brings up the keyboard.
                         if (row == cells.cursorY) performClick()
                         return true
                     }
                     val link = session?.vt?.link(col, row) ?: urlAt(col, row)
-                    if (link != null) {
-                        open(link)
-                        return true
-                    }
-                    performClick()
+                    if (link != null) open(link) else performClick()
+                    return true
+                }
+
+                override fun onDoubleTap(e: MotionEvent): Boolean {
+                    if (scaling) return false
+                    performHapticFeedback(HapticFeedbackConstants.TEXT_HANDLE_MOVE)
+                    selectFrom(e.x, e.y)
                     return true
                 }
 
                 override fun onLongPress(e: MotionEvent) {
-                    if (scaling) return
-                    val vt = session?.vt ?: return
-                    val col = colAt(e.x)
-                    val row = rowAt(e.y)
-                    if (!vt.selectWord(col, row)) vt.select(col, row, col, row)
+                    if (scaling || dragging != 0) return
                     performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                    anchor = vt.selection()
-                    dragging = 3
-                    refreshSelection()
+                    selectFrom(e.x, e.y)
                 }
 
                 override fun onScroll(
@@ -849,13 +992,16 @@ class NativeTerminalView(
                     val z = (zoom * detector.scaleFactor).coerceIn(MIN_EM_PX / emPx, MAX_EM_PX / emPx)
                     if (((emPx * z).roundToInt()) == (emPx * zoom).roundToInt()) return false
                     zoom = (emPx * z).roundToInt() / emPx
-                    measureCells()
                     return true
                 }
 
-                override fun onScaleEnd(detector: ScaleGestureDetector) = Unit
+                override fun onScaleEnd(detector: ScaleGestureDetector) = onZoomed(zoom)
             },
-        )
+        ).apply {
+            // Android reads a double tap that moves as a one-finger zoom, which took every try to select by double tap.
+            isQuickScaleEnabled = false
+            isStylusScaleEnabled = false
+        }
 
     override fun computeScroll() {
         if (!scroller.computeScrollOffset()) return
@@ -906,7 +1052,7 @@ class NativeTerminalView(
         val action = event.actionMasked
         if (action == MotionEvent.ACTION_DOWN) {
             scaling = false
-            dragging = handleAt(event.x, event.y)
+            if (isThirdTap(event)) selectRow(event.y) else dragging = handleAt(event.x, event.y)
         }
         scale.onTouchEvent(event)
         val ends = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL
@@ -914,6 +1060,11 @@ class NativeTerminalView(
             if (action == MotionEvent.ACTION_MOVE && !scaling) dragSelection(event.x, event.y)
             if (dragging == 3) gestures.onTouchEvent(event)
             if (ends) {
+                if (dragging == 3) {
+                    secondTapAt = event.eventTime
+                    secondTapX = event.x
+                    secondTapY = event.y
+                }
                 dragging = 0
                 anchor = null
                 actionMode?.invalidateContentRect()
@@ -945,15 +1096,20 @@ class NativeTerminalView(
         y: Float,
     ) {
         val vt = session?.vt ?: return
-        val row = rowAt(if (dragging == 3) y else y - handleRadius - cellHeight / 2f)
+        val row = rowAt(if (dragging >= 3) y else y - handleRadius - cellHeight / 2f)
         when (dragging) {
             1 -> vt.moveSelection(start = true, col = colAt(x + handleRadius), row = row)
             2 -> vt.moveSelection(start = false, col = colAt(x - handleRadius), row = row)
-            3 -> {
+            else -> {
                 val a = anchor ?: return
                 val col = colAt(x)
                 val before = row < a[1] || row == a[1] && col < a[0]
-                if (before) vt.select(a[2], a[3], col, row) else vt.select(a[0], a[1], col, row)
+                val after = row > a[3] || row == a[3] && col > a[2]
+                when {
+                    before -> vt.select(a[2], a[3], col, row)
+                    after -> vt.select(a[0], a[1], col, row)
+                    else -> vt.select(a[0], a[1], a[2], a[3])
+                }
             }
         }
         refreshSelection()
@@ -1007,6 +1163,9 @@ class NativeTerminalView(
     private companion object {
         const val TAG = "terminal"
         const val HOLD_MAX_MS = 1000L
+        const val AFTER_FIRST_MS = 40L
+        const val BEFORE_ENTER_MS = 160L
+        const val MOST_TAKEN_ROWS = 8
         const val MIN_EM_PX = 6f
         const val MAX_EM_PX = 200f
 

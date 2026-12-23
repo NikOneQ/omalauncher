@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">кнопка повідомлення</string>
+    <string name="style_message_button_hint">✎ в кутку термінала: звичайне поле вводу, як у будь-якому застосунку, виділення всього та розмір тексту</string>
+    <string name="style_sans_font">шрифт android</string>
+    <string name="look_title">вигляд</string>
+    <string name="look_hint">форма, відступи, скло, іконки, шрифт та анімації одним дотиком; тема й шпалери лишаються</string>
+</resources>

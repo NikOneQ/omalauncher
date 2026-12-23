@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">botão de mensagem</string>
+    <string name="style_message_button_hint">✎ no canto do terminal: escreva em um campo como em qualquer app, selecione tudo, mude o tamanho do texto</string>
+    <string name="style_sans_font">fonte do android</string>
+    <string name="look_title">visual</string>
+    <string name="look_hint">forma, espaços, vidro, ícones, fonte e animações em um toque; seu tema e papel de parede ficam</string>
+</resources>

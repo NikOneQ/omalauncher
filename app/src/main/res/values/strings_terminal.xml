@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The message field and its keys in the launcher's own terminals. -->
+<resources>
+    <string name="terminal_message">message</string>
+    <string name="terminal_send">send</string>
+    <string name="terminal_smaller">smaller text</string>
+    <string name="terminal_larger">larger text</string>
+    <string name="terminal_text_reset">normal text size</string>
+    <string name="terminal_select_typed">select my text</string>
+    <string name="terminal_select_screen">whole screen</string>
+    <string name="terminal_photo">photo</string>
+</resources>

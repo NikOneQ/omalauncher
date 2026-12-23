@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_message">mesaj</string>
+    <string name="terminal_send">trimite</string>
+    <string name="terminal_smaller">text mai mic</string>
+    <string name="terminal_larger">text mai mare</string>
+    <string name="terminal_text_reset">mărimea normală a textului</string>
+    <string name="terminal_select_typed">selectează textul meu</string>
+    <string name="terminal_select_screen">tot ecranul</string>
+    <string name="terminal_photo">poză</string>
+</resources>

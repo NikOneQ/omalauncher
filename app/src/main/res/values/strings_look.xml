@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">message button</string>
+    <string name="style_message_button_hint">✎ in a terminal\'s corner: write in a field as in any app, select all of it, size the text</string>
+    <string name="style_sans_font">android\'s font</string>
+    <string name="look_title">look</string>
+    <string name="look_hint">shape, spacing, glass, icons, font and animations in one tap; your theme and wallpaper stay</string>
+    <string name="look_liquid_glass" translatable="false">Liquid Glass</string>
+    <string name="look_fold" translatable="false">Fold</string>
+    <string name="look_vision" translatable="false">Vision</string>
+    <string name="look_one_ui" translatable="false">One UI</string>
+    <string name="look_material" translatable="false">Material</string>
+    <string name="look_nothing" translatable="false">Nothing</string>
+    <string name="look_hyprland" translatable="false">Hyprland</string>
+    <string name="look_omarchy" translatable="false">Omarchy</string>
+</resources>

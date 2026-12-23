@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">przycisk wiadomości</string>
+    <string name="style_message_button_hint">✎ w rogu terminala: pisanie w polu jak w każdej aplikacji, zaznaczanie całości, rozmiar tekstu</string>
+    <string name="style_sans_font">czcionka androida</string>
+    <string name="look_title">wygląd</string>
+    <string name="look_hint">kształt, odstępy, szkło, ikony, czcionka i animacje jednym dotknięciem; motyw i tapeta zostają</string>
+</resources>

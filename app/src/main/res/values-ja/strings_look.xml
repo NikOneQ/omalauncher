@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">メッセージボタン</string>
+    <string name="style_message_button_hint">端末の隅の ✎：ほかのアプリと同じ入力欄で書き、すべて選択や文字サイズの変更ができます</string>
+    <string name="style_sans_font">Android のフォント</string>
+    <string name="look_title">見た目</string>
+    <string name="look_hint">形、間隔、ガラス、アイコン、フォント、アニメーションを一度に変えます。テーマと壁紙はそのままです</string>
+</resources>

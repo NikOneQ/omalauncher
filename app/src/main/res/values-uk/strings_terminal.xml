@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_message">повідомлення</string>
+    <string name="terminal_send">надіслати</string>
+    <string name="terminal_smaller">менший текст</string>
+    <string name="terminal_larger">більший текст</string>
+    <string name="terminal_text_reset">звичайний розмір тексту</string>
+    <string name="terminal_select_typed">виділити набране</string>
+    <string name="terminal_select_screen">увесь екран</string>
+    <string name="terminal_photo">фото</string>
+</resources>

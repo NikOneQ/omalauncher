@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">訊息按鈕</string>
+    <string name="style_message_button_hint">終端機角落的 ✎：像在一般 App 一樣在欄位裡打字、全選、調整文字大小</string>
+    <string name="style_sans_font">Android 的字型</string>
+    <string name="look_title">外觀</string>
+    <string name="look_hint">形狀、間距、玻璃、圖示、字型和動畫一鍵切換；主題和桌布不變</string>
+</resources>

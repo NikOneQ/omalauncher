@@ -12,8 +12,11 @@ import android.view.KeyEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas as ComposeCanvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -21,48 +24,74 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.createBitmap
+import dev.omalauncher.graphics.drawWallpaper
+import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.theme.Palette
+import dev.omalauncher.theme.Style
+import dev.omalauncher.theme.WallpaperPlace
 import dev.omalauncher.ui.ExtraKeys
+import dev.omalauncher.ui.GlassBackdrop
+import dev.omalauncher.ui.GlassBackdropHost
 import dev.omalauncher.ui.ImagePicker
 import dev.omalauncher.ui.KeyboardSink
-import dev.omalauncher.theme.Style
-import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.LeftToRight
-import dev.omalauncher.ui.Mono
-import dev.omalauncher.theme.Palette
+import dev.omalauncher.ui.LocalGlassBackdrop
 import dev.omalauncher.ui.Mark
+import dev.omalauncher.ui.Mono
+import dev.omalauncher.ui.WidgetAsks
 import dev.omalauncher.ui.linuxWindowInput
+import dev.omalauncher.ui.liquidGlass
+import dev.omalauncher.ui.liquidGlassSupported
+import dev.omalauncher.ui.rememberGlassBackdrop
+import dev.omalauncher.ui.springPress
 import dev.omalauncher.ui.terminal.AsciiArt
 import dev.omalauncher.ui.terminal.LaunchSplash
+import dev.omalauncher.ui.terminal.Message
+import dev.omalauncher.ui.terminal.MessageBar
 import dev.omalauncher.ui.terminal.NativeTerminalView
 import dev.omalauncher.ui.terminal.TerminalColors
 import dev.omalauncher.ui.terminal.TerminalWindows
+import dev.omalauncher.ui.terminal.TerminalZoom
 import dev.omalauncher.wayland.WindowRenderer
 import dev.omalauncher.wayland.XdgToplevel
-import dev.omalauncher.ui.WidgetAsks
+import dev.omalauncher.widgets.render.FrostCache
 import kotlinx.coroutines.flow.first
 
 class LinuxWindowActivity : InstantActivity() {
@@ -135,6 +164,32 @@ class LinuxWindowActivity : InstantActivity() {
     @Composable
     private fun TerminalWindow(terminal: TerminalWindows.Window) {
         var sink by remember { mutableStateOf<KeyboardSink?>(null) }
+        val agent = terminal.agent != null
+        val zooms = remember { TerminalZoom(this) }
+        val screen by rememberUpdatedState(LocalConfiguration.current.smallestScreenWidthDp)
+        LaunchedEffect(screen) { terminalView?.zoom = zooms[screen] }
+        val opacity = LauncherStyle.style[Style.TERMINAL_OPACITY].toFloat()
+        LaunchedEffect(opacity) { terminalView?.opacity = opacity }
+        val message = remember { message.also { it.open = LauncherStyle.style[Style.MESSAGE_BUTTON] && zooms.messageOpen(agent) } }
+        val focusManager = LocalFocusManager.current
+        LaunchedEffect(message.focused) {
+            if (message.focused) sink?.handOver()
+            takeKeyboard()
+        }
+
+        fun openMessage() {
+            message.take(terminalView?.takeTyped(agent))
+            message.openToWrite()
+            zooms.keepMessageOpen(agent, true)
+        }
+
+        fun closeMessage() {
+            val writing = message.focused
+            focusManager.clearFocus()
+            message.close()
+            zooms.keepMessageOpen(agent, false)
+            if (writing) sink?.show()
+        }
         val splash =
             remember {
                 if (terminal.session != null) return@remember null
@@ -144,20 +199,29 @@ class LinuxWindowActivity : InstantActivity() {
         var ready by remember { mutableStateOf(false) }
         var typed by remember { mutableStateOf(false) }
         val density = LocalDensity.current
-        val keyboard = ownKeyboardHeight(sink)
-        Box(Modifier.fillMaxSize().background(Palette.background).systemBarsPadding()) {
+        val own = sink?.wanted == true || message.focused
+        val keyboard = ownKeyboardHeight(own)
+        val glass = rememberGlassBackdrop().takeIf { LauncherStyle.style[Style.TILE_LIQUID] && liquidGlassSupported }
+        Box(Modifier.fillMaxSize().background(Palette.background)) {
+            if (opacity < 1f) TerminalBackdrop(runtime)
+        }
+        Box(Modifier.fillMaxSize().systemBarsPadding()) {
             AndroidView(factory = { KeyboardSink(it, runtime.keyboard).also { v -> sink = v } }, modifier = Modifier.size(1.dp))
             Column(Modifier.fillMaxSize().padding(bottom = with(density) { keyboard.toDp() })) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
+                    MaybeGlass(glass) {
                     AndroidView(
                         factory = { context ->
                             NativeTerminalView(context).also { v ->
                                 terminalView = v
+                                v.zoom = zooms[screen]
+                                v.onZoomed = { zooms[screen] = it }
+                                v.opacity = opacity
                                 val font = runtime.terminalFont
                                 v.emPx = font.emPx(terminal.ownSize ?: font.size)
                                 v.padPx = font.padPx
                                 v.colors = TerminalColors.from(runtime.themes.current?.colors.orEmpty())
-                                v.onTap = { sink?.takeUnless { it.showing }?.show() }
+                                v.onTap = { if (message.open) message.focus() else sink?.takeUnless { it.showing }?.show() }
                                 v.onFirstContent = { ready = true }
                                 v.onInput = { typed = true }
                                 v.onGrid = { _, _, _, _ -> startTerminal(v) }
@@ -167,13 +231,30 @@ class LinuxWindowActivity : InstantActivity() {
                         },
                         modifier = Modifier.fillMaxSize(),
                     )
+                    }
                     if (splash != null) LaunchSplash(terminal.name, ready, typed, splash, Modifier.background(Palette.background))
-                    if (LauncherStyle.style[Style.KEYBOARD_BUTTON]) KeyboardButton(Modifier.align(Alignment.BottomEnd)) { sink?.toggle() }
+                    if (!message.open) {
+                        CompositionLocalProvider(LocalGlassBackdrop provides glass) {
+                            Column(Modifier.align(Alignment.BottomEnd).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                if (LauncherStyle.style[Style.MESSAGE_BUTTON]) CornerButton("✎", "edit", stringResource(R.string.terminal_message)) { openMessage() }
+                                if (LauncherStyle.style[Style.KEYBOARD_BUTTON]) CornerButton("⌨", "keyboard", stringResource(R.string.style_keyboard_button)) { sink?.toggle() }
+                            }
+                        }
+                    }
                 }
-                if (keyboard > 0) ExtraKeys(runtime, Modifier.background(Palette.background))
+                Box(Modifier.ridesKeyboard(own, keyboard)) {
+                    val view = terminalView
+                    if (message.open && view != null) {
+                        MessageBar(message, view, onImages = runtime.keyboard::pickImages, onClose = { closeMessage() })
+                    } else if (keyboard > 0) {
+                        ExtraKeys(runtime, Modifier.background(Palette.background))
+                    }
+                }
             }
         }
     }
+
+    private val message by lazy { Message(this) }
 
     /** Claude Code doesn't draw its first frame again whole after a resize. */
     private fun startTerminal(v: NativeTerminalView) {
@@ -190,7 +271,7 @@ class LinuxWindowActivity : InstantActivity() {
 
     private fun takeKeyboard() {
         val v = terminalView ?: return
-        runtime.keyboard.target = v
+        runtime.keyboard.target = if (message.focused) message else v
         v.keyboardFocus = true
     }
 
@@ -200,7 +281,7 @@ class LinuxWindowActivity : InstantActivity() {
         if (hasFocus) {
             takeKeyboard()
         } else {
-            if (runtime.keyboard.target === v) runtime.keyboard.target = null
+            if (runtime.keyboard.target === v || runtime.keyboard.target === message) runtime.keyboard.target = null
             v.keyboardFocus = false
         }
     }
@@ -226,7 +307,7 @@ class LinuxWindowActivity : InstantActivity() {
     override fun onDestroy() {
         super.onDestroy()
         terminal?.let { t ->
-            if (runtime.keyboard.target === terminalView) runtime.keyboard.target = null
+            if (runtime.keyboard.target === terminalView || runtime.keyboard.target === message) runtime.keyboard.target = null
             if (t.onEnd === closeWhenEnded) t.onEnd = null
             if (isFinishing) runtime.terminalWindows.close(t)
         }
@@ -269,10 +350,36 @@ class LinuxWindowActivity : InstantActivity() {
 /** Android gives a window opened over a shown keyboard that keyboard's insets until it has hidden it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ownKeyboardHeight(sink: KeyboardSink?): Int {
+private fun ownKeyboardHeight(own: Boolean): Int {
     val density = LocalDensity.current
     val height = WindowInsets.imeAnimationTarget.getBottom(density) - WindowInsets.navigationBars.getBottom(density)
-    return if (sink?.wanted == true) height.coerceAtLeast(0) else 0
+    return if (own) height.coerceAtLeast(0) else 0
+}
+
+/** Android moves the keyboard over many frames: what sits on it is laid out once, where it ends, and drawn where the keyboard is now. */
+@Composable
+private fun Modifier.ridesKeyboard(
+    own: Boolean,
+    height: Int,
+): Modifier {
+    val ime = WindowInsets.ime
+    val bars = WindowInsets.navigationBars
+    return offset { IntOffset(0, if (own) height - (ime.getBottom(this) - bars.getBottom(this)).coerceAtLeast(0) else 0) }
+}
+
+@Composable
+private fun MaybeGlass(
+    glass: GlassBackdrop?,
+    content: @Composable () -> Unit,
+) = if (glass == null) content() else GlassBackdropHost(glass) { content() }
+
+@Composable
+private fun TerminalBackdrop(runtime: Runtime) {
+    val context = LocalContext.current
+    val file = runtime.themes.imageOn(WallpaperPlace.Home) ?: return
+    val radius = FrostCache.radius(Style.TILE_FROST_DP, LocalDensity.current.density)
+    val image by produceState<ImageBitmap?>(null, file, radius) { value = FrostCache.get(file, radius, context) }
+    ComposeCanvas(Modifier.fillMaxSize()) { image?.let { drawWallpaper(it, 0.5f) } }
 }
 
 /** Recents shows the manifest label, but it does use the task icon. */
@@ -313,7 +420,7 @@ private fun AppWindow(
     var surfaceView by remember { mutableStateOf<WindowSurfaceView?>(null) }
     val background = Palette.background.toArgb()
     val density = LocalDensity.current
-    val keyboard = ownKeyboardHeight(sink)
+    val keyboard = ownKeyboardHeight(sink?.wanted == true)
     Box(
         Modifier
             .fillMaxSize()
@@ -341,7 +448,9 @@ private fun AppWindow(
             ) {
                 // Over the SurfaceView, which Compose's pointer input doesn't reach.
                 Box(Modifier.fillMaxSize().linuxWindowInput(runtime.wm, window) { sink?.takeUnless { it.showing }?.show() })
-                if (LauncherStyle.style[Style.KEYBOARD_BUTTON]) KeyboardButton(Modifier.align(Alignment.BottomEnd)) { sink?.toggle() }
+                if (LauncherStyle.style[Style.KEYBOARD_BUTTON]) {
+                    CornerButton("⌨", "keyboard", stringResource(R.string.style_keyboard_button), Modifier.align(Alignment.BottomEnd).padding(12.dp)) { sink?.toggle() }
+                }
             }
             // Only over a docked keyboard: a hardware keyboard's toolbar takes no height.
             if (keyboard > 0) ExtraKeys(runtime, Modifier.background(Palette.background))
@@ -351,20 +460,26 @@ private fun AppWindow(
 
 /** Android gives a focused button the key that comes before the window has the keyboard, like the Enter that opened it. */
 @Composable
-private fun KeyboardButton(
-    modifier: Modifier,
+private fun CornerButton(
+    glyph: String,
+    pixel: String,
+    description: String,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
+    val source = remember { MutableInteractionSource() }
+    val glass = LocalGlassBackdrop.current != null
     Box(
         modifier
-            .padding(12.dp)
+            .springPress(source, 1.22f)
             .size(40.dp)
-            .background(Palette.overlay, CircleShape)
+            .then(if (glass) Modifier.liquidGlass { 20f } else Modifier.background(Palette.overlay, CircleShape))
             .focusProperties { canFocus = false }
-            .clickable(onClick = onClick),
+            .clickable(source, null, onClick = onClick)
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        Mark("⌨", "keyboard", Palette.foreground)
+        Mark(glyph, pixel, Palette.foreground)
     }
 }
 

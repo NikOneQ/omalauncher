@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">tlačítko zprávy</string>
+    <string name="style_message_button_hint">✎ v rohu terminálu: psaní do pole jako v každé aplikaci, výběr všeho a velikost textu</string>
+    <string name="style_sans_font">písmo androidu</string>
+    <string name="look_title">vzhled</string>
+    <string name="look_hint">tvar, mezery, sklo, ikony, písmo a animace jedním klepnutím; motiv a tapeta zůstanou</string>
+</resources>

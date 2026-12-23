@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_message">メッセージ</string>
+    <string name="terminal_send">送信</string>
+    <string name="terminal_smaller">文字を小さく</string>
+    <string name="terminal_larger">文字を大きく</string>
+    <string name="terminal_text_reset">標準の文字サイズ</string>
+    <string name="terminal_select_typed">入力した文字を選択</string>
+    <string name="terminal_select_screen">画面全体</string>
+    <string name="terminal_photo">写真</string>
+</resources>

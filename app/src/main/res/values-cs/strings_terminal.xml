@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_message">zpráva</string>
+    <string name="terminal_send">odeslat</string>
+    <string name="terminal_smaller">menší text</string>
+    <string name="terminal_larger">větší text</string>
+    <string name="terminal_text_reset">běžná velikost textu</string>
+    <string name="terminal_select_typed">vybrat můj text</string>
+    <string name="terminal_select_screen">celá obrazovka</string>
+    <string name="terminal_photo">fotka</string>
+</resources>

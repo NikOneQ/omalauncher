@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_message">tin nhắn</string>
+    <string name="terminal_send">gửi</string>
+    <string name="terminal_smaller">chữ nhỏ hơn</string>
+    <string name="terminal_larger">chữ lớn hơn</string>
+    <string name="terminal_text_reset">cỡ chữ bình thường</string>
+    <string name="terminal_select_typed">chọn phần đã gõ</string>
+    <string name="terminal_select_screen">toàn màn hình</string>
+    <string name="terminal_photo">ảnh</string>
+</resources>

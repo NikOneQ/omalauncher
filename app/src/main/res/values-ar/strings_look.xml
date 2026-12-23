@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">زر الرسالة</string>
+    <string name="style_message_button_hint">✎ في زاوية الطرفية: الكتابة في حقل كأي تطبيق، وتحديد الكل، وتغيير حجم النص</string>
+    <string name="style_sans_font">خط أندرويد</string>
+    <string name="look_title">المظهر</string>
+    <string name="look_hint">الشكل والمسافات والزجاج والأيقونات والخط والحركات بلمسة واحدة؛ تبقى السمة والخلفية كما هي</string>
+</resources>

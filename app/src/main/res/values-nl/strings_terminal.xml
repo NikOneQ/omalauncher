@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_message">bericht</string>
+    <string name="terminal_send">versturen</string>
+    <string name="terminal_smaller">kleinere tekst</string>
+    <string name="terminal_larger">grotere tekst</string>
+    <string name="terminal_text_reset">normale tekstgrootte</string>
+    <string name="terminal_select_typed">mijn tekst selecteren</string>
+    <string name="terminal_select_screen">heel het scherm</string>
+    <string name="terminal_photo">foto</string>
+</resources>

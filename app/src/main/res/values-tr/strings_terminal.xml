@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_message">mesaj</string>
+    <string name="terminal_send">gönder</string>
+    <string name="terminal_smaller">daha küçük yazı</string>
+    <string name="terminal_larger">daha büyük yazı</string>
+    <string name="terminal_text_reset">normal yazı boyutu</string>
+    <string name="terminal_select_typed">yazdığımı seç</string>
+    <string name="terminal_select_screen">tüm ekran</string>
+    <string name="terminal_photo">fotoğraf</string>
+</resources>

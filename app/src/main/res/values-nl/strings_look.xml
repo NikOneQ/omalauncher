@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">berichtknop</string>
+    <string name="style_message_button_hint">✎ in de hoek van een terminal: schrijf in een veld zoals in elke app, selecteer alles, pas de tekstgrootte aan</string>
+    <string name="style_sans_font">lettertype van android</string>
+    <string name="look_title">uiterlijk</string>
+    <string name="look_hint">vorm, ruimte, glas, iconen, lettertype en animaties in één tik; je thema en achtergrond blijven</string>
+</resources>

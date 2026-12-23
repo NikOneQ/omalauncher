@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_message">mensagem</string>
+    <string name="terminal_send">enviar</string>
+    <string name="terminal_smaller">texto menor</string>
+    <string name="terminal_larger">texto maior</string>
+    <string name="terminal_text_reset">tamanho normal do texto</string>
+    <string name="terminal_select_typed">selecionar meu texto</string>
+    <string name="terminal_select_screen">tela inteira</string>
+    <string name="terminal_photo">foto</string>
+</resources>

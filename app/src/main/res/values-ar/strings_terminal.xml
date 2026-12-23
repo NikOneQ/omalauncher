@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_message">رسالة</string>
+    <string name="terminal_send">إرسال</string>
+    <string name="terminal_smaller">نص أصغر</string>
+    <string name="terminal_larger">نص أكبر</string>
+    <string name="terminal_text_reset">حجم النص العادي</string>
+    <string name="terminal_select_typed">تحديد ما كتبته</string>
+    <string name="terminal_select_screen">الشاشة كلها</string>
+    <string name="terminal_photo">صورة</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">кнопка сообщения</string>
+    <string name="style_message_button_hint">✎ в углу терминала: обычное поле ввода, как в любом приложении, выделение всего и размер текста</string>
+    <string name="style_sans_font">шрифт android</string>
+    <string name="look_title">облик</string>
+    <string name="look_hint">форма, отступы, стекло, иконки, шрифт и анимации одним касанием; тема и обои остаются</string>
+</resources>

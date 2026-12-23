@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">nút tin nhắn</string>
+    <string name="style_message_button_hint">✎ ở góc terminal: viết trong ô như mọi ứng dụng, chọn tất cả, chỉnh cỡ chữ</string>
+    <string name="style_sans_font">phông chữ của android</string>
+    <string name="look_title">diện mạo</string>
+    <string name="look_hint">hình dáng, khoảng cách, kính, biểu tượng, phông chữ và hiệu ứng chỉ một chạm; chủ đề và hình nền giữ nguyên</string>
+</resources>

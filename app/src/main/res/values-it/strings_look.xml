@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">pulsante messaggio</string>
+    <string name="style_message_button_hint">✎ nell\'angolo di un terminale: scrivi in un campo come in ogni app, seleziona tutto, cambia la dimensione del testo</string>
+    <string name="style_sans_font">il carattere di android</string>
+    <string name="look_title">aspetto</string>
+    <string name="look_hint">forma, spazi, vetro, icone, carattere e animazioni con un tocco; tema e sfondo restano</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_message">üzenet</string>
+    <string name="terminal_send">küldés</string>
+    <string name="terminal_smaller">kisebb szöveg</string>
+    <string name="terminal_larger">nagyobb szöveg</string>
+    <string name="terminal_text_reset">szokásos szövegméret</string>
+    <string name="terminal_select_typed">saját szöveg kijelölése</string>
+    <string name="terminal_select_screen">egész képernyő</string>
+    <string name="terminal_photo">fotó</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_message">消息</string>
+    <string name="terminal_send">发送</string>
+    <string name="terminal_smaller">缩小文字</string>
+    <string name="terminal_larger">放大文字</string>
+    <string name="terminal_text_reset">正常文字大小</string>
+    <string name="terminal_select_typed">选择我输入的文字</string>
+    <string name="terminal_select_screen">整个屏幕</string>
+    <string name="terminal_photo">照片</string>
+</resources>

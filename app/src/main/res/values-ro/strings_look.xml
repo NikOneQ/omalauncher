@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">buton pentru mesaj</string>
+    <string name="style_message_button_hint">✎ în colțul terminalului: scrii într-un câmp ca în orice aplicație, selectezi tot, schimbi mărimea textului</string>
+    <string name="style_sans_font">fontul android</string>
+    <string name="look_title">aspect</string>
+    <string name="look_hint">formă, spații, sticlă, pictograme, font și animații dintr-o atingere; tema și imaginea de fundal rămân</string>
+</resources>

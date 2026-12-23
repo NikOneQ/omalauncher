@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_message">message</string>
+    <string name="terminal_send">envoyer</string>
+    <string name="terminal_smaller">texte plus petit</string>
+    <string name="terminal_larger">texte plus grand</string>
+    <string name="terminal_text_reset">taille de texte normale</string>
+    <string name="terminal_select_typed">sélectionner mon texte</string>
+    <string name="terminal_select_screen">tout l\'écran</string>
+    <string name="terminal_photo">photo</string>
+</resources>

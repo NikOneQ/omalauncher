@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">üzenet gomb</string>
+    <string name="style_message_button_hint">✎ a terminál sarkában: írás mezőbe, mint bármely appban, minden kijelölése, szövegméret</string>
+    <string name="style_sans_font">az android betűtípusa</string>
+    <string name="look_title">megjelenés</string>
+    <string name="look_hint">forma, térközök, üveg, ikonok, betűtípus és animációk egy koppintással; a téma és a háttérkép marad</string>
+</resources>

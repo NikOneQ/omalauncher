@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terminal_message">پیام</string>
+    <string name="terminal_send">ارسال</string>
+    <string name="terminal_smaller">متن کوچک‌تر</string>
+    <string name="terminal_larger">متن بزرگ‌تر</string>
+    <string name="terminal_text_reset">اندازهٔ معمولی متن</string>
+    <string name="terminal_select_typed">انتخاب نوشتهٔ من</string>
+    <string name="terminal_select_screen">کل صفحه</string>
+    <string name="terminal_photo">عکس</string>
+</resources>

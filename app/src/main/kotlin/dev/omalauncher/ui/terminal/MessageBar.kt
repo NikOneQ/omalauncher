@@ -1,0 +1,296 @@
+package dev.omalauncher.ui.terminal
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.view.HapticFeedbackConstants
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.dp
+import dev.omalauncher.R
+import dev.omalauncher.terminal.Vt
+import dev.omalauncher.terminal.VtKey
+import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.theme.Palette
+import dev.omalauncher.ui.Glyph
+import dev.omalauncher.ui.KeyTarget
+import dev.omalauncher.ui.Mono
+import dev.omalauncher.ui.Symbol
+import dev.omalauncher.ui.TextSize
+import dev.omalauncher.ui.springPress
+
+@Stable
+class Message(
+    private val context: Context,
+) : KeyTarget {
+    var open by mutableStateOf(false)
+
+    private var toWrite = false
+
+    fun openToWrite() {
+        toWrite = true
+        open = true
+    }
+
+    fun close() {
+        open = false
+        focused = false
+    }
+
+    fun focus() = focus.requestFocus()
+
+    internal fun shown() {
+        if (toWrite) focus()
+        toWrite = false
+    }
+
+    override fun key(
+        code: Int,
+        pressed: Boolean,
+    ) = Unit
+
+    override fun typeCodePoint(cp: Int) = insert(String(Character.toChars(cp)))
+
+    override fun paste(text: String) = insert(text)
+
+    var focused by mutableStateOf(false)
+        internal set
+
+    internal val focus = FocusRequester()
+
+    internal var field by mutableStateOf(TextFieldValue())
+
+    fun take(typed: String?) {
+        if (typed.isNullOrBlank()) return
+        val text = listOf(field.text.trimEnd(), typed).filter { it.isNotEmpty() }.joinToString("\n")
+        field = TextFieldValue(text, TextRange(text.length))
+    }
+
+    internal fun send(terminal: NativeTerminalView) {
+        val text = field.text.trimEnd()
+        if (text.isBlank()) return terminal.press(VtKey.ENTER)
+        terminal.submit(text)
+        field = TextFieldValue()
+    }
+
+    internal fun selectAll(terminal: NativeTerminalView) {
+        if (field.text.isEmpty()) {
+            if (!terminal.selectTyped()) terminal.selectScreen()
+            return
+        }
+        focus()
+        field = field.copy(selection = TextRange(0, field.text.length))
+    }
+
+    internal fun copy(terminal: NativeTerminalView) {
+        val picked = field.text.substring(field.selection.min, field.selection.max)
+        when {
+            picked.isNotEmpty() -> clipboard()?.setPrimaryClip(ClipData.newPlainText(null, picked))
+            terminal.selecting -> terminal.copyAndClear()
+            field.text.isNotEmpty() -> clipboard()?.setPrimaryClip(ClipData.newPlainText(null, field.text))
+        }
+    }
+
+    internal fun paste() {
+        val clip = clipboard()?.primaryClip ?: return
+        insert((0 until clip.itemCount).joinToString("") { clip.getItemAt(it).coerceToText(context) })
+    }
+
+    private fun insert(text: String) {
+        val from = field.selection.min
+        field = TextFieldValue(field.text.replaceRange(from, field.selection.max, text), TextRange(from + text.length))
+    }
+
+    private fun clipboard() = context.getSystemService(ClipboardManager::class.java)
+}
+
+@Composable
+internal fun MessageBar(
+    message: Message,
+    terminal: NativeTerminalView,
+    modifier: Modifier = Modifier,
+    onImages: () -> Unit,
+    onClose: () -> Unit,
+) {
+    LaunchedEffect(message) { message.shown() }
+    Column(modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp)) {
+        AnimatedVisibility(
+            message.focused,
+            enter = expandVertically(spring(dampingRatio = 0.8f, stiffness = 400f)) + fadeIn(),
+            exit = shrinkVertically(spring(stiffness = 400f)) + fadeOut(),
+        ) { Tools(message, terminal, onImages) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+            RoundKey(stringResource(R.string.home_news_close), Palette.foreground.copy(alpha = FACE), onClose) { Symbol(Glyph.ChevronDown, Palette.foreground, fontSize = TextSize.Title) }
+            Field(message, terminal, Modifier.weight(1f))
+            RoundKey(stringResource(R.string.terminal_send), Palette.accent, { message.send(terminal) }) {
+                BasicText(if (message.field.text.isBlank()) "⏎" else "↑", style = Mono.copy(color = Palette.background, fontSize = TextSize.Title))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Field(
+    message: Message,
+    terminal: NativeTerminalView,
+    modifier: Modifier,
+) {
+    val shape = LauncherStyle.shape(20.dp)
+    val label = stringResource(R.string.terminal_message)
+    BasicTextField(
+        message.field,
+        { message.field = it },
+        modifier
+            .heightIn(min = 40.dp)
+            .clip(shape)
+            .background(Palette.foreground.copy(alpha = FACE), shape)
+            .padding(horizontal = 14.dp, vertical = 9.dp)
+            .focusRequester(message.focus)
+            .onFocusChanged { message.focused = it.isFocused }
+            .onPreviewKeyEvent { event ->
+                val typedOnKeys = event.nativeKeyEvent.device?.isVirtual == false
+                if (event.key != Key.Enter || event.isShiftPressed || !typedOnKeys) return@onPreviewKeyEvent false
+                if (event.type == KeyEventType.KeyDown) message.send(terminal)
+                true
+            }.semantics { contentDescription = label },
+        textStyle = Mono.copy(fontSize = TextSize.Large),
+        cursorBrush = SolidColor(Palette.accent),
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, autoCorrectEnabled = true),
+        maxLines = 6,
+        decorationBox = { inner ->
+            Box(contentAlignment = Alignment.CenterStart) {
+                if (message.field.text.isEmpty()) BasicText(label, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Large), maxLines = 1)
+                inner()
+            }
+        },
+    )
+}
+
+@Composable
+private fun Tools(
+    message: Message,
+    terminal: NativeTerminalView,
+    onImages: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 6.dp).horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Tool(stringResource(android.R.string.selectAll).lowercase()) { message.selectAll(terminal) }
+        Tool("A−", stringResource(R.string.terminal_smaller)) { terminal.zoomBy(-1) }
+        Tool("A+", stringResource(R.string.terminal_larger)) { terminal.zoomBy(1) }
+        Tool(stringResource(android.R.string.copy).lowercase()) { message.copy(terminal) }
+        Tool(stringResource(android.R.string.paste).lowercase()) { message.paste() }
+        Tool(stringResource(R.string.terminal_photo), onClick = onImages)
+        Tool("esc") { terminal.press(VtKey.ESCAPE) }
+        Tool("↑") { terminal.press(VtKey.ARROW_UP) }
+        Tool("↓") { terminal.press(VtKey.ARROW_DOWN) }
+        Tool("tab") { terminal.press(VtKey.TAB) }
+        Tool("⇧tab") { terminal.press(VtKey.TAB, Vt.SHIFT) }
+        Tool("^c") { terminal.press(VtKey.C, Vt.CTRL) }
+        Tool(stringResource(R.string.terminal_select_screen)) { terminal.selectScreen() }
+        Tool("1:1", stringResource(R.string.terminal_text_reset)) { terminal.zoomBy(0) }
+    }
+}
+
+@Composable
+private fun Tool(
+    label: String,
+    description: String = label,
+    onClick: () -> Unit,
+) {
+    val source = remember { MutableInteractionSource() }
+    val view = LocalView.current
+    val shape = LauncherStyle.shape(17.dp)
+    Box(
+        Modifier
+            .springPress(source, 1.08f)
+            .heightIn(min = 34.dp)
+            .widthIn(min = 40.dp)
+            .clip(shape)
+            .background(Palette.foreground.copy(alpha = FACE), shape)
+            .focusProperties { canFocus = false }
+            .clickable(source, null) {
+                view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                onClick()
+            }.semantics { contentDescription = description }
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(label, style = Mono.copy(color = Palette.foreground), softWrap = false)
+    }
+}
+
+@Composable
+private fun RoundKey(
+    description: String,
+    face: Color,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val source = remember { MutableInteractionSource() }
+    val shape = LauncherStyle.shape(20.dp)
+    Box(
+        Modifier
+            .springPress(source)
+            .size(40.dp)
+            .clip(shape)
+            .background(face, shape)
+            .focusProperties { canFocus = false }
+            .clickable(source, null, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) { content() }
+}
+
+private const val FACE = 0.12f

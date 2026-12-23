@@ -456,6 +456,14 @@ class KeyboardSink(
         imm.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT)
     }
 
+    /** Android would hide the keyboard for the field that takes it over too, were it asked to here. */
+    fun handOver() {
+        if (!softKeyboard) return
+        softKeyboard = false
+        bridge.clearLatches()
+        isFocusable = false
+    }
+
     fun hide() {
         if (!softKeyboard) return
         val imm = imm()

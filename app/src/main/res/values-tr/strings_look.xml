@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">mesaj düğmesi</string>
+    <string name="style_message_button_hint">terminalin köşesindeki ✎: her uygulamadaki gibi bir alana yaz, tümünü seç, yazı boyutunu değiştir</string>
+    <string name="style_sans_font">android\'in yazı tipi</string>
+    <string name="look_title">görünüm</string>
+    <string name="look_hint">biçim, boşluk, cam, simgeler, yazı tipi ve animasyonlar tek dokunuşta; tema ve duvar kağıdı kalır</string>
+</resources>

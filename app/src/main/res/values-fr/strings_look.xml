@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_message_button">bouton message</string>
+    <string name="style_message_button_hint">✎ dans le coin d\'un terminal : écris dans un champ comme dans toute appli, sélectionne tout, change la taille du texte</string>
+    <string name="style_sans_font">la police d\'android</string>
+    <string name="look_title">look</string>
+    <string name="look_hint">forme, espacements, verre, icônes, police et animations en une touche ; ton thème et ton fond d\'écran restent</string>
+</resources>
