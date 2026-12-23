@@ -1,5 +1,7 @@
 package dev.omalauncher.ui.home
 
+import dev.omalauncher.ui.PEAK_RATE
+import androidx.compose.ui.preferredFrameRate
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -286,7 +288,7 @@ private fun DesktopScreen(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             val screenHeight = screenHeightPx()
             val slide =
-                Modifier.graphicsLayer {
+                Modifier.preferredFrameRate(PEAK_RATE).graphicsLayer {
                     val progress = state.drawer.value
                     alpha = progress.coerceAtMost(1f)
                     // ModulateAlpha took a Galaxy Tab A8's slide from 40 ms a frame to 21.

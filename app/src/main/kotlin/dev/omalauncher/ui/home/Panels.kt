@@ -1,5 +1,7 @@
 package dev.omalauncher.ui.home
 
+import dev.omalauncher.ui.PEAK_RATE
+import androidx.compose.ui.preferredFrameRate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
@@ -95,6 +97,7 @@ internal fun PulledPanel(
                 .pullSwipe(state)
                 .holdsKeys()
                 .safeDrawingPadding()
+                .preferredFrameRate(PEAK_RATE)
                 .graphicsLayer {
                     alpha = state.pull.value
                     compositingStrategy = CompositingStrategy.ModulateAlpha

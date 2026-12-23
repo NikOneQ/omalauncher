@@ -27,6 +27,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.preferredFrameRate
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -113,7 +114,7 @@ fun GlassSwitch(
                         change(next)
                     }
                 }
-            }.drawBehind { drawSwitch(at.value, lift, Palette.foreground, Palette.accent) },
+            }.preferredFrameRate(PEAK_RATE).drawBehind { drawSwitch(at.value, lift, Palette.foreground, Palette.accent) },
     )
 }
 
@@ -163,6 +164,7 @@ fun GlassSegments(
             Modifier
                 .background(Palette.foreground.copy(alpha = 0.12f), CircleShape)
                 .padding(INSET)
+                .preferredFrameRate(PEAK_RATE)
                 .drawBehind {
                     if (left.value.isNaN()) return@drawBehind
                     val grow = 1f + 0.12f * lift

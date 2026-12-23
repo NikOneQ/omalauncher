@@ -1,5 +1,6 @@
 package dev.omalauncher.ui
 
+import androidx.compose.ui.preferredFrameRate
 import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
@@ -127,6 +128,7 @@ fun <T : Any> SlidingPages(
                 Box(
                     Modifier
                         .fillMaxSize()
+                        .preferredFrameRate(PEAK_RATE)
                         .graphicsLayer {
                             val covered = over?.let { slides.of(it) }?.let { 1f - it.value } ?: 0f
                             translationX = (slide.value - covered * PARALLAX) * size.width * slides.side
@@ -143,5 +145,6 @@ fun <T : Any> SlidingPages(
     opened[0] = true
 }
 
+const val PEAK_RATE = 120f
 private const val PARALLAX = 0.3f
 private const val DIM = 0.22f

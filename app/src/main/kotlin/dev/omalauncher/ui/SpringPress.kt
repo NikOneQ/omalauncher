@@ -1,5 +1,6 @@
 package dev.omalauncher.ui
 
+import androidx.compose.ui.preferredFrameRate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.InteractionSource
@@ -31,7 +32,7 @@ fun Modifier.springPress(
     }
     val x by animateFloatAsState(if (lifted) grow else 1f, spring(dampingRatio = 0.6f, stiffness = 250f), label = "press across")
     val y by animateFloatAsState(if (lifted) grow else 1f, spring(dampingRatio = 0.7f, stiffness = 250f), label = "press along")
-    return graphicsLayer {
+    return preferredFrameRate(PEAK_RATE).graphicsLayer {
         scaleX = x
         scaleY = y
     }
