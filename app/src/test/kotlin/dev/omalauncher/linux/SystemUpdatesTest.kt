@@ -1,6 +1,7 @@
 package dev.omalauncher.linux
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -12,6 +13,7 @@ class SystemUpdatesTest {
         val dir = createTempDirectory("updates").toFile()
         val t = File(dir, "omalauncher-updates")
         val bin = File(dir, "bin").apply { mkdirs() }
+        val packageDb = File(dir, "package-db").apply { mkdirs() }
         // pacman as it behaves: -Sy fails on a lock, otherwise takes and drops it.
         File(bin, "pacman").apply {
             writeText(
@@ -27,7 +29,8 @@ class SystemUpdatesTest {
         }
         val pgrep = File(bin, "pgrep").apply { writeText(""); setExecutable(true) }
         fun check(): String {
-            val script = SystemUpdates.CHECK_SCRIPT.replace("/tmp/omalauncher-updates", t.path)
+            val script = SystemUpdates.CHECK_SCRIPT.replace("/tmp/omalauncher-updates", t.path).replace("/var/lib/pacman/local", packageDb.path)
+            assertFalse("links to this machine's own packages, which deleteRecursively below would follow and delete", "/var/lib/pacman" in script)
             val process = ProcessBuilder("sh", "-c", script).redirectErrorStream(true)
             process.environment()["PATH"] = "${bin.path}:${System.getenv("PATH")}"
             return process.start().inputStream.bufferedReader().use { it.readText() }
