@@ -183,6 +183,17 @@ class LinuxWindowActivity : InstantActivity() {
             zooms.keepMessageOpen(agent, true)
         }
 
+        fun writeInTerminal() {
+            val keys = sink ?: return
+            if (message.focused) {
+                focusManager.clearFocus()
+                message.left()
+            } else if (keys.wanted && keys.showing) {
+                return
+            }
+            keys.show()
+        }
+
         fun closeMessage() {
             val writing = message.focused
             focusManager.clearFocus()
@@ -221,7 +232,8 @@ class LinuxWindowActivity : InstantActivity() {
                                 v.emPx = font.emPx(terminal.ownSize ?: font.size)
                                 v.padPx = font.padPx
                                 v.colors = TerminalColors.from(runtime.themes.current?.colors.orEmpty())
-                                v.onTap = { if (message.open) message.focus() else sink?.takeUnless { it.showing }?.show() }
+                                v.tapWrites = agent
+                                v.onTap = { writeInTerminal() }
                                 v.onFirstContent = { ready = true }
                                 v.onInput = { typed = true }
                                 v.onGrid = { _, _, _, _ -> startTerminal(v) }
@@ -245,7 +257,7 @@ class LinuxWindowActivity : InstantActivity() {
                 Box(Modifier.ridesKeyboard(own, keyboard)) {
                     val view = terminalView
                     if (message.open && view != null) {
-                        MessageBar(message, view, onImages = runtime.keyboard::pickImages, onClose = { closeMessage() })
+                        MessageBar(message, view, inTerminal = sink?.wanted == true, onImages = runtime.keyboard::pickImages, onClose = { closeMessage() })
                     } else if (keyboard > 0) {
                         ExtraKeys(runtime, Modifier.background(Palette.background))
                     }

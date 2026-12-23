@@ -127,6 +127,8 @@ class NativeTerminalView(
 
     var onTap: () -> Unit = {}
 
+    var tapWrites = false
+
     internal var onFirstContent: () -> Unit = {}
 
     internal var onInput: () -> Unit = {}
@@ -781,7 +783,7 @@ class NativeTerminalView(
         clipboard()?.setPrimaryClip(ClipData.newPlainText(null, text))
     }
 
-    private fun pasteClipboard() {
+    internal fun pasteClipboard() {
         val clip = clipboard()?.primaryClip ?: return
         val text = (0 until clip.itemCount).joinToString("") { clip.getItemAt(it).coerceToText(context) }
         if (text.isNotEmpty()) paste(text)
@@ -930,12 +932,12 @@ class NativeTerminalView(
                     if (tapCleared) return true
                     val col = colAt(e.x)
                     val row = rowAt(e.y)
+                    val link = session?.vt?.link(col, row) ?: urlAt(col, row)
                     if (mouseReports) {
-                        // Claude Code's prompt takes the mouse too; a tap on a foot window's prompt also brings up the keyboard.
-                        if (row == cells.cursorY) performClick()
+                        // Claude Code takes the mouse all over its window; a tap on a foot window's prompt also brings up the keyboard.
+                        if (row == cells.cursorY || (tapWrites && link == null)) performClick()
                         return true
                     }
-                    val link = session?.vt?.link(col, row) ?: urlAt(col, row)
                     if (link != null) open(link) else performClick()
                     return true
                 }

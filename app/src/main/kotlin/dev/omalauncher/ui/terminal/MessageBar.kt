@@ -84,6 +84,11 @@ class Message(
 
     fun focus() = focus.requestFocus()
 
+    fun left() {
+        focused = false
+        field = field.copy(selection = TextRange(field.text.length))
+    }
+
     internal fun shown() {
         if (toWrite) focus()
         toWrite = false
@@ -118,8 +123,11 @@ class Message(
         field = TextFieldValue()
     }
 
-    internal fun selectAll(terminal: NativeTerminalView) {
-        if (field.text.isEmpty()) {
+    internal fun selectAll(
+        terminal: NativeTerminalView,
+        inTerminal: Boolean,
+    ) {
+        if (inTerminal || field.text.isEmpty()) {
             if (!terminal.selectTyped()) terminal.selectScreen()
             return
         }
@@ -154,12 +162,13 @@ internal fun MessageBar(
     message: Message,
     terminal: NativeTerminalView,
     modifier: Modifier = Modifier,
+    inTerminal: Boolean = false,
     onImages: () -> Unit,
     onClose: () -> Unit,
 ) {
     LaunchedEffect(message) { message.shown() }
     Column(modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp)) {
-        Tools(message, terminal, onImages)
+        Tools(message, terminal, inTerminal, onImages)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
             RoundKey(stringResource(R.string.home_news_close), Palette.foreground.copy(alpha = FACE), onClose) { Symbol(Glyph.ChevronDown, Palette.foreground, fontSize = TextSize.Title) }
             Field(message, terminal, Modifier.weight(1f))
@@ -211,14 +220,15 @@ private fun Field(
 private fun Tools(
     message: Message,
     terminal: NativeTerminalView,
+    inTerminal: Boolean,
     onImages: () -> Unit,
 ) {
     val editing =
         listOf(
-            ToolKey(stringResource(android.R.string.selectAll).lowercase()) { message.selectAll(terminal) },
+            ToolKey(stringResource(android.R.string.selectAll).lowercase()) { message.selectAll(terminal, inTerminal) },
             ToolKey(stringResource(R.string.terminal_select_screen)) { terminal.selectScreen() },
             ToolKey(stringResource(android.R.string.copy).lowercase()) { message.copy(terminal) },
-            ToolKey(stringResource(android.R.string.paste).lowercase()) { message.paste() },
+            ToolKey(stringResource(android.R.string.paste).lowercase()) { if (inTerminal) terminal.pasteClipboard() else message.paste() },
             ToolKey(stringResource(R.string.terminal_photo), onClick = onImages),
         )
     val keys =

@@ -45,6 +45,8 @@ together; the theme and the wallpaper stay yours, and every setting can still be
 
 - **A message field** under the terminal, on by default for agents: write with the phone's usual keyboard, with its
   suggestions, correction and selection, then send it all at once.
+- **A tap anywhere in an agent's window** opens the keyboard and writes straight into the agent, with the message field
+  still there for a tap on it.
 - **Double tap selects a word**, and dragging on extends it; a third tap takes the whole line. A double tap no longer
   zooms by accident. Pinching still does.
 - **Buttons** for select all (just what you typed in the agent's prompt), text size, copy, paste, photo, Esc, arrows, Tab
