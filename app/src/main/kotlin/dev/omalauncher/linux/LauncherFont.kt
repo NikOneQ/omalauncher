@@ -28,22 +28,34 @@ class LauncherFont(
         SYSTEM_MONO.takeIf { File(it).isFile }?.let { withSymbols(listOf(Face(400, false, it)), guestPaths = false) } ?: FontFamily.Monospace
     }
 
+    private val sans by lazy {
+        val file = SYSTEM_SANS.firstOrNull { File(it).isFile } ?: return@lazy null
+        withSymbols(SANS_WEIGHTS.map { Face(it, false, file) }, guestPaths = false, fallback = "sans-serif")
+    }
+
     private val symbols by lazy { listOf(single(R.font.noto_symbols), single(R.font.nerd_symbols)) }
 
     private var shown: List<Face>? = null
 
     fun restore() {
         val family = style.style[Style.FONT]
+        if (family == Style.SANS_FONT) return showSans()
         show(if (family == Style.SYSTEM_FONT) null else cached(family), null)
     }
 
     suspend fun apply() {
         val family = style.style[Style.FONT]
         if (family == Style.SYSTEM_FONT) return show(null, null)
+        if (family == Style.SANS_FONT) return showSans()
         val faces = withContext(Dispatchers.IO) { cached(family) ?: find(family).also { save(family, it) } }
         if (faces == shown) return
         val font = withContext(Dispatchers.IO) { load(faces) }
         if (style.style[Style.FONT] == family) show(faces, font)
+    }
+
+    private fun showSans() {
+        LauncherStyle.font = sans ?: FontFamily.SansSerif
+        shown = null
     }
 
     private fun show(
@@ -101,6 +113,7 @@ class LauncherFont(
     private fun withSymbols(
         faces: List<Face>,
         guestPaths: Boolean,
+        fallback: String = "monospace",
     ): FontFamily? {
         val fonts =
             faces.mapNotNull { face ->
@@ -121,7 +134,7 @@ class LauncherFont(
             val typeface =
                 Typeface.CustomFallbackBuilder(family)
                     .apply { symbols.forEach(::addCustomFallback) }
-                    .setSystemFallback("monospace")
+                    .setSystemFallback(fallback)
                     .build()
             FontFamily(androidx.compose.ui.text.font.Typeface(typeface))
         }.onFailure { Log.w(TAG, "can't build the font", it) }.getOrNull()
@@ -149,6 +162,10 @@ class LauncherFont(
 
         /** The file AOSP's fonts.xml names for "monospace". */
         private const val SYSTEM_MONO = "/system/fonts/DroidSansMono.ttf"
+
+        /** Samsung's own font, then those of Pixels and other phones. */
+        private val SYSTEM_SANS = listOf("OneUISans-VF.ttf", "GoogleSansFlex-Regular.ttf", "RobotoFlex-Regular.ttf", "Roboto-Regular.ttf").map { "/system/fonts/$it" }
+        private val SANS_WEIGHTS = listOf(400, 500, 600, 700)
 
         /** fontconfig's weights and the CSS weights they are, thin to black. */
         private val WEIGHTS = listOf(0 to 100, 40 to 200, 50 to 300, 80 to 400, 100 to 500, 180 to 600, 200 to 700, 205 to 800, 210 to 900)

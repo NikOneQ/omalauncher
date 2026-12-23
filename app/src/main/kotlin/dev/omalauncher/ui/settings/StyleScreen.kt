@@ -114,6 +114,8 @@ import dev.omalauncher.ui.ChoicePopup
 import dev.omalauncher.ui.ConfirmDialog
 import dev.omalauncher.theme.Corners
 import dev.omalauncher.ui.EdgeGap
+import dev.omalauncher.ui.GlassSegments
+import dev.omalauncher.ui.GlassSwitch
 import dev.omalauncher.ui.Glyph
 import dev.omalauncher.ui.HomeGap
 import dev.omalauncher.theme.LauncherStyle
@@ -145,6 +147,7 @@ import dev.omalauncher.ui.home.tileIconSize
 import dev.omalauncher.ui.keyStepped
 import dev.omalauncher.ui.menuLongPresses
 import dev.omalauncher.ui.passesKeys
+import dev.omalauncher.ui.roundControls
 import dev.omalauncher.ui.tile
 import dev.omalauncher.ui.IconOptions
 
@@ -166,6 +169,7 @@ fun StyleScreen(
         val style = runtime.style
         val draggedOpacity = remember { mutableStateOf<Double?>(null) }
         LazyColumn(contentPadding = LocalPanelScrollEnd.current) {
+            item { LookPicker(style, store.background) }
             item {
                 ThemeSection(
                     store,
@@ -224,9 +228,9 @@ fun StyleScreen(
             if (linux == LinuxState.Installed) {
                 item { Heading(R.string.style_launcher_widgets) }
                 item {
-                    val fonts = listOf(Style.SYSTEM_FONT) + runtime.terminalFont.families
-                    val systemFont = stringResource(R.string.style_system_font)
-                    FontOption(fonts, style.style[Style.FONT], label = { if (it == Style.SYSTEM_FONT) systemFont else it }) { family ->
+                    val fonts = listOf(Style.SYSTEM_FONT, Style.SANS_FONT) + runtime.terminalFont.families
+                    val named = mapOf(Style.SYSTEM_FONT to stringResource(R.string.style_system_font), Style.SANS_FONT to stringResource(R.string.style_sans_font))
+                    FontOption(fonts, style.style[Style.FONT], label = { named[it] ?: it }) { family ->
                         style.update { it.with(Style.FONT, family) }
                     }
                 }
@@ -447,6 +451,10 @@ private fun TerminalSection(
     OptionHint(pluralStringResource(R.plurals.style_terminal_size, columns, TerminalFont.format(font.size).removeSuffix(".0"), columns), Modifier.padding(top = 2.dp))
     Flag(R.string.style_keyboard_suggestions, R.string.style_on, R.string.style_off, style, Style.TERMINAL_SUGGESTIONS)
     OptionHint(stringResource(R.string.style_keyboard_suggestions_hint), Modifier.padding(bottom = 4.dp))
+    val draggedOpacity = remember { mutableStateOf<Double?>(null) }
+    NumberSlider(R.string.style_opacity, style, Style.TERMINAL_OPACITY, draggedOpacity)
+    Flag(R.string.style_message_button, R.string.style_shown, R.string.style_hidden, style, Style.MESSAGE_BUTTON)
+    OptionHint(stringResource(R.string.style_message_button_hint), Modifier.padding(bottom = 4.dp))
     Flag(R.string.style_keyboard_button, R.string.style_shown, R.string.style_hidden, style, Style.KEYBOARD_BUTTON)
     OptionHint(stringResource(R.string.style_keyboard_button_hint), Modifier.padding(bottom = 4.dp))
     LeftToRight { TerminalPreview(font, launcherFont) }
@@ -884,7 +892,24 @@ internal fun Flag(
             false -> 1
             null -> -1
         }
+    if (roundControls && selected >= 0 && on in SWITCHED) {
+        return SwitchOption(stringResource(label), selected == 0) { value -> style.update { it.with(all) { value } } }
+    }
     StyleOption(label, listOf(stringResource(on), stringResource(off)), selected, stringResource(R.string.style_differ)) { i -> style.update { it.with(all) { i == 0 } } }
+}
+
+private val SWITCHED = setOf(R.string.style_on, R.string.style_shown)
+
+@Composable
+private fun SwitchOption(
+    label: String,
+    on: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        BasicText(label, Modifier.weight(1f).padding(end = 12.dp), style = Mono.copy(color = Palette.foreground))
+        GlassSwitch(on, label, onChange)
+    }
 }
 
 @Composable
@@ -945,6 +970,7 @@ internal fun Segments(
     selected: Int,
     onSelect: (Int) -> Unit,
 ) {
+    if (roundControls) return GlassSegments(options, selected, onSelect)
     Box(Modifier.horizontalScroll(rememberScrollState())) {
         Row(Modifier.frame(1.dp, Palette.border, radius = 12.dp)) {
             options.forEachIndexed { i, option ->

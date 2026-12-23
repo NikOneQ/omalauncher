@@ -25,6 +25,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -429,12 +430,32 @@ fun Mark(
 }
 
 @Composable
+private fun Capsule(
+    label: String,
+    color: Color,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val source = remember { MutableInteractionSource() }
+    Box(
+        modifier
+            .padding(horizontal = 4.dp, vertical = 3.dp)
+            .springPress(source, 1.08f)
+            .clip(CircleShape)
+            .background(color.copy(alpha = 0.16f), CircleShape)
+            .clickable(source, null, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+    ) { BasicText(label, style = Mono.copy(color = color), softWrap = false) }
+}
+
+@Composable
 fun BracketAction(
     label: String,
     color: Color,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
+    if (roundControls) return Capsule(label, color, modifier, onClick)
     Box(modifier.clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 6.dp)) {
         BasicText("[ $label ]", style = Mono.copy(color = color))
     }
