@@ -18,7 +18,7 @@ val sherpaAar = file("libs/sherpa-onnx.aar")
 android {
     namespace = "dev.omalauncher"
     compileSdk {
-        version = release(37) { minorApiLevel = 1 }
+        version = release(37) { minorApiLevel = 2 }
     }
     ndkVersion = prootNdk
 
@@ -27,8 +27,8 @@ android {
         applicationId = "dev.omalauncher.plus"
         minSdk = 29
         targetSdk = 37
-        versionCode = 6002
-        versionName = "2.1.0.2"
+        versionCode = 6101
+        versionName = "2.2.0.1"
         ndk { abiFilters += "arm64-v8a" }
     }
 
