@@ -1,0 +1,81 @@
+name: upstream
+
+# Omalauncher+: merges the original Omalauncher into main every night. A merge that git can't settle, doesn't build or
+# fails a test never reaches main: the run fails instead, GitHub mails its owner, and the summary says what to look at.
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upstream
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    outputs:
+      merged: ${{ steps.merge.outputs.merged }}
+      version: ${{ steps.merge.outputs.version }}
+    steps:
+      # GitHub refuses a push that changes workflows with its own token, and the original's merges sometimes do. A
+      # deploy key that may write, kept as the secret MERGE_KEY, may; without one the token is used.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          ssh-key: ${{ secrets.MERGE_KEY }}
+
+      - name: Merge
+        id: merge
+        run: |
+          git config user.name "omalauncher-plus"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          code=0
+          scripts/merge-upstream.py --output "$GITHUB_OUTPUT" || code=$?
+          if [ "$code" = 2 ]; then
+            {
+              echo "## The original changed the same lines as this fork"
+              sed -n 's/^conflicts=//p' "$GITHUB_OUTPUT" | tr ' ' '\n' | sed 's/^/- /'
+              echo
+              echo "main is as it was. Merge it by hand: \`scripts/merge-upstream.py\` settles the rest."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$code"
+
+      - name: Keep the merge to build it
+        if: steps.merge.outputs.merged == 'true'
+        run: git push --force origin HEAD:refs/heads/upstream-merge
+
+  build:
+    needs: merge
+    if: needs.merge.outputs.merged == 'true'
+    uses: ./.github/workflows/plus.yml
+    with:
+      ref: upstream-merge
+
+  land:
+    needs: [merge, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: upstream-merge
+          fetch-depth: 0
+          ssh-key: ${{ secrets.MERGE_KEY }}
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: comment-baseline
+          path: app/src/test/resources
+
+      - name: Move main to the merge
+        run: |
+          git config user.name "omalauncher-plus"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet || git commit -qm "Comment counts after the merge" -- app/src/test/resources/comment-baseline.txt
+          git push origin HEAD:refs/heads/main
+          git push origin --delete upstream-merge
+          echo "Merged: Omalauncher+ ${{ needs.merge.outputs.version }}. The APK is with this run, unsigned." >> "$GITHUB_STEP_SUMMARY"
