@@ -268,6 +268,7 @@ final class BackPreview {
             Object top = field(info, "topActivity");
             if (top == null) top = field(info, "baseActivity");
             if (top instanceof android.content.ComponentName && excluded.contains(((android.content.ComponentName) top).getPackageName())) return false;
+            if (top instanceof android.content.ComponentName && playsItsOwn((android.content.ComponentName) top)) return false;
             if ((Integer) info.getClass().getMethod("getWindowingMode").invoke(info) != 1) continue;
             Object window = field(field(info, "configuration"), "windowConfiguration");
             bounds = new Rect((Rect) window.getClass().getMethod("getBounds").invoke(window));
@@ -281,6 +282,19 @@ final class BackPreview {
             return leash != null && !bounds.isEmpty();
         }
         return false;
+    }
+
+    /** Omalauncher+'s settings slide their own page under the finger while there's another below it. */
+    private static boolean playsItsOwn(android.content.ComponentName top) {
+        if (!"dev.omalauncher.plus".equals(top.getPackageName())) return false;
+        Context ctx = SystemUi.context();
+        if (ctx == null) return false;
+        try {
+            Bundle b = ctx.getContentResolver().call(PROVIDER, "ownBack", null, null);
+            return b != null && b.getBoolean("plays");
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private static int displayId;

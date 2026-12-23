@@ -22,7 +22,7 @@ import dev.omalauncher.ui.WidgetPick
 import dev.omalauncher.apps.AppHit
 
 class LauncherState {
-    val drawer = Animatable(0f)
+    val drawer = Animatable(0f).apply { updateBounds(lowerBound = 0f) }
 
     var onSettings: (SettingsPage, Int) -> Unit = { _, _ -> }
 
@@ -105,12 +105,13 @@ class LauncherState {
     private fun animate(
         target: Float,
         stiffness: Float,
-    ) = composeScope?.launch { drawer.animateTo(target, spring(stiffness = stiffness)) }
+        velocity: Float,
+    ) = composeScope?.launch { drawer.animateTo(target, spring(stiffness = stiffness), velocity) }
         ?: scope.launch { drawer.snapTo(target) }
 
-    fun open() = animate(1f, Spring.StiffnessMediumLow)
+    fun open(velocity: Float = 0f) = animate(1f, Spring.StiffnessMediumLow, velocity)
 
-    fun close() = animate(0f, Spring.StiffnessMedium)
+    fun close(velocity: Float = 0f) = animate(0f, if (velocity == 0f) Spring.StiffnessMedium else Spring.StiffnessMediumLow, velocity)
 
     /** Compose animations pause while the launcher is in the background, and could leave an invisible drawer catching touches. */
     fun closeNow() =
@@ -132,7 +133,7 @@ class LauncherState {
         if (fraction != 0f) lastDragUp = fraction > 0
         drawer.snapTo((drawer.value + fraction).coerceIn(0f, 1f)) }
 
-    val pull = Animatable(0f)
+    val pull = Animatable(0f).apply { updateBounds(0f, 1f) }
 
     var pulled by mutableStateOf<String?>(null)
 
@@ -145,7 +146,10 @@ class LauncherState {
 
     fun pullBy(fraction: Float) = scope.launch { pull.snapTo((pull.value + fraction).coerceIn(0f, 1f)) }
 
-    fun settlePull(velocity: Float) {
+    fun settlePull(
+        velocity: Float,
+        height: Float,
+    ) {
         val open =
             when {
                 velocity > 800f -> true
@@ -153,33 +157,45 @@ class LauncherState {
                 pullFromOpen -> pull.value > 0.8f
                 else -> pull.value > 0.2f
             }
-        if (open) composeScope?.launch { pull.animateTo(1f, spring(stiffness = Spring.StiffnessMediumLow)) } else closePull()
+        if (open) openPulled(velocity / height) else closePull(velocity / height)
+    }
+
+    fun openPulled(velocity: Float = 0f) {
+        composeScope?.launch { pull.animateTo(1f, spring(stiffness = Spring.StiffnessMediumLow), velocity) }
     }
 
     fun openPull(name: String) {
-        val compose = composeScope ?: return
+        if (composeScope == null) return
         close()
         pulled = name
-        compose.launch { pull.animateTo(1f, spring(stiffness = Spring.StiffnessMediumLow)) }
+        openPulled()
     }
 
-    fun closePull() {
+    fun closePull(velocity: Float = 0f) {
         // Read once: composition can start between launching and running, and animating outside it has no frame clock.
         val compose = composeScope
         (compose ?: CoroutineScope(Dispatchers.Main)).launch {
-            if (compose != null) pull.animateTo(0f, spring(stiffness = Spring.StiffnessMedium)) else pull.snapTo(0f)
+            if (compose == null) {
+                pull.snapTo(0f)
+            } else {
+                pull.animateTo(0f, spring(stiffness = if (velocity == 0f) Spring.StiffnessMedium else Spring.StiffnessMediumLow), velocity)
+            }
             pulled = null
         }
     }
 
-    fun settle(velocity: Float) {
+    fun settle(
+        velocity: Float,
+        height: Float,
+    ) {
+        val carried = -velocity / height
         when {
-            velocity < -800f -> open()
-            velocity > 800f -> close()
+            velocity < -800f -> open(carried)
+            velocity > 800f -> close(carried)
             // Compose sometimes reports 0 velocity for the first gesture after resuming.
             velocity == 0f && drawer.value > 0.05f -> if (lastDragUp) open() else close()
-            drawer.value > 0.2f -> open()
-            else -> close()
+            drawer.value > 0.2f -> open(carried)
+            else -> close(carried)
         }
     }
 }

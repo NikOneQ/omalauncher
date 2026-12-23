@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -153,12 +152,12 @@ internal fun Modifier.drawerSwipe(
     state: LauncherState,
     enabled: Boolean = true,
 ): Modifier {
-    val screenHeight = with(LocalDensity.current) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
+    val screenHeight = screenHeightPx()
     return draggable(
         orientation = Orientation.Vertical,
         enabled = enabled,
         state = rememberDraggableState { dy -> state.dragBy(-dy / screenHeight) },
-        onDragStopped = { velocity -> state.settle(velocity) },
+        onDragStopped = { velocity -> state.settle(velocity, screenHeight) },
     )
 }
 
@@ -191,7 +190,7 @@ internal fun Modifier.homeSwipe(
     // Whether the drawer shows is only read when it matters: read here, it would recompose all of home (its Box is
     // inline) each time the drawer opens or closes.
     val drags = gestures[HomeGesture.SwipeUp] != GestureAction.None || gestures[HomeGesture.SwipeDown] != GestureAction.None || drawerShown
-    val screenHeight = with(LocalDensity.current) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
+    val screenHeight = screenHeightPx()
     val far = with(LocalDensity.current) { GestureDistance.toPx() }
     val drag = remember { DragTrack() }
     // Compose drops a drag under way when its handler is replaced.
@@ -231,8 +230,8 @@ internal fun Modifier.homeSwipe(
         },
         onDragStopped = { velocity ->
             when (drag.kind) {
-                HomeDrag.Drawer -> state.settle(velocity)
-                HomeDrag.Pull -> state.settlePull(velocity)
+                HomeDrag.Drawer -> state.settle(velocity, screenHeight)
+                HomeDrag.Pull -> state.settlePull(velocity, screenHeight)
                 // Far enough, or flung, the way it started; not when turned back.
                 HomeDrag.Action ->
                     if (kotlin.math.abs(drag.travelled) >= far || (velocity * drag.travelled > 0f && kotlin.math.abs(velocity) > FLING)) {
@@ -257,7 +256,7 @@ private const val FLING = 800f
  */
 @Composable
 internal fun Modifier.pullSwipe(state: LauncherState): Modifier {
-    val screenHeight = with(LocalDensity.current) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
+    val screenHeight = screenHeightPx()
     val pushToClose =
         remember(state, screenHeight) {
             object : NestedScrollConnection {
@@ -283,7 +282,7 @@ internal fun Modifier.pullSwipe(state: LauncherState): Modifier {
 
                 override suspend fun onPreFling(available: Velocity): Velocity {
                     if (state.pull.value >= 1f) return Velocity.Zero
-                    state.settlePull(available.y)
+                    state.settlePull(available.y, screenHeight)
                     return available
                 }
             }
@@ -292,6 +291,6 @@ internal fun Modifier.pullSwipe(state: LauncherState): Modifier {
         orientation = Orientation.Vertical,
         state = rememberDraggableState { dy -> state.pullBy(dy / screenHeight) },
         onDragStarted = { state.startPull() },
-        onDragStopped = { velocity -> state.settlePull(velocity) },
+        onDragStopped = { velocity -> state.settlePull(velocity, screenHeight) },
     )
 }

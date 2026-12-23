@@ -160,7 +160,7 @@ internal fun rememberDrawerPull(
     state: LauncherState,
     onScrollDown: () -> Unit,
 ): NestedScrollConnection {
-    val screenHeight = with(LocalDensity.current) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
+    val screenHeight = screenHeightPx()
     return remember(state, screenHeight) {
         var keyboardDismissed = false
         object : NestedScrollConnection {
@@ -190,7 +190,7 @@ internal fun rememberDrawerPull(
             override suspend fun onPreFling(available: Velocity): Velocity {
                 keyboardDismissed = false
                 if (state.drawer.value >= 1f) return Velocity.Zero
-                state.settle(available.y)
+                state.settle(available.y, screenHeight)
                 return available
             }
         }

@@ -16,12 +16,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.key
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.LinuxState
 import dev.omalauncher.ui.LocalPanelBack
+import dev.omalauncher.ui.SlidingPages
+import dev.omalauncher.ui.rememberPageSlides
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.GesturesScreen
 import dev.omalauncher.ui.home.PagesScreen
@@ -45,6 +46,10 @@ fun SnapshotStateList<SettingsPage>.pop(page: SettingsPage) {
     if (at >= 0) removeRange(at, size)
 }
 
+private fun SnapshotStateList<SettingsPage>.leave(page: SettingsPage) {
+    remove(page)
+}
+
 @Composable
 fun SettingsPages(
     runtime: Runtime,
@@ -52,15 +57,14 @@ fun SettingsPages(
     homePage: Int,
     onClose: () -> Unit,
 ) {
-    val close = { page: SettingsPage -> if (stack.indexOf(page) == 0) onClose() else stack.pop(page) }
+    val slides = rememberPageSlides<SettingsPage>()
+    val close = { page: SettingsPage -> if (stack.indexOf(page) == 0) onClose() else slides.close(page) { stack.leave(page) } }
     // Compose runs the back handlers added later first: the screens' own (a store page, a license).
     BackHandler(enabled = stack.isNotEmpty()) { close(stack.last()) }
     Box(Modifier.fillMaxSize().background(Palette.background)) {
-        stack.toList().forEachIndexed { i, page ->
-            key(page) {
-                CompositionLocalProvider(LocalPanelBack provides if (i == 0) null else ({ close(page) })) {
-                    SettingsPage(runtime, page, stack, homePage, onDismiss = { close(page) })
-                }
+        SlidingPages(slides, stack.toList(), onGone = stack::leave) { i, page ->
+            CompositionLocalProvider(LocalPanelBack provides if (i == 0) null else ({ close(page) })) {
+                SettingsPage(runtime, page, stack, homePage, onDismiss = { close(page) })
             }
         }
     }

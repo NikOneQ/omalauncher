@@ -81,6 +81,7 @@ internal fun PulledPanel(
             LaunchedEffect(name) { state.closePull() }
             return
         }
+    val height = screenHeightPx()
     CompositionLocalProvider(LocalInputFocus provides true) {
         Box(
             Modifier
@@ -97,7 +98,7 @@ internal fun PulledPanel(
                 .graphicsLayer {
                     alpha = state.pull.value
                     compositingStrategy = CompositingStrategy.ModulateAlpha
-                    translationY = -(1f - state.pull.value) * size.height * 0.6f
+                    translationY = -(1f - state.pull.value) * height
                 },
         ) {
             WidgetScreen(inst, Modifier.fillMaxSize())

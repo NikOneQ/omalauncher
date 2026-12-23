@@ -50,6 +50,7 @@ class BackToHomeProvider : ContentProvider() {
                 }
             // Home's background, small and blurred, for around a shrinking app (Backdrop).
             BACKDROP -> context?.let { ctx -> Backdrop.bitmap(ctx) }?.let { Bundle().apply { putParcelable("bitmap", it) } }
+            OWN_BACK -> Bundle().apply { putBoolean("plays", OwnBack.plays) }
             HANDOFF -> {
                 val e = extras ?: return null
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -97,6 +98,7 @@ class BackToHomeProvider : ContentProvider() {
     companion object {
         const val METHOD = "backToHome"
         const val HANDOFF = "handoff"
+        private const val OWN_BACK = "ownBack"
         const val CONFIG = "config"
         const val BACKDROP = "backdrop"
         const val SYSTEM_UI = "com.android.systemui"

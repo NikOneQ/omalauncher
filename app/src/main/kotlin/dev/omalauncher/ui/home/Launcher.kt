@@ -3,7 +3,6 @@ package dev.omalauncher.ui.home
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.activity.compose.BackHandler
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.constrainHeight
@@ -133,14 +132,13 @@ private fun DesktopScreen(
     state: LauncherState,
 ) {
     val context = LocalContext.current
-    BackHandler {
+    HomeBack(state) {
         when {
-            state.shared != null -> state.shared = null
-            state.sharing != null -> state.sharing = null
-            state.pickingWidget != null -> state.pickingWidget = null
-            runtime.widgets.openScreen != null -> runtime.widgets.openScreen = null
-            state.pulled != null -> state.closePull()
-            else -> state.close()
+            state.shared != null -> ({ state.shared = null })
+            state.sharing != null -> ({ state.sharing = null })
+            state.pickingWidget != null -> ({ state.pickingWidget = null })
+            runtime.widgets.openScreen != null -> ({ runtime.widgets.openScreen = null })
+            else -> null
         }
     }
 
@@ -286,13 +284,14 @@ private fun DesktopScreen(
             .then(if (side != null) Modifier.wrapContentWidth().widthIn(max = ReadingWidth) else Modifier),
     ) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
+            val screenHeight = screenHeightPx()
             val slide =
                 Modifier.graphicsLayer {
                     val progress = state.drawer.value
                     alpha = progress.coerceAtMost(1f)
                     // ModulateAlpha took a Galaxy Tab A8's slide from 40 ms a frame to 21.
                     compositingStrategy = CompositingStrategy.ModulateAlpha
-                    translationY = (1f - progress) * size.height * 0.6f
+                    translationY = (1f - progress) * screenHeight
                 }
             val release = remember(state) { { state.promptRequest = PromptRequest.Release } }
             // Composing and measuring the drawer's list on each opening held a Galaxy Tab A8's first frame for 120-220 ms.
