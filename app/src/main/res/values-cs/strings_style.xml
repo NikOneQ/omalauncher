@@ -12,8 +12,6 @@
     <string name="style_icons">ikony</string>
     <string name="style_monochrome">jednobarevné</string>
     <string name="style_colored">barevné</string>
-    <string name="style_icon_pack">sada ikon</string>
-    <string name="style_icon_pack_none">žádná</string>
     <string name="style_home_apps">aplikace na ploše</string>
     <string name="style_boxed">v rámečku</string>
     <string name="style_icon_only">jen ikona</string>
@@ -134,7 +132,6 @@
     <string name="gestures_swipe_up">přejetí nahoru</string>
     <string name="gestures_swipe_down">přejetí dolů</string>
     <string name="gestures_double_tap">dvojité klepnutí</string>
-    <string name="gestures_lock">zamknout obrazovku</string>
     <string name="gestures_nothing">nic</string>
     <string name="gestures_has_errors">%1$s (obsahuje chyby)</string>
     <string name="gestures_missing">%1$s (chybí)</string>
@@ -149,7 +146,6 @@
     <string name="gestures_stock_drawer">původní zásuvka</string>
     <string name="gestures_drawer_shows">zásuvka: %1$s</string>
     <string name="gestures_swipe_down_nothing">přejetí dolů nic neotevírá</string>
-    <string name="gestures_double_tap_nothing">dvojité klepnutí nic nedělá</string>
     <string name="gestures_until_fixed">%1$s, dokud se to neopraví: %2$s</string>
     <string name="gestures_keybar_until_fixed">lišta kláves terminálu je původní, dokud se to neopraví: %1$s</string>
     <string name="gestures_strip_until_fixed">lišta nedávných aplikací je původní, dokud se to neopraví: %1$s</string>

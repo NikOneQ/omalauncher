@@ -83,7 +83,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import dev.omalauncher.apps.IconPack
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.LauncherFont
@@ -91,6 +90,7 @@ import dev.omalauncher.linux.LinuxState
 import dev.omalauncher.linux.TerminalFont
 import dev.omalauncher.linux.TerminalText
 import dev.omalauncher.terminal.TerminalLibrary
+import dev.omalauncher.theme.ForkStyle
 import dev.omalauncher.theme.OmarchyTheme
 import dev.omalauncher.theme.Setting
 import dev.omalauncher.theme.Style
@@ -146,6 +146,7 @@ import dev.omalauncher.ui.keyStepped
 import dev.omalauncher.ui.menuLongPresses
 import dev.omalauncher.ui.passesKeys
 import dev.omalauncher.ui.tile
+import dev.omalauncher.ui.IconOptions
 
 @Composable
 fun StyleScreen(
@@ -180,7 +181,6 @@ fun StyleScreen(
             item { Flag(R.string.style_wallpaper_sync, R.string.style_on, R.string.style_off, style, Style.WALLPAPER_SYNC) }
             item { Heading(R.string.style_home_screen) }
             item { Flag(R.string.style_icons, R.string.style_monochrome, R.string.style_colored, style, Style.MONOCHROME_ICONS) }
-            item { IconPackOption(style) }
             item { ChoiceOption(R.string.style_launcher_icons, listOf(R.string.style_icons_smooth to Style.SMOOTH_ICONS, R.string.style_icons_pixel to Style.PIXEL_ICONS), Style.ICON_STYLE, style) }
             item { Flag(R.string.style_home_apps, R.string.style_boxed, R.string.style_icon_only, style, Style.APP_TILES) }
             item { Flag(R.string.style_recent_apps, R.string.style_shown, R.string.style_hidden, style, Style.RECENT_APPS) }
@@ -189,6 +189,7 @@ fun StyleScreen(
             item { Flag(R.string.style_empty_page_right, R.string.style_shown, R.string.style_hidden, style, Style.EMPTY_PAGE_RIGHT) }
             item { Flag(R.string.style_parallax, R.string.style_on, R.string.style_off, style, Style.PARALLAX) }
             item { ChoiceOption(R.string.style_page_turn, listOf(R.string.style_page_turn_flat to "flat", R.string.style_page_turn_curl to "curl"), Style.PAGE_TURN, style) }
+            item { ChoiceOption(R.string.style_page_backgrounds, listOf(R.string.style_page_backgrounds_fade to ForkStyle.FADE, R.string.style_page_backgrounds_slide to ForkStyle.SLIDE), ForkStyle.PAGE_BACKGROUNDS, style) }
             item { Flag(R.string.style_app_animation, R.string.style_on, R.string.style_off, style, Style.APP_ANIMATION) }
             item { CountOption(R.string.style_columns, Style.COLUMNS, style) }
             item { Flag(R.string.style_pages, R.string.style_pages_one, R.string.style_pages_auto, style, Style.FORCE_SINGLE_PAGE) }
@@ -197,6 +198,8 @@ fun StyleScreen(
             if (style.style[Style.UNFOLDED_LAYOUT]) item { CountOption(R.string.style_unfolded_columns, Style.UNFOLDED_COLUMNS, style) }
             item { NumberOption(R.string.style_corners, Corners.entries.map { it.label to it.scale.toDouble() }, Style.CORNER_SCALE, style) }
             item { HomePreview(runtime, draggedOpacity.value) }
+            // This fork's icon settings (style.toml's [icons], from Omalauncher+).
+            item { IconOptions(runtime, style) }
             // Like Hyprland's gaps_in, gaps_out and border_size; the colors are in style.toml.
             item { Heading(R.string.style_widgets) }
             item { Stepper(R.string.style_gaps_in, style, Style.GAPS_IN) }
@@ -705,23 +708,6 @@ internal fun Heading(
 }
 
 @Composable
-private fun IconPackOption(style: StyleStore) {
-    val context = LocalContext.current
-    val packs by produceState(emptyList<Pair<String, String>>()) { value = withContext(Dispatchers.IO) { IconPack.installed(context) } }
-    val selected = style.style[Style.ICON_PACK]
-    val none = stringResource(R.string.style_icon_pack_none)
-    val names = packs.toMap()
-    val options = listOf<String?>(null) + packs.map { it.first } + listOfNotNull(selected?.takeIf { it !in names })
-    val label = { pkg: String? -> if (pkg == null) none else names[pkg] ?: pkg }
-    DropdownOption(
-        stringResource(R.string.style_icon_pack),
-        value = { BasicText(label(selected), Modifier.weight(1f, fill = false), style = Mono.copy(color = Palette.foreground), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-    ) { close ->
-        ChoicePopup(options, selected, BelowAnchorStart, onDismiss = close, onPick = { pkg -> style.update { it.with(Style.ICON_PACK, pkg) } }, label = label)
-    }
-}
-
-@Composable
 private fun FontOption(
     families: List<String>,
     selected: String,
@@ -915,7 +901,7 @@ private fun ChoiceOption(
 }
 
 @Composable
-private fun NumberOption(
+internal fun NumberOption(
     @StringRes label: Int,
     presets: List<Pair<Int, Double>>,
     setting: Setting.Number,

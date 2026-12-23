@@ -3,7 +3,9 @@ package dev.omalauncher.ui.settings
 import dev.omalauncher.ui.LocalPanelScrollEnd
 import android.app.role.RoleManager
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
+import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.annotation.WorkerThread
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -38,6 +40,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.setValue
@@ -46,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,6 +58,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.omalauncher.system.AppLanguage
 import dev.omalauncher.BuildConfig
 import dev.omalauncher.net.LocalNetwork
+import dev.omalauncher.backup.ZipBackup
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.JobState
@@ -62,6 +67,7 @@ import dev.omalauncher.widgets.Market
 import dev.omalauncher.widgets.WidgetEngine
 import dev.omalauncher.widgets.market.CatalogEntry
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 import dev.omalauncher.storage.MoveFromOmalauncher
@@ -81,6 +87,10 @@ import dev.omalauncher.ui.home.AnnouncementDialog
 import dev.omalauncher.ui.home.gestureLabel
 import dev.omalauncher.ui.passesKeys
 import dev.omalauncher.ui.rememberAskPermission
+import dev.omalauncher.ui.ConfirmDialog
+import dev.omalauncher.ui.hiddenAppsSubtitle
+import dev.omalauncher.ui.otherAppsRow
+import dev.omalauncher.ui.focus.focusSubtitle
 
 @Composable
 fun SettingsScreen(
@@ -93,6 +103,10 @@ fun SettingsScreen(
     onLinux: () -> Unit,
     onLicenses: () -> Unit,
     onGestures: () -> Unit,
+    onSearch: () -> Unit,
+    onHiddenApps: () -> Unit = {},
+    onQuickTiles: () -> Unit,
+    onFocus: () -> Unit = {},
     onPermissions: () -> Unit,
     onAnimations: () -> Unit,
     onComputers: () -> Unit,
@@ -101,7 +115,7 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val linux by runtime.bootstrap.state.collectAsState()
-    val installed = linux == LinuxState.Installed && !runtime.linuxStopped
+    val installed = linux == LinuxState.Installed
     val missingApps by produceState(0, installed, runtime.pacman.revision.intValue, runtime.widgets.missing.toMap()) { value = if (installed) runtime.missingApps.count() else 0 }
     var localNetworkMissing by remember { mutableStateOf(LocalNetwork.missing(context)) }
     // Once Android won't show its dialog any more, the switch is in the app's own settings.
@@ -129,7 +143,9 @@ fun SettingsScreen(
     OverlayPanel(stringResource(R.string.settings_title), onDismiss, contentWidth = ReadingWidth, scrollsUnderBars = true) {
         val linuxStatus =
             when (val l = linux) {
-                LinuxState.Installed -> stringResource(if (runtime.linuxStopped) R.string.settings_linux_stopped else R.string.settings_linux_installed)
+                LinuxState.Installed ->
+                    stringResource(if (runtime.shuttingDown) R.string.fork_settings_linux_shutting_down else R.string.fork_settings_linux_running)
+                LinuxState.Off -> stringResource(R.string.fork_settings_linux_off)
                 is LinuxState.Installing ->
                     l.progress?.let { stringResource(R.string.settings_linux_installing_percent, (it * 100).toInt(), stringResource(l.stage.label)) }
                         ?: stringResource(R.string.settings_linux_installing, stringResource(l.stage.label))
@@ -151,7 +167,12 @@ fun SettingsScreen(
                     stringResource(R.string.settings_gestures_subtitle, runtime.gestureLabel(runtime.gestures.swipeUp), runtime.gestureLabel(runtime.gestures.swipeDown)),
                     onGestures,
                 ),
+                SettingsRow(R.string.settings_search, stringResource(R.string.settings_search_subtitle), onSearch),
+                SettingsRow(R.string.app_tweaks_settings, hiddenAppsSubtitle(runtime), onHiddenApps),
+                SettingsRow(R.string.qs_tiles_title, stringResource(R.string.qs_tiles_subtitle), onQuickTiles),
+                SettingsRow(R.string.focus_title, dev.omalauncher.ui.focus.focusSubtitle(runtime), onFocus),
                 languageRow(),
+                otherAppsRow(),
                 SettingsRow(R.string.settings_linux, linuxStatus, onLinux),
                 if (installed) {
                     SettingsRow(
@@ -180,6 +201,7 @@ fun SettingsScreen(
                 },
                 SettingsRow(R.string.settings_permissions, stringResource(R.string.settings_permissions_subtitle), onPermissions),
                 SettingsRow(R.string.backup_title, stringResource(R.string.backup_subtitle), onBackup),
+                olderBackupRow(runtime),
                 SettingsRow(R.string.settings_android, stringResource(R.string.settings_android_subtitle)) {
                     context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 },
@@ -195,7 +217,7 @@ fun SettingsScreen(
     if (moving) MoveFromOmalauncherDialog(onDismiss = { moving = false })
 }
 
-private class SettingsRow(
+internal class SettingsRow(
     @StringRes val title: Int,
     val subtitle: String,
     val onClick: () -> Unit,
@@ -211,6 +233,48 @@ private fun languageRow(): SettingsRow {
     val label = { tag: String? -> tag?.let(AppLanguage::offeredName) ?: phone }
     return SettingsRow(R.string.settings_language, label(picked)) {}.apply {
         menu = { close -> ChoicePopup(listOf(null) + AppLanguage.supported, picked, BelowAnchorEnd, onDismiss = close, onPick = { AppLanguage.pick(context, it) }, label = label) }
+    }
+}
+
+/**
+ * Imports a zip from Omalauncher+'s own backup, written before 2.9: it puts one in place and starts the launcher
+ * again (see [ZipBackup]), once the user agrees to. Exports go through [BackupScreen].
+ */
+@Composable
+private fun olderBackupRow(runtime: Runtime): SettingsRow {
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    val scope = rememberCoroutineScope()
+    var importing by remember { mutableStateOf<Uri?>(null) }
+    fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { importing = it }
+    importing?.let { uri ->
+        ConfirmDialog(
+            stringResource(R.string.fork_backup_import_title),
+            stringResource(R.string.fork_backup_import_message),
+            stringResource(R.string.fork_backup_import_confirm),
+            onDismiss = { importing = null },
+        ) {
+            importing = null
+            scope.launch {
+                val error =
+                    withContext(Dispatchers.IO) {
+                        runCatching { ZipBackup.import(context, uri) { id, provider -> runtime.appWidgets.info(id)?.provider?.flattenToString() == provider } }
+                            .exceptionOrNull()
+                    }
+                toast(
+                    when {
+                        error is ZipBackup.NotABackup && error.newer -> resources.getString(R.string.fork_backup_newer)
+                        error is ZipBackup.NotABackup -> resources.getString(R.string.fork_backup_not_a_backup)
+                        else -> resources.getString(R.string.fork_backup_import_failed, error?.message)
+                    },
+                )
+            }
+        }
+    }
+    return SettingsRow(R.string.fork_settings_older_backup, stringResource(R.string.fork_settings_older_backup_subtitle)) {
+        // Some file managers call a zip just bytes.
+        open.launch(arrayOf(ZipBackup.MIME, "application/x-zip-compressed", "application/octet-stream"))
     }
 }
 

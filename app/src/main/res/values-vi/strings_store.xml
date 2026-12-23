@@ -37,6 +37,7 @@
     <!-- The store's tabs; the others are categories the store names. -->
     <string name="store_tab_all">tất cả</string>
     <string name="store_tab_new">mới</string>
+    <string name="store_tab_official">chính thức</string>
     <string name="store_tab_installed">đã cài đặt</string>
     <!-- The category of one the store gives none: a tab, and on its card. -->
     <string name="store_category_other">khác</string>
@@ -56,6 +57,7 @@
 
     <!-- %1$s is what they are, like "widgets"; %2$s the store's repo, like "SimonSchubert/omarchy-widgets". -->
     <string name="store_reviewed">%1$s đã được kiểm duyệt, lấy từ github.com/%2$s</string>
+    <string name="store_official">%1$s chính thức đi kèm Omalauncher+, cài đặt từ ứng dụng</string>
     <string name="store_loading">đang tải…</string>
     <!-- %1$s is what they are, like "widgets". -->
     <string name="store_empty">chưa có %1$s nào</string>

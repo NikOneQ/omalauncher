@@ -23,10 +23,17 @@ import dev.omalauncher.Runtime
 import dev.omalauncher.linux.LinuxState
 import dev.omalauncher.ui.LocalPanelBack
 import dev.omalauncher.theme.Palette
-import dev.omalauncher.ui.home.GesturesScreen
+import dev.omalauncher.ui.GesturesScreen
 import dev.omalauncher.ui.home.PagesScreen
 import dev.omalauncher.ui.store.ShareWidgetScreen
 import dev.omalauncher.ui.store.StoreScreen
+import dev.omalauncher.ui.HiddenAppsScreen
+import dev.omalauncher.ui.JobsScreen
+import dev.omalauncher.ui.QuickTilesScreen
+import dev.omalauncher.ui.SearchScreen
+import dev.omalauncher.ui.SnapshotsScreen
+import dev.omalauncher.ui.SshScreen
+import dev.omalauncher.ui.focus.FocusScreen
 
 fun SnapshotStateList<SettingsPage>.push(page: SettingsPage) {
     val at = indexOf(page)
@@ -68,7 +75,7 @@ private fun SettingsPage(
     onDismiss: () -> Unit,
 ) {
     val close = onDismiss
-    val linuxInstalled = runtime.bootstrap.state.collectAsState().value == LinuxState.Installed && !runtime.linuxStopped
+    val linuxInstalled = runtime.bootstrap.state.collectAsState().value == LinuxState.Installed
 
     fun agent(
         title: String,
@@ -90,6 +97,10 @@ private fun SettingsPage(
                 onLinux = { stack.push(SettingsPage.Linux) },
                 onLicenses = { stack.push(SettingsPage.Licenses) },
                 onGestures = { stack.push(SettingsPage.Gestures) },
+                onSearch = { stack.push(SettingsPage.Search) },
+                onHiddenApps = { stack.push(SettingsPage.HiddenApps) },
+                onQuickTiles = { stack.push(SettingsPage.QuickTiles) },
+                onFocus = { stack.push(SettingsPage.Focus) },
                 onPermissions = { stack.push(SettingsPage.Permissions) },
                 onAnimations = { stack.push(SettingsPage.Animations) },
                 onComputers = { stack.push(SettingsPage.Computers) },
@@ -110,6 +121,7 @@ private fun SettingsPage(
                 AgentsScreen(
                     runtime,
                     onDismiss = close,
+                    onJobs = { stack.push(SettingsPage.Jobs) },
                     onOpen = { agent ->
                         close()
                         runtime.terminal(agent.command, agent.name, agent)
@@ -122,13 +134,20 @@ private fun SettingsPage(
         SettingsPage.PanelStore -> StoreScreen(runtime.widgets, runtime.agents.installed, homePage, runtime.themes.picked, onDismiss = close, initialKind = OwlKind.Panel, onOpenApp = runtime::openOwlApp, gestures = runtime.gestures, themes = runtime.themes)
         SettingsPage.WallpaperStore -> StoreScreen(runtime.widgets, runtime.agents.installed, homePage, runtime.themes.picked, onDismiss = close, initialKind = OwlKind.Wallpaper, onOpenApp = runtime::openOwlApp, gestures = runtime.gestures, themes = runtime.themes)
         SettingsPage.Packages -> PackagesScreen(runtime, onDismiss = close)
-        SettingsPage.Linux -> LinuxScreen(runtime, onDismiss = close)
+        SettingsPage.Linux -> LinuxScreen(runtime, onDismiss = close, onSsh = { stack.push(SettingsPage.Ssh) }, onSnapshots = { stack.push(SettingsPage.Snapshots) })
+        SettingsPage.Ssh -> SshScreen(runtime, onDismiss = close)
         SettingsPage.Licenses -> LicensesScreen(onDismiss = close)
         SettingsPage.Gestures -> {
             var sharing by remember { mutableStateOf<WidgetSpec?>(null) }
             GesturesScreen(runtime, onDismiss = close, onAgent = ::agent, onStore = { stack.push(SettingsPage.PanelStore) }, onShare = { sharing = it })
             sharing?.let { spec -> ShareOwl(runtime, spec, ::agent) { sharing = null } }
         }
+        SettingsPage.Search -> SearchScreen(runtime, onDismiss = close)
+        SettingsPage.HiddenApps -> HiddenAppsScreen(runtime, onDismiss = close)
+        SettingsPage.QuickTiles -> QuickTilesScreen(runtime, onDismiss = close)
+        SettingsPage.Focus -> dev.omalauncher.ui.focus.FocusScreen(runtime, onDismiss = close)
+        SettingsPage.Snapshots -> SnapshotsScreen(runtime, onDismiss = close)
+        SettingsPage.Jobs -> JobsScreen(runtime, onDismiss = close)
         SettingsPage.Permissions -> PermissionsScreen(runtime, onDismiss = close)
         SettingsPage.Animations -> AnimationsScreen(runtime, onDismiss = close)
         SettingsPage.Computers -> LinkedComputersScreen(runtime, onDismiss = close, onLinux = { stack.push(SettingsPage.Linux) })

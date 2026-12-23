@@ -14,8 +14,6 @@
     <string name="style_icons">ícones</string>
     <string name="style_monochrome">monocromáticos</string>
     <string name="style_colored">coloridos</string>
-    <string name="style_icon_pack">pacote de ícones</string>
-    <string name="style_icon_pack_none">nenhum</string>
     <string name="style_home_apps">apps no início</string>
     <string name="style_boxed">em caixa</string>
     <string name="style_icon_only">só ícone</string>
@@ -140,7 +138,6 @@
     <string name="gestures_swipe_up">deslizar para cima</string>
     <string name="gestures_swipe_down">deslizar para baixo</string>
     <string name="gestures_double_tap">toque duplo</string>
-    <string name="gestures_lock">bloquear tela</string>
     <string name="gestures_nothing">nada</string>
     <string name="gestures_has_errors">%1$s (tem erros)</string>
     <string name="gestures_missing">%1$s (ausente)</string>
@@ -155,7 +152,6 @@
     <string name="gestures_stock_drawer">a gaveta original</string>
     <string name="gestures_drawer_shows">gaveta de apps: %1$s</string>
     <string name="gestures_swipe_down_nothing">deslizar para baixo não abre nada</string>
-    <string name="gestures_double_tap_nothing">o toque duplo não faz nada</string>
     <string name="gestures_until_fixed">%1$s até ser corrigido: %2$s</string>
     <string name="gestures_keybar_until_fixed">a barra de teclas do terminal é a original até ser corrigida: %1$s</string>
     <string name="gestures_strip_until_fixed">a barra de apps é a original até ser corrigida: %1$s</string>

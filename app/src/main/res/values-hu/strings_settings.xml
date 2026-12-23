@@ -146,4 +146,5 @@
     <string name="backup_part_linux_apps_about">az általad telepítettek listája. importálás után a beállítások › csomagok újra telepítheti őket.</string>
     <string name="backup_part_none">nincs</string>
     <string name="settings_packages_missing">%1$d hiányzik. koppints a telepítéshez</string>
+    <string name="screen_lock_description">Lehetővé teszi, hogy az Omalauncher lezárja a képernyőt, ha duplán koppintasz a kezdőképernyőre, vagy ha egy widget kéri. Nem kap eseményeket, és semmit sem olvas a képernyőn.</string>
 </resources>

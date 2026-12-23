@@ -6,6 +6,7 @@ import androidx.core.content.edit
 import dev.omalauncher.widgets.lang.sha256Hex
 import android.content.ComponentCallbacks
 import android.content.Context
+import android.content.res.AssetManager
 import android.content.res.Configuration
 import android.os.FileObserver
 import android.util.Log
@@ -26,7 +27,12 @@ import dev.omalauncher.linux.Proot
 import dev.omalauncher.linux.pacmanInstall
 import dev.omalauncher.linux.runJob
 import dev.omalauncher.theme.Palette
+import dev.omalauncher.theme.GestureAction
+import dev.omalauncher.theme.GestureStyle
+import dev.omalauncher.theme.panel
 import dev.omalauncher.theme.Style
+import dev.omalauncher.jobs.Jobs
+import dev.omalauncher.jobs.JobsFile
 import dev.omalauncher.theme.StyleStore
 import dev.omalauncher.theme.WallpaperPlace
 import dev.omalauncher.theme.wallpaperState
@@ -89,6 +95,9 @@ class WidgetEngine(
     private val runtime: Runtime,
 ) {
     val dir = LauncherData.widgetsDir(context)
+
+    /** The app's own files: the store's official tab lists the bundled examples from them. */
+    val assets: AssetManager get() = context.assets
     private val errorDir get() = File(dir, ".errors")
 
     private val limits by lazy { BuildLimits.of(context) }
@@ -114,10 +123,13 @@ class WidgetEngine(
     val layout = WidgetLayout(context)
     val shortcuts = Shortcuts(context, layout)
 
+    /** The phone's apps' widgets on home; [Runtime.appWidgets] hosts them. */
+    val androidWidgets = AndroidWidgets(context, layout).also { it.onDelete = { id -> runtime.appWidgets.delete(id) } }
     val home =
         HomeStore(context, this, runtime).also { home ->
             layout.onSave = home::changed
             shortcuts.onSave = home::changed
+            androidWidgets.onSave = home::changed
         }
     private val scope =
         CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, e -> Log.e("widgets", "a widget's job failed", e) })
@@ -265,7 +277,7 @@ class WidgetEngine(
 
     fun panels(): List<WidgetSpec> = specs.filter { it.kind == OwlKind.Panel && it.file.name != STOCK_DRAWER }
 
-    fun drawerPanel(): String? = listOf(LauncherStyle.style[Style.SWIPE_UP], DRAWER, STOCK_DRAWER).firstOrNull { panelInstance(it) != null }
+    fun drawerPanel(): String? = listOfNotNull(GestureAction.parseOrNull(LauncherStyle.style[Style.SWIPE_UP])?.panel, DRAWER, STOCK_DRAWER).firstOrNull { panelInstance(it) != null }
 
     fun panelInstance(name: String): Pair<WidgetSpec, WidgetInstance>? {
         val spec = specs.firstOrNull { it.file.name == name && it.kind == OwlKind.Panel } ?: return null
@@ -277,7 +289,7 @@ class WidgetEngine(
 
     val panelCloses = MutableSharedFlow<String>(extraBufferCapacity = 4)
 
-    private fun gesturePanels() = setOfNotNull(drawerPanel(), LauncherStyle.style[Style.SWIPE_DOWN])
+    private fun gesturePanels() = setOfNotNull(drawerPanel()) + GestureStyle.panels(LauncherStyle.style)
 
     fun keybarInstance(): WidgetInstance? =
         listOf(KEYBAR, STOCK_KEYBAR).firstNotNullOfOrNull { name -> specs.firstOrNull { it.file.name == name && it.kind == OwlKind.Keybar }?.let(::instance) }
@@ -374,16 +386,19 @@ class WidgetEngine(
     fun arrangePages(order: List<Int>) {
         if (!loaded || order.sorted() != pages) return
         val first = order.indexOfFirst { p -> itemsOn(p).any { !it.isFace } }.let { if (it < 0) order.size else it }
+        home.renumberBackgrounds(layout.screen, order.mapIndexed { i, p -> p to i - first + 1 }.toMap())
         val moves = order.mapIndexed { i, p -> itemsOn(p) to i - first + 1 }
         for ((items, to) in moves) for (item in items) if (item.page != to) moveToPage(item, to)
     }
 
     fun removePage(page: Int) {
         if (!loaded) return
+        home.setBackground(layout.screen, page, null)
         for (item in itemsOn(page)) {
             when (item) {
                 is WidgetItem -> removeWidget(item.spec)
                 is Shortcut, is Folder -> shortcuts.remove(item.key)
+                is AndroidWidget -> androidWidgets.remove(item.key)
             }
             layout.remove(item.key)
         }
@@ -398,6 +413,7 @@ class WidgetEngine(
         when (item) {
             is WidgetItem -> if (screen == layout.screen) placeOnPage(item.key, page) else layout.setPage(item.key, page, screen)
             is Shortcut, is Folder -> shortcuts.move(item.key, page, screen)
+            is AndroidWidget -> androidWidgets.move(item.key, page)
         }
     }
 
@@ -502,6 +518,7 @@ class WidgetEngine(
     private fun forget(fileName: String) {
         layout.remove(fileName)
         stateFiles.forget(fileName)
+        ExternalValues.get(context).forget(fileName)
         hashes.remove(fileName)
         File(checkDir, "$fileName.txt").delete()
         writeError(File(dir, fileName), null)
@@ -514,15 +531,16 @@ class WidgetEngine(
     fun itemsByPageOn(screen: Screen): Map<Int, List<HomeItem>> {
         if (screen == layout.screen) return itemsByPage
         val widgets = specs.filter(::onHome).map { spec -> WidgetItem(spec.onPage(layout.pageOn(spec.file.name, spec.program?.page ?: if (spec.isFace) FACE_PAGE else 1, screen))) }
-        return (widgets + shortcuts.onGrid(screen)).groupBy { it.page }
+        // Android widgets have one page on every screen.
+        return (widgets + shortcuts.onGrid(screen) + androidWidgets.items).groupBy { it.page }
     }
 
     private val itemsByPage by derivedStateOf {
-        (specs.filter(::onHome).map(::WidgetItem) + shortcuts.onGrid()).groupBy { it.page }
+        (specs.filter(::onHome).map(::WidgetItem) + shortcuts.onGrid() + androidWidgets.items).groupBy { it.page }
     }
 
     private val pageList by derivedStateOf {
-        (specs.filter(::onHome).map { it.page } + shortcuts.onGrid().map { it.page }).distinct().sorted().ifEmpty { listOf(1) }
+        (specs.filter(::onHome).map { it.page } + shortcuts.onGrid().map { it.page } + androidWidgets.items.map { it.page }).distinct().sorted().ifEmpty { listOf(1) }
     }
 
     val pages: List<Int> get() = pageList
@@ -757,6 +775,7 @@ class WidgetEngine(
                     },
                     linux = { linux },
                     foreground = { (shownApps[name] ?: 0) > 0 || openScreen == name || name in shownPanels },
+                    external = ExternalValues.get(context).updates(name),
                     onRetract = { message -> retractError(spec.file, message) },
                     pickedDir = stateFiles.picked(name),
                     kept = kept[name],
@@ -869,7 +888,7 @@ class WidgetEngine(
         var screen: String? = null
         val ok =
             try {
-                previews.render(spec, inst, shownCells(cells), w, h, File(previewDir, "$name.png"), loaded).also {
+                previews.render(spec, inst, shownCells(cells), w, h, File(previewDir, "$name.png"), home.look(name), loaded).also {
                     if (it && program.screen != null) {
                         val dm = context.resources.displayMetrics
                         if (previews.renderScreen(spec, inst, dm.widthPixels, dm.heightPixels, File(previewDir, "$name.screen.png"), loaded)) {
@@ -978,7 +997,7 @@ class WidgetEngine(
                     if (!onHome(spec) || full) {
                         previews.renderScreen(spec, inst, dm.widthPixels, dm.heightPixels, out, ready)
                     } else {
-                        previews.render(spec, inst, shownCells(cells), w, h, out, ready)
+                        previews.render(spec, inst, shownCells(cells), w, h, out, ready = ready)
                     }
                 }
             }
@@ -1216,21 +1235,21 @@ class WidgetEngine(
 
         private val AGENT_GLOBAL_POINTER =
             """
-            # omalauncher
+            # Omalauncher+
 
-            This Linux runs inside an Android launcher, omalauncher, as Arch Linux ARM under proot. Before working on
-            the phone, its home screen, widgets or apps (`.owl` files), or on why something doesn't work in this Linux
-            (there is no systemd), read ~/$GUEST_GUIDE: the launcher keeps it up to date.
+            This Linux runs inside an Android launcher, Omalauncher+ (a fork of Omalauncher), as Arch Linux ARM under
+            proot. Before working on the phone, its home screen, widgets or apps (`.owl` files), or on why something
+            doesn't work in this Linux (there is no systemd), read ~/$GUEST_GUIDE: the launcher keeps it up to date.
             """.trimIndent() + "\n"
 
         private const val LINUX_SECTION = "\n\n## This Linux"
 
         private val AGENT_GUIDE =
             """
-            # omalauncher
+            # Omalauncher+
 
-            This Arch system runs inside an Android launcher, omalauncher; its source is at
-            https://github.com/SimonSchubert/omalauncher, should you need to understand how the launcher works.
+            This Arch system runs inside an Android launcher, Omalauncher+ (a fork of Omalauncher); its source is at
+            https://github.com/NikOneQ/omalauncher, should you need to understand how the launcher works.
 
             ## This Linux
 
@@ -1290,6 +1309,19 @@ class WidgetEngine(
             Where everything on home is (pages in order, faces, widgets, pinned apps and folders, each tile's cell) is
             ~/${HomeStore.GUEST_DIR}/${HomeStore.FILE}; edit it to move, resize or pin things or reorder pages;
             ${HomeStore.ERRORS} next to it says what was left out and why. docs/home.md in the widgets folder explains it.
+
+            ## The launcher's MCP server and agent jobs
+
+            The launcher is also an MCP server, `omalauncher-mcp` (already added to Claude Code, Codex, OpenCode,
+            Copilot, Crush and Cursor's configs), with tools that check a change before applying it: get_home_layout,
+            set_home_layout, list_pages and set_widget_look (one widget's own opacity and outline); list_widgets,
+            read_widget, write_widget and check_owl; list_themes, get_theme and set_theme; get_style and
+            set_style_value; list_apps and open_app; show_toast. Prefer them to editing the files when they're
+            available.
+
+            Scheduled agent jobs (a prompt run by a coding agent, headless, daily at 07:00 or on any schedule) are
+            ~/${Jobs.GUEST_DIR}/${JobsFile.NAME}; README.md next to it explains the file, the permissions a job runs
+            with, and where each job's output and status go (status.json there is what widgets read).
 
             ## The phone
 

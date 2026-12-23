@@ -185,8 +185,10 @@ class Media(
                 "position" to (position?.let { Num(Math.floor(it)) } ?: Null),
                 "duration" to (duration?.let { Num(Math.floor(it)) } ?: Null),
                 "art" to (artSrc?.let(::Str) ?: Null),
+                "state" to Str(stateWord(s?.state)),
                 // Android's media notification shows a seek bar only for a session that can seek.
-                "canSeek" to bool(s != null && s.actions and PlaybackState.ACTION_SEEK_TO != 0L),
+                // A live stream or an ad can't be moved through; media("seek", ...) does nothing then.
+                "canSeek" to bool(duration != null && s != null && s.actions and PlaybackState.ACTION_SEEK_TO != 0L),
                 "speed" to (s?.playbackSpeed?.takeIf { it > 0f }?.let { Num(it.toDouble()) } ?: Null),
                 "actions" to Lst(s?.customActions.orEmpty().map { Obj(mapOf("id" to Str(it.action), "title" to Str(it.name.toString()))) }),
             ),
@@ -260,6 +262,17 @@ class Media(
             .map { withContext(worker) { value() } }
             .distinctUntilChanged()
 
+    /** PlaybackState's state as a word, for `state`: what `playing` alone doesn't tell, like loading or stopped by an error. */
+    private fun stateWord(state: Int?) =
+        when (state) {
+            PlaybackState.STATE_PLAYING -> "playing"
+            PlaybackState.STATE_PAUSED -> "paused"
+            PlaybackState.STATE_BUFFERING, PlaybackState.STATE_CONNECTING -> "loading"
+            PlaybackState.STATE_FAST_FORWARDING, PlaybackState.STATE_REWINDING -> "seeking"
+            PlaybackState.STATE_SKIPPING_TO_NEXT, PlaybackState.STATE_SKIPPING_TO_PREVIOUS, PlaybackState.STATE_SKIPPING_TO_QUEUE_ITEM -> "skipping"
+            PlaybackState.STATE_ERROR -> "error"
+            else -> "stopped"
+        }
     fun control(
         command: String,
         value: Value? = null,

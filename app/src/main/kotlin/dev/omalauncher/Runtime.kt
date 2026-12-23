@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.edit
 import androidx.core.net.toUri
+import dev.omalauncher.jobs.Jobs
 import android.widget.Toast
 import dev.omalauncher.linux.AGENTS
 import dev.omalauncher.linux.Agent
@@ -45,19 +46,25 @@ import dev.omalauncher.linux.ComputerLink
 import dev.omalauncher.linux.DeviceSync
 import dev.omalauncher.linux.Pacman
 import dev.omalauncher.linux.Proot
-import dev.omalauncher.linux.SessionBus
+import dev.omalauncher.linux.Snapshots
+import dev.omalauncher.linux.Ssh
 import dev.omalauncher.linux.SystemUpdates
 import dev.omalauncher.linux.LauncherFont
 import dev.omalauncher.linux.TerminalFont
+import dev.omalauncher.mcp.McpBridge
 import dev.omalauncher.linux.bundledIcons
 import dev.omalauncher.linux.defaultApps
 import dev.omalauncher.linux.rootFlags
 import dev.omalauncher.linux.matches
 import dev.omalauncher.linux.run
 import dev.omalauncher.linux.shellQuote
+import dev.omalauncher.theme.ForkStyle
 import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.StyleStore
 import dev.omalauncher.theme.ThemeStore
+import dev.omalauncher.tiles.QuickTiles
+import dev.omalauncher.graphics.IconLook
+import dev.omalauncher.graphics.IconPackStore
 import dev.omalauncher.theme.WallpaperFile
 import dev.omalauncher.theme.wallpaperProblems
 import dev.omalauncher.ui.home.Gestures
@@ -88,9 +95,9 @@ import dev.omalauncher.widgets.WidgetSpec
 import dev.omalauncher.widgets.app
 import dev.omalauncher.widgets.lang.Program
 import dev.omalauncher.widgets.runtime.Dictation
-import dev.omalauncher.widgets.runtime.PhoneLocation
 import dev.omalauncher.widgets.runtime.StepCounter
 import dev.omalauncher.widgets.runtime.PhoneCalendar
+import dev.omalauncher.widgets.runtime.Location
 import dev.omalauncher.widgets.runtime.NotificationDots
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -103,6 +110,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -133,11 +141,19 @@ class Runtime(
     val launcherFont = LauncherFont(proot, style, context.resources).also { it.restore() }
     val gestures = Gestures(context, style)
     val linuxApps = LinuxAppCatalog(context, proot)
-    val androidApps = AndroidAppCatalog(context)
+    /** The icon packs on the phone; style.toml's icons.pack picks one. */
+    val iconPacks = IconPackStore(context)
+    val androidApps = AndroidAppCatalog(context, iconPacks)
+    val appWidgets = AppWidgetCatalog(context)
     val usage = AppUsage(context)
+
+    /** Apps hidden and renamed, in apps.toml. */
+    val appTweaks = AppTweakStore(context, androidApps)
+
+    /** Focus mode and app timers: which apps show and open now; see [dev.omalauncher.focus.Focus]. */
+    val focus = dev.omalauncher.focus.Focus(context, androidApps)
     val themes = ThemeStore(context, proot, style, isLinux = { linux }, onConfigChanged = ::syncGuest)
     private val audio = AudioBridge(proot)
-    private val sessionBus = SessionBus(proot)
     private val openBridge =
         OpenBridge(
             context,
@@ -146,17 +162,29 @@ class Runtime(
             onOpenVoice = ::openVoice,
             onOpenTerminal = { scope.launch { openOmaterminal() } },
             onEdit = ::edit,
+            onMcp = { mcp.serve(it) },
         )
-    val agents = AgentStore(proot, text = { id, arg -> context.getString(id, arg) }, onChanged = ::syncGuest)
+    private val mcp = McpBridge(context, proot, this)
+    val agents: AgentStore =
+        AgentStore(proot, text = { id, arg -> context.getString(id, arg) }) {
+            syncGuest()
+            if (linux) scope.launch(Dispatchers.IO) { mcp.register(agents.installed) }
+        }
+
+    /** Linux apps' notifications, from the guest's session bus. */
+    val notifications = LinuxNotifications(context, proot, linuxApps, ::focusApp)
+
+    /** Coding agents' sessions in terminals, reported by their hooks: notifications, and widgets' android.agents. */
+    val agentStatus = AgentStatus(context, this)
     val pacman = Pacman(context, proot)
-    val widgets = WidgetEngine(context, proot, this)
+    val widgets = WidgetEngine(context, proot, this).also { themes.onBackgroundRemoved = it.home::forgetImage }
     val missingApps = MissingApps(LinuxAppList(context.filesDir), pacman) { widgets.missing.values.flatten() }
 
     internal val shaderGuard by lazy { ShaderGuard.of(context) }
 
     val dictation = Dictation(context)
 
-    val location = PhoneLocation(context)
+    val location = Location(context)
 
     val calendar = PhoneCalendar(context)
 
@@ -192,18 +220,28 @@ class Runtime(
     init {
         agents.release = { agent -> voiceSession.isInitialized() && voice.release(agent.bin) }
     }
-    val updates = SystemUpdates(proot, pacman, agents)
+
+    /** Snapshots of the rootfs to roll back to; one is taken before each system update. */
+    val snapshots: Snapshots =
+        Snapshots(context, proot, style, pacman) {
+            bootstrap.reloadJournal()
+            updates.forget()
+        }
+    val updates: SystemUpdates = SystemUpdates(proot, pacman, agents, snapshots::beforeUpdate)
 
     val launcherUpdates = LauncherUpdates(context)
 
     val announcements = dev.omalauncher.net.Announcements(context)
     val gitHubStars = dev.omalauncher.net.GitHubStars(context)
     val hallOfFame = dev.omalauncher.ui.settings.HallOfFamePosts(context)
+
     val gpu = Gpu(context, proot, pacman)
 
+    /** The SSH server into Linux and its local servers on the LAN; settings › linux › ssh. */
+    val ssh = Ssh(context, proot, pacman)
     private val dns = LinuxDns(context, proot.rootfs)
 
-    private val launcherFiles = Provisioner(proot.filesDir, LauncherData.LAUNCHER_MANIFEST, listOf(widgets::managed, style::managed))
+    private val launcherFiles = Provisioner(proot.filesDir, LauncherData.LAUNCHER_MANIFEST, listOf(widgets::managed, style::managed, { jobs.managed() }))
 
     private val provisioner: Provisioner =
         Provisioner(
@@ -214,23 +252,33 @@ class Runtime(
                 { rootFlags(proot.home) },
                 { bundledIcons(context, proot.home) },
                 openBridge::managed,
+                notifications::managed,
                 { phoneBridge.managed() },
                 { computerLink.managed() },
                 { deviceSync.managed() },
                 proot::managed,
                 pacman::managed,
                 agents::managed,
+                agentStatus::managed,
                 themes::managed,
                 widgets::guestManaged,
+                { mcp.managed(openBridge.guestFifo) },
             ),
         )
     val bootstrap = Bootstrap(context, proot, agents, pacman, provisioner)
 
+    /** Scheduled agent jobs; they start the launcher, and with it Linux, when one is due. */
+    val jobs = Jobs(context, proot, agents, bootstrap.state, startLauncher = ::start)
     private val scope =
         CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, e -> Log.e(TAG, "background job failed", e) })
 
+    /** What the bar finds besides apps: the drawer lists it as `android.drawer`'s `search`. */
+    val search = dev.omalauncher.search.BarSearch(context, this, scope)
     val terminalWindows = TerminalWindows(proot, scope, FontFilesCache { File(context.cacheDir, "terminal-fonts") })
-    private var started = false
+
+    /** [start] was called: the launcher is up in this process (a quick settings tile can bind before it is). */
+    var started by mutableStateOf(false)
+        private set
     private var prepared = false
 
     private val prefs = LauncherData.prefs(context)
@@ -239,19 +287,12 @@ class Runtime(
     var launcherReady by mutableStateOf(prefs.getBoolean(SETUP_DONE, false) || bootstrap.wanted)
         private set
 
-    private var linux by mutableStateOf(false)
+    var linux by mutableStateOf(false)
+        private set
 
     val linuxRunning get() = linux
 
     private var linuxJob: Job? = null
-
-    var linuxStopped by mutableStateOf(prefs.getBoolean(LINUX_STOPPED, false))
-        private set
-
-    private fun saveStopped(stopped: Boolean) {
-        linuxStopped = stopped
-        prefs.edit { putBoolean(LINUX_STOPPED, stopped) }
-    }
 
     private suspend fun reportWallpaperProblems() {
         var known = emptyList<String>()
@@ -267,9 +308,7 @@ class Runtime(
                 (problems - errors.toSet()).forEach(this.style::report)
             }
     }
-
     init {
-        proot.stopped = linuxStopped
         // Saved, so removing Linux later doesn't bring the first-run screen back.
         if (launcherReady) prefs.edit { putBoolean(SETUP_DONE, true) }
         // Android's share sheet lists Linux only while it's installed; ShareInActivity's alias starts off
@@ -297,11 +336,20 @@ class Runtime(
         androidApps.iconsFirst = {
             usage.recent.take(20).filter { it.startsWith("a:") }.mapTo(HashSet()) { it.substringAfter(':') } + widgets.shortcuts.items.mapNotNull(::androidKeyOf)
         }
-        androidApps.iconPack = style.style[Style.ICON_PACK]
+        // style.toml's [icons]: a new look, the icon pack updated or the theme's color an icon tint names draws every icon again.
+        val density = context.resources.displayMetrics.density
+        iconPacks.check(style.style[ForkStyle.ICON_PACK])
+        androidApps.look = IconLook.of(style.style, density, iconPacks.stamp)
         scope.launch {
-            snapshotFlow { style.style[Style.ICON_PACK] }.drop(1).collect { androidApps.iconPack = it }
+            snapshotFlow { style.style[ForkStyle.ICON_PACK] }.drop(1).collect { iconPacks.check(it) }
+        }
+        scope.launch {
+            snapshotFlow { IconLook.of(style.style, density, iconPacks.stamp) }.drop(1).collect { androidApps.restyle(it) }
         }
         androidApps.start()
+        appWidgets.start()
+        // Ids bound for widgets that never made it on home (the app stopped while one was being added).
+        appWidgets.forgetAllBut(widgets.androidWidgets.ids)
         keyboard.onShortcut = { code ->
             when (code) {
                 KeyEvent.KEYCODE_ENTER -> true.also { terminal(null, "Terminal") }
@@ -348,6 +396,8 @@ class Runtime(
         if (ScreenAgent.declared(context) && !ScreenAgent.enabled(context)) screenApps.forget()
         scope.launch {
             withContext(Dispatchers.IO) {
+                // A restore the app was killed during finishes before anything reads the rootfs.
+                snapshots.recover()
                 launcherFiles.sync()
                 agents.load()
             }
@@ -355,18 +405,11 @@ class Runtime(
             widgets.start()
             themes.load()
             style.start()
+            appTweaks.start()
+            jobs.start()
             if (launcherReady) scope.launch { themes.ensureReleaseRetrying() }
-            when {
-                !bootstrap.wanted -> bootstrap.run()
-                linuxStopped && bootstrap.installedWhileStopped() -> Unit
-                else -> {
-                    if (linuxStopped) {
-                        saveStopped(false)
-                        proot.stopped = false
-                    }
-                    runLinux { bootstrap.run() }
-                }
-            }
+            // Shut down, it stays down: no foreground service, nothing started.
+            if (bootstrap.wanted && !bootstrap.isOff) runLinux { bootstrap.run() } else bootstrap.run()
         }
     }
 
@@ -378,7 +421,7 @@ class Runtime(
 
     fun installLinux(agents: List<Agent>) = runLinux { bootstrap.install(agents) }
 
-    fun retryLinux() = if (linuxStopped) startLinux() else runLinux { bootstrap.run() }
+    fun retryLinux() = runLinux { bootstrap.run() }
 
     fun cancelLinux() {
         val install = linuxJob
@@ -410,49 +453,63 @@ class Runtime(
         if (bootstrap.isInstalled) onLinuxReady() else setService(false)
     }
 
-    fun stopLinux() {
-        if (linuxStopped || !bootstrap.isInstalled) return
-        saveStopped(true)
-        val before = linuxJob
+    /**
+     * Shuts Linux down until [startLinux]: its windows, terminals, agents and PulseAudio end, once any pacman
+     * job is done. Its files stay; widgets that need Linux turn back into placeholders.
+     */
+    fun shutDownLinux() {
+        if (!linux || linuxJob?.isActive == true) return
         linuxJob =
             scope.launch {
-                before?.join()
+                shuttingDown = true
                 linux = false
                 widgets.linuxChanged(false)
                 audio.stop()
-                sessionBus.stop()
+                notifications.stop()
                 computerLink.linuxChanged(false)
                 deviceSync.linuxChanged(false)
-                withContext(Dispatchers.IO) { proot.stop() }
+                ssh.linuxStopping()
+                bootstrap.shutDown(proot::killAll)
+                linuxApps.clear()
                 setService(false)
+                shuttingDown = false
             }
     }
 
+    /** Waiting for pacman to finish, then ending Linux's processes; see [shutDownLinux]. */
+    var shuttingDown by mutableStateOf(false)
+        private set
     fun startLinux() {
-        if (!linuxStopped) return
-        saveStopped(false)
-        val before = linuxJob
-        linuxJob =
-            scope.launch {
-                before?.join()
-                proot.stopped = false
-                withService { bootstrap.run() }
-            }
+        // Not while a snapshot is taken or restored: a restore swaps the system's folders under a Linux started from a
+        // quick settings tile, and starts Linux again itself when it's done.
+        if (bootstrap.state.value != LinuxState.Off || linuxJob?.isActive == true || snapshots.busy) return
+        starting = true
+        runLinux {
+            bootstrap.turnOn()
+            bootstrap.run()
+            starting = false
+        }
     }
 
+    /** [startLinux] is preparing proot and the system; Linux is still [LinuxState.Off] meanwhile. */
+    var starting by mutableStateOf(false)
+        private set
     fun removeLinux() {
-        if (!bootstrap.isInstalled || linuxJob?.isActive == true) return
+        val state = bootstrap.state.value
+        if ((state != LinuxState.Installed && state != LinuxState.Off) || linuxJob?.isActive == true) return
         linuxJob =
             scope.launch {
                 linux = false
                 launcherFont.forget()
                 widgets.linuxChanged(false)
                 audio.stop()
-                sessionBus.stop()
+                notifications.stop()
                 computerLink.linuxChanged(false)
                 deviceSync.linuxChanged(false)
+                ssh.linuxStopping(removed = true)
                 withContext(Dispatchers.IO) { proot.killAll() }
                 bootstrap.remove()
+                snapshots.deleteAll()
                 withContext(Dispatchers.IO) {
                     updates.forget()
                     agents.load()
@@ -460,11 +517,30 @@ class Runtime(
                 gpu.turnOff()
                 linuxApps.clear()
                 setService(false)
-                saveStopped(false)
-                proot.stopped = false
             }
     }
 
+    /**
+     * Rolls Linux back to snapshot [id] ([Snapshots.restore]): shuts it down first, as "shut down" does, and starts
+     * it again afterwards if it was running. [withHome] rolls /root and /home back too.
+     */
+    fun restoreSnapshot(
+        id: String,
+        withHome: Boolean,
+    ) {
+        val state = bootstrap.state.value
+        if ((state != LinuxState.Installed && state != LinuxState.Off) || linuxJob?.isActive == true || snapshots.busy) return
+        snapshots.waitForRestore()
+        val running = linux
+        if (running) shutDownLinux()
+        val shutDown = linuxJob
+        scope.launch {
+            shutDown?.join()
+            // Unless something else (an install, a removal) held Linux meanwhile: then nothing is restored.
+            if (bootstrap.state.value == LinuxState.Off) pacman.lock.withLock { snapshots.restore(id, withHome) } else snapshots.waitForRestore(false)
+            if (running) startLinux()
+        }
+    }
     private fun setService(on: Boolean) {
         // Android 12+ refuses a foreground service started from the background; the work then goes on without it.
         runCatching { LinuxService.set(context, on) }.onFailure { Log.w(TAG, "cannot start the service", it) }
@@ -472,6 +548,7 @@ class Runtime(
 
     private fun syncGuest() {
         if (linux) provisioner.sync()
+        agentStatus.syncHooks()
     }
 
     private var servicesStarted = false
@@ -508,11 +585,13 @@ class Runtime(
         withContext(Dispatchers.IO) {
             provisioner.sync()
             audio.start()
-            sessionBus.start()
+            notifications.start()
             synchronized(server) { server.input.setKeymap(proot.keymap.path) }
             agents.load()
+            mcp.register(agents.installed)
         }
         widgets.linuxChanged(true)
+        agentStatus.start()
         computerLink.linuxChanged(true)
         deviceSync.linuxChanged(true)
         refreshApps()
@@ -522,6 +601,7 @@ class Runtime(
             updates.check()
         }
         scope.launch { gpu.recheck() }
+        ssh.linuxStarted()
     }
 
     fun setGpu(on: Boolean) {
@@ -708,11 +788,15 @@ class Runtime(
         return bmp?.let { it.asImageBitmap() to bitmapMask(it).asImageBitmap() }
     }
 
-    fun shortcutLabel(shortcut: Shortcut) =
-        storeLabel.takeIf { shortcut.isStore }
-            ?: androidKeyOf(shortcut)?.let { androidApps.labels[it] }
-            ?: shortcut.owl?.let { widgets.specs.app(it)?.name }
-            ?: shortcut.label
+    fun shortcutLabel(shortcut: Shortcut): String {
+        val own =
+            storeLabel.takeIf { shortcut.isStore }
+                ?: androidKeyOf(shortcut)?.let { androidApps.labels[it] }
+                ?: shortcut.owl?.let { widgets.specs.app(it)?.name }
+                ?: shortcut.label
+        val key = shortcut.component?.let { "a:" + androidKeyOf(shortcut) } ?: AppTweaks.drawerKeyOfTile(shortcut.key)
+        return key?.let { appTweaks.tweaks.label(it, own) } ?: own
+    }
 
     fun hasDot(shortcut: Shortcut) =
         shortcut.component?.let { NotificationDots.has(it.packageName, shortcut.profile) }
@@ -814,8 +898,15 @@ class Runtime(
         return true
     }
 
-    /** Moves [window]'s Android task to the front; false if it has none (yet). */
-    private fun bringToFront(window: XdgToplevel): Boolean {
+    /** A Linux notification was tapped: its app's window comes to the front, a terminal app's too, or the app opens. */
+    private fun focusApp(app: LinuxApp) {
+        wm.appWindows
+            .firstOrNull { (it.appId.isNotEmpty() && app.matches(it.appId)) || displayName(it.appId, it.title) == app.name }
+            ?.let { if (bringToFront(it)) return }
+        launch(app)
+    }
+
+    fun bringToFront(window: XdgToplevel): Boolean {
         val handle = wm.handleOf(window) ?: return false
         val task =
             context.getSystemService(ActivityManager::class.java).appTasks.firstOrNull {
@@ -833,6 +924,11 @@ class Runtime(
         return title.ifEmpty { appId.ifEmpty { context.getString(R.string.home_linux_window) } }
     }
 
+    /** A Linux window's Recents card label: [name] from [displayName], or the name apps.toml gives its app. */
+    fun taskLabel(
+        appId: String,
+        name: String,
+    ) = linuxApps.apps.firstOrNull { it.matches(appId) }?.let { appTweaks.tweaks.label("l:" + it.id, name) } ?: name
     fun agentOf(
         appId: String,
         name: String?,
@@ -910,9 +1006,13 @@ class Runtime(
         }
     }
 
+    // Last, after every property it reads: the quick settings tiles follow Linux's state from here on.
+    init {
+        QuickTiles.watch(context, this)
+    }
+
     companion object {
         private const val TAG = "runtime"
         private const val SETUP_DONE = "setup_done"
-        private const val LINUX_STOPPED = "linux_stopped"
     }
 }

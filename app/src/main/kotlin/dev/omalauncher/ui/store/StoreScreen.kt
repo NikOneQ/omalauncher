@@ -114,6 +114,8 @@ import dev.omalauncher.ui.RefreshButton
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.bleed
 import dev.omalauncher.ui.frame
+import dev.omalauncher.theme.GestureAction
+import dev.omalauncher.theme.panel
 import dev.omalauncher.ui.home.Gestures
 import dev.omalauncher.ui.home.SearchField
 import dev.omalauncher.ui.keyScrolled
@@ -345,12 +347,11 @@ private fun gestureChoices(gestures: Gestures) =
 @Composable
 private fun gestureChoiceLabel(
     engine: WidgetEngine,
-    gestures: Gestures,
     choice: String,
-) = when {
-    choice == Gestures.NONE -> stringResource(R.string.gestures_nothing)
-    choice == Gestures.LOCK && gestures.canLock -> stringResource(R.string.gestures_lock)
-    else -> engine.panels().firstOrNull { it.file.name == choice }?.name ?: choice.removeSuffix(".owl")
+) = when (val action = GestureAction.parseOrNull(choice) ?: GestureAction.None) {
+    GestureAction.None -> stringResource(R.string.gestures_nothing)
+    is GestureAction.OpenPanel -> engine.panels().firstOrNull { it.file.name == action.file }?.name ?: action.file.removeSuffix(".owl")
+    else -> action.encoded
 }
 
 @Composable
@@ -360,7 +361,7 @@ private fun swipeUpText(
 ): String {
     val opens = stringResource(R.string.store_panel_will_open, stringResource(R.string.gestures_swipe_up))
     if (gestures.swipeUp == Style.SWIPE_UP.default) return opens
-    return "$opens · " + stringResource(R.string.store_panel_instead, gestureChoiceLabel(engine, gestures, gestures.swipeUp))
+    return "$opens · " + stringResource(R.string.store_panel_instead, gestureChoiceLabel(engine, gestures.swipeUp))
 }
 
 @Composable
@@ -430,7 +431,7 @@ private fun PanelGestureDialog(
 ) = PlaceDialog(stringResource(R.string.store_panel_gesture_title, name), onDone) {
     for ((label, choice) in gestureChoices(gestures)) {
         val now = choice.get()
-        PlaceChoice(label, now == file, gestureChoiceLabel(engine, gestures, now)) {
+        PlaceChoice(label, GestureAction.parseOrNull(now)?.panel == file, gestureChoiceLabel(engine, now)) {
             choice.set(file)
             onDone()
         }
@@ -518,6 +519,8 @@ private fun StoreList(
         val tabs =
             buildList {
                 add(ALL to if (apps) market.entries.size - installed.size else market.entries.size)
+                // The widgets that come with the launcher, installed from the app itself.
+                market.entries.count { it.official }.takeIf { it > 0 }?.let { add(OFFICIAL to it) }
                 add(NEW to all.count { it.e.new })
                 if (faces != null) add(FULL_SCREEN to faces.entries.size)
                 // Categories the store added after this launcher was built get a tab too.
@@ -601,7 +604,7 @@ private fun StoreList(
             }
             item(key = "catalog", span = { GridItemSpan(maxLineSpan) }) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Caption(stringResource(R.string.store_reviewed, noun, Market.REPO))
+                    Caption(if (filter.tab == OFFICIAL) stringResource(R.string.store_official, noun) else stringResource(R.string.store_reviewed, noun, Market.REPO))
                     when {
                         loading && all.isEmpty() -> BasicText(stringResource(R.string.store_loading), style = Mono.copy(color = Palette.muted))
                         error != null && all.isEmpty() -> BasicText(error.resolve(), style = Mono.copy(color = Palette.red))
@@ -650,6 +653,7 @@ private fun shownEntries(
             val (m, e) = l
             when (filter.tab) {
                 ALL -> m === market || q.isNotEmpty()
+                OFFICIAL -> e.official
                 NEW -> e.new
                 INSTALLED -> isInstalled(l)
                 FULL_SCREEN -> m === faces
@@ -661,6 +665,7 @@ private fun shownEntries(
 }
 
 private const val ALL = "all"
+private const val OFFICIAL = "official"
 private const val NEW = "new"
 private const val FULL_SCREEN = "full screen"
 private const val OTHER = "other"
@@ -671,6 +676,7 @@ private fun tabName(tab: String) =
     when (tab) {
         ALL -> stringResource(R.string.store_tab_all)
         NEW -> stringResource(R.string.store_tab_new)
+        OFFICIAL -> stringResource(R.string.store_tab_official)
         OTHER -> stringResource(R.string.store_category_other)
         INSTALLED -> stringResource(R.string.store_tab_installed)
         FULL_SCREEN -> stringResource(R.string.store_full_screen)

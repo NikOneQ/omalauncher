@@ -41,6 +41,8 @@ import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.frame
 import dev.omalauncher.ui.tile
+import dev.omalauncher.theme.homeLabels
+import dev.omalauncher.theme.iconScale
 import dev.omalauncher.apps.initials
 
 @Composable
@@ -111,12 +113,15 @@ internal fun Modifier.notificationDot(show: Boolean): Modifier {
     }
 }
 
-internal fun BoxWithConstraintsScope.showsLabel() = maxHeight > 64.dp
+internal fun BoxWithConstraintsScope.showsLabel() = LauncherStyle.homeLabels && maxHeight > 64.dp
 
 internal fun BoxWithConstraintsScope.tileIconSize(
     label: Boolean,
     full: Boolean = LauncherStyle.bareAppIcons,
-) = min(maxWidth, maxHeight - if (label) 18.dp else 0.dp) * if (full) 0.95f else 0.85f
+): Dp {
+    val room = min(maxWidth, maxHeight - if (label) 18.dp else 0.dp)
+    return (room * (if (full) 0.95f else 0.85f) * LauncherStyle.iconScale).coerceAtMost(room)
+}
 
 internal const val PausedAlpha = 0.4f
 

@@ -30,7 +30,7 @@
     <string name="settings_packages">пакети</string>
     <string name="settings_packages_subtitle">встановлюйте додатки й інструменти Linux через pacman і AUR</string>
     <string name="settings_home_app">типовий головний екран</string>
-    <string name="settings_home_app_subtitle">зробіть Omalauncher своїм головним екраном</string>
+    <string name="settings_home_app_subtitle">зробіть Omalauncher+ своїм головним екраном · це потрібно для ярликів додатків</string>
     <string name="settings_local_network">локальна мережа</string>
     <string name="settings_local_network_subtitle">доступ віджетів і linux до принтера, home assistant, …</string>
     <string name="settings_permissions">дозволи</string>
@@ -58,6 +58,7 @@
     <string name="permissions_sms">SMS</string>
     <string name="permissions_sms_uses">ваші SMS та надсилання написаних · додатки й віджети повідомлень</string>
     <string name="permissions_restricted_settings">торкніться ⋮ › дозволити налаштування з обмеженнями й спробуйте ще раз</string>
+    <string name="screen_lock_description">Дозволяє Omalauncher блокувати екран, коли ви двічі торкаєтеся головного екрана або про це просить віджет. Не отримує подій і нічого не читає з екрана.</string>
     <string name="permissions_contacts">контакти</string>
     <string name="permissions_contacts_uses">імена й номери, лише читання · додатки для дзвінків</string>
     <string name="permissions_phone">дзвінки</string>
@@ -74,7 +75,7 @@
     <string name="settings_android">налаштування android</string>
     <string name="settings_android_subtitle">системні налаштування телефона</string>
     <string name="settings_licenses">ліцензії</string>
-    <string name="settings_licenses_subtitle">програми з відкритим кодом в Omalauncher</string>
+    <string name="settings_licenses_subtitle">програми з відкритим кодом в Omalauncher+</string>
     <string name="settings_hall_of_fame">зала слави</string>
     <string name="hall_of_fame_empty">поки немає дописів</string>
     <string name="hall_of_fame_offline">не вдалося завантажити дописи з X</string>

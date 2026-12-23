@@ -148,4 +148,5 @@
     <string name="backup_part_linux_apps_about">seznam těch, které jste nainstalovali. nastavení › balíčky je po importu umí znovu nainstalovat.</string>
     <string name="backup_part_none">žádné</string>
     <string name="settings_packages_missing">chybí: %1$d. klepnutím je nainstalujete</string>
+    <string name="screen_lock_description">Umožní Omalauncheru zamknout obrazovku, když dvakrát klepnete na plochu nebo když o to požádá widget. Nedostává žádné události a nic na obrazovce nečte.</string>
 </resources>

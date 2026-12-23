@@ -39,6 +39,8 @@ data class CatalogEntry(
     val screens: Map<String, List<String>> = emptyMap(),
     /** Launchers from before pages install only [path]. */
     val pages: List<FacePage> = emptyList(),
+    /** Shipped with the launcher (its bundled examples), not from the online catalog: [path] is an app asset. */
+    val official: Boolean = false,
     val elo: Int? = null,
     val stars: Double? = null,
     /** Launchers from before this field show [elo] and [stars], which stay Claude's. */

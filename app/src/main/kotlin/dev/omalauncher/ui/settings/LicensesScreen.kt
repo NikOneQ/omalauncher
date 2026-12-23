@@ -26,8 +26,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.omalauncher.BuildConfig
 import dev.omalauncher.R
-import dev.omalauncher.system.assetText
 import dev.omalauncher.system.openUrl
+import dev.omalauncher.system.assetText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import dev.omalauncher.ui.BracketAction
@@ -66,9 +66,9 @@ private val COMPONENTS =
             "PRoot",
             R.string.licenses_use_proot,
             "gpl-2.0",
-            "Copyright (C) 2015 STMicroelectronics. Built from Termux's 5.1.107.105 with omalauncher's patches; the binary's libtalloc.so.2 dependency is renamed to libtalloc.so.",
+            "Copyright (C) 2015 STMicroelectronics. Built from Termux's 5.1.107.105 with Omalauncher+'s patches; the binary's libtalloc.so.2 dependency is renamed to libtalloc.so.",
             "https://proot-me.github.io",
-            source = "https://github.com/SimonSchubert/omalauncher/tree/main/patches/proot",
+            source = "https://github.com/NikOneQ/omalauncher/tree/main/patches/proot",
         ),
         Component(
             "talloc",
@@ -90,10 +90,10 @@ private val COMPONENTS =
             "Mesa",
             R.string.licenses_use_mesa,
             "mit",
-            "Copyright (C) 1999-2007 Brian Paul and the Mesa contributors. Mesa 26.2.4 with omalauncher's " +
+            "Copyright (C) 1999-2007 Brian Paul and the Mesa contributors. Mesa 26.2.4 with Omalauncher+'s " +
                 "zink patch. Most files are MIT; the rest are under the permissive licenses in Mesa's licenses/ directory.",
             "https://mesa3d.org",
-            source = "https://github.com/SimonSchubert/omalauncher/tree/main/scripts/mesa",
+            source = "https://github.com/NikOneQ/omalauncher/tree/main/scripts/mesa",
         ),
         Component(
             "wayland-protocols",

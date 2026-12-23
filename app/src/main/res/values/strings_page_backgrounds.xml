@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_page_backgrounds">page backgrounds</string>
+    <string name="style_page_backgrounds_fade">fade</string>
+    <string name="style_page_backgrounds_slide">slide</string>
+    <string name="page_background_title">page background</string>
+    <string name="page_background_like_all">like all pages</string>
+    <string name="pages_background">background</string>
+</resources>

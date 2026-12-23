@@ -14,8 +14,6 @@
     <string name="style_icons">アイコン</string>
     <string name="style_monochrome">モノクロ</string>
     <string name="style_colored">カラー</string>
-    <string name="style_icon_pack">アイコンパック</string>
-    <string name="style_icon_pack_none">なし</string>
     <string name="style_home_apps">アプリ表示</string>
     <string name="style_boxed">枠付き</string>
     <string name="style_icon_only">アイコンのみ</string>
@@ -136,7 +134,6 @@
     <string name="gestures_swipe_up">上にスワイプ</string>
     <string name="gestures_swipe_down">下にスワイプ</string>
     <string name="gestures_double_tap">ダブルタップ</string>
-    <string name="gestures_lock">画面をロック</string>
     <string name="gestures_nothing">なし</string>
     <string name="gestures_has_errors">%1$s（エラーあり）</string>
     <string name="gestures_missing">%1$s（ファイルなし）</string>
@@ -151,7 +148,6 @@
     <string name="gestures_stock_drawer">標準のドロワー</string>
     <string name="gestures_drawer_shows">ドロワーは「%1$s」になります</string>
     <string name="gestures_swipe_down_nothing">下スワイプでは何も開きません</string>
-    <string name="gestures_double_tap_nothing">ダブルタップしても何も起こりません</string>
     <string name="gestures_until_fixed">修正されるまで、%1$s：%2$s</string>
     <string name="gestures_keybar_until_fixed">修正されるまで、ターミナルのキーバーは標準のものになります：%1$s</string>
     <string name="gestures_strip_until_fixed">修正されるまで、アプリのバーは標準のものになります：%1$s</string>

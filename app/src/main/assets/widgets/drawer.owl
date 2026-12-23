@@ -17,6 +17,14 @@ panel "app drawer" {
       settings: "settings"; turnOn: "turn on"; pause: "pause"; installing: "installing…"; installLinux: "install linux"
       open: "open"; ask: "ask"; askInstallLinux: "ask an agent · install linux"; askInstallAgent: "ask an agent · install one"
       askAgent: (bin, text) => "ask ${bin}: ${text}"
+      private: "private"; privateApps: "private apps"; privateLocked: "private space locked"; privateSpace: "private space"
+      widgets: "widgets"; install: "install"; lock: "lock"; unlock: "unlock"; unlockPrivate: "unlock private space"; hideWhileLocked: "hide while locked"
+      shownOn: "on"; shownOff: "off"; startLinux: "start linux"
+      copy: "copy"; call: "call"; message: "message"; search: "search"; webFor: (text) => "search the web for ${text}"
+      groupCalc: "calculator"; groupSettings: "android settings"; groupShortcuts: "app shortcuts"; groupContacts: "contacts"
+      groupFiles: "files"; groupPackages: "packages"; groupWeb: "web"
+      rename: "rename"; hide: "hide"; unhide: "unhide"
+      timer: "app timer"
     }
     id {
       personal: "pribadi"; work: "kerja"; apps: "aplikasi"; linux: "linux"; shortcuts: "pintasan"; android: "android"
@@ -25,6 +33,14 @@ panel "app drawer" {
       settings: "setelan"; turnOn: "aktifkan"; pause: "jeda"; installing: "menginstal…"; installLinux: "instal linux"
       open: "buka"; ask: "tanya"; askInstallLinux: "tanya agen · instal linux"; askInstallAgent: "tanya agen · instal satu"
       askAgent: (bin, text) => "tanya ${bin}: ${text}"
+      private: "privat"; privateApps: "aplikasi privat"; privateLocked: "ruang privat terkunci"; privateSpace: "ruang privat"
+      widgets: "widget"; install: "instal"; lock: "kunci"; unlock: "buka kunci"; unlockPrivate: "buka kunci ruang privat"; hideWhileLocked: "sembunyikan saat terkunci"
+      shownOn: "aktif"; shownOff: "nonaktif"; startLinux: "mulai linux"
+      copy: "salin"; call: "telepon"; message: "pesan"; search: "cari"; webFor: (text) => "cari di web: ${text}"
+      groupCalc: "kalkulator"; groupSettings: "setelan android"; groupShortcuts: "pintasan aplikasi"; groupContacts: "kontak"
+      groupFiles: "file"; groupPackages: "paket"; groupWeb: "web"
+      rename: "ganti nama"; hide: "sembunyikan"; unhide: "tampilkan"
+      timer: "timer aplikasi"
     }
     es {
       personal: "personal"; work: "trabajo"; apps: "apps"; linux: "linux"; shortcuts: "accesos directos"; android: "android"
@@ -33,6 +49,14 @@ panel "app drawer" {
       settings: "configuración"; turnOn: "activar"; pause: "pausar"; installing: "instalando…"; installLinux: "instalar linux"
       open: "abrir"; ask: "preguntar"; askInstallLinux: "preguntar a un agente · instalar linux"; askInstallAgent: "preguntar a un agente · instalar uno"
       askAgent: (bin, text) => "preguntar a ${bin}: ${text}"
+      private: "privado"; privateApps: "apps privadas"; privateLocked: "espacio privado bloqueado"; privateSpace: "espacio privado"
+      widgets: "widgets"; install: "instalar"; lock: "bloquear"; unlock: "desbloquear"; unlockPrivate: "desbloquear espacio privado"; hideWhileLocked: "ocultar al bloquear"
+      shownOn: "sí"; shownOff: "no"; startLinux: "iniciar linux"
+      copy: "copiar"; call: "llamar"; message: "mensaje"; search: "buscar"; webFor: (text) => "buscar en la web: ${text}"
+      groupCalc: "calculadora"; groupSettings: "configuración de android"; groupShortcuts: "accesos directos"; groupContacts: "contactos"
+      groupFiles: "archivos"; groupPackages: "paquetes"; groupWeb: "web"
+      rename: "renombrar"; hide: "ocultar"; unhide: "mostrar"
+      timer: "temporizador"
     }
     pt {
       personal: "pessoal"; work: "trabalho"; apps: "apps"; linux: "linux"; shortcuts: "atalhos"; android: "android"
@@ -41,6 +65,14 @@ panel "app drawer" {
       settings: "configurações"; turnOn: "ativar"; pause: "pausar"; installing: "instalando…"; installLinux: "instalar linux"
       open: "abrir"; ask: "perguntar"; askInstallLinux: "perguntar a um agente · instalar linux"; askInstallAgent: "perguntar a um agente · instalar um"
       askAgent: (bin, text) => "perguntar ao ${bin}: ${text}"
+      private: "privado"; privateApps: "apps privados"; privateLocked: "espaço privado bloqueado"; privateSpace: "espaço privado"
+      widgets: "widgets"; install: "instalar"; lock: "bloquear"; unlock: "desbloquear"; unlockPrivate: "desbloquear espaço privado"; hideWhileLocked: "ocultar quando bloqueado"
+      shownOn: "ativado"; shownOff: "desativado"; startLinux: "iniciar linux"
+      copy: "copiar"; call: "ligar"; message: "mensagem"; search: "buscar"; webFor: (text) => "buscar na web: ${text}"
+      groupCalc: "calculadora"; groupSettings: "configurações do android"; groupShortcuts: "atalhos de apps"; groupContacts: "contatos"
+      groupFiles: "arquivos"; groupPackages: "pacotes"; groupWeb: "web"
+      rename: "renomear"; hide: "ocultar"; unhide: "mostrar"
+      timer: "timer do app"
     }
     de {
       personal: "persönlich"; work: "arbeit"; apps: "apps"; linux: "linux"; shortcuts: "verknüpfungen"; android: "android"
@@ -49,6 +81,14 @@ panel "app drawer" {
       settings: "einstellungen"; turnOn: "aktivieren"; pause: "pausieren"; installing: "wird installiert…"; installLinux: "linux installieren"
       open: "öffnen"; ask: "fragen"; askInstallLinux: "einen agenten fragen · linux installieren"; askInstallAgent: "einen agenten fragen · einen installieren"
       askAgent: (bin, text) => "${bin} fragen: ${text}"
+      private: "privat"; privateApps: "private apps"; privateLocked: "privater bereich gesperrt"; privateSpace: "privater bereich"
+      widgets: "widgets"; install: "installieren"; lock: "sperren"; unlock: "entsperren"; unlockPrivate: "privaten bereich entsperren"; hideWhileLocked: "ausblenden, wenn gesperrt"
+      shownOn: "an"; shownOff: "aus"; startLinux: "linux starten"
+      copy: "kopieren"; call: "anrufen"; message: "nachricht"; search: "suchen"; webFor: (text) => "im web suchen: ${text}"
+      groupCalc: "rechner"; groupSettings: "android-einstellungen"; groupShortcuts: "app-verknüpfungen"; groupContacts: "kontakte"
+      groupFiles: "dateien"; groupPackages: "pakete"; groupWeb: "web"
+      rename: "umbenennen"; hide: "ausblenden"; unhide: "einblenden"
+      timer: "app-timer"
     }
     zh {
       personal: "个人"; work: "工作"; apps: "应用"; linux: "linux"; shortcuts: "快捷方式"; android: "android"
@@ -57,6 +97,14 @@ panel "app drawer" {
       settings: "设置"; turnOn: "开启"; pause: "暂停"; installing: "正在安装…"; installLinux: "安装 linux"
       open: "打开"; ask: "提问"; askInstallLinux: "问智能体 · 安装 linux"; askInstallAgent: "问智能体 · 先装一个"
       askAgent: (bin, text) => "问 ${bin}：${text}"
+      private: "私密"; privateApps: "私密应用"; privateLocked: "私密空间已锁定"; privateSpace: "私密空间"
+      widgets: "小组件"; install: "安装"; lock: "锁定"; unlock: "解锁"; unlockPrivate: "解锁私密空间"; hideWhileLocked: "锁定时隐藏"
+      shownOn: "开"; shownOff: "关"; startLinux: "启动 linux"
+      copy: "复制"; call: "拨打"; message: "发短信"; search: "搜索"; webFor: (text) => "在网上搜索 ${text}"
+      groupCalc: "计算器"; groupSettings: "android 设置"; groupShortcuts: "应用快捷方式"; groupContacts: "联系人"
+      groupFiles: "文件"; groupPackages: "软件包"; groupWeb: "网页"
+      rename: "重命名"; hide: "隐藏"; unhide: "取消隐藏"
+      timer: "应用计时器"
     }
     zht {
       personal: "個人"; work: "工作"; apps: "應用程式"; linux: "linux"; shortcuts: "捷徑"; android: "android"
@@ -65,6 +113,14 @@ panel "app drawer" {
       settings: "設定"; turnOn: "開啟"; pause: "暫停"; installing: "正在安裝…"; installLinux: "安裝 linux"
       open: "開啟"; ask: "提問"; askInstallLinux: "問 AI 代理 · 安裝 linux"; askInstallAgent: "問 AI 代理 · 先裝一個"
       askAgent: (bin, text) => "問 ${bin}：${text}"
+      private: "私密"; privateApps: "私密應用程式"; privateLocked: "私密空間已鎖定"; privateSpace: "私密空間"
+      widgets: "小工具"; install: "安裝"; lock: "鎖定"; unlock: "解鎖"; unlockPrivate: "解鎖私密空間"; hideWhileLocked: "鎖定時隱藏"
+      shownOn: "開"; shownOff: "關"; startLinux: "啟動 linux"
+      copy: "複製"; call: "撥打"; message: "傳送簡訊"; search: "搜尋"; webFor: (text) => "在網路上搜尋 ${text}"
+      groupCalc: "計算機"; groupSettings: "android 設定"; groupShortcuts: "應用程式捷徑"; groupContacts: "聯絡人"
+      groupFiles: "檔案"; groupPackages: "套件"; groupWeb: "網頁"
+      rename: "重新命名"; hide: "隱藏"; unhide: "取消隱藏"
+      timer: "應用程式計時器"
     }
     ru {
       personal: "личные"; work: "рабочие"; apps: "приложения"; linux: "linux"; shortcuts: "ярлыки"; android: "android"
@@ -73,6 +129,14 @@ panel "app drawer" {
       settings: "настройки"; turnOn: "включить"; pause: "приостановить"; installing: "установка…"; installLinux: "установить linux"
       open: "открыть"; ask: "спросить"; askInstallLinux: "спросить агента · установить linux"; askInstallAgent: "спросить агента · установить агента"
       askAgent: (bin, text) => "спросить ${bin}: ${text}"
+      private: "личное"; privateApps: "приложения личного пространства"; privateLocked: "личное пространство заблокировано"; privateSpace: "личное пространство"
+      widgets: "виджеты"; install: "установить"; lock: "заблокировать"; unlock: "разблокировать"; unlockPrivate: "разблокировать личное пространство"; hideWhileLocked: "скрывать, когда заблокировано"
+      shownOn: "вкл."; shownOff: "выкл."; startLinux: "запустить linux"
+      copy: "копировать"; call: "позвонить"; message: "сообщение"; search: "поиск"; webFor: (text) => "искать в интернете: ${text}"
+      groupCalc: "калькулятор"; groupSettings: "настройки android"; groupShortcuts: "ярлыки приложений"; groupContacts: "контакты"
+      groupFiles: "файлы"; groupPackages: "пакеты"; groupWeb: "интернет"
+      rename: "переименовать"; hide: "скрыть"; unhide: "показать"
+      timer: "таймер приложения"
     }
     ja {
       personal: "個人用"; work: "仕事用"; apps: "アプリ"; linux: "linux"; shortcuts: "ショートカット"; android: "android"
@@ -81,6 +145,14 @@ panel "app drawer" {
       settings: "設定"; turnOn: "オンにする"; pause: "一時停止"; installing: "インストール中…"; installLinux: "linux をインストール"
       open: "開く"; ask: "聞く"; askInstallLinux: "エージェントに聞く · linux をインストール"; askInstallAgent: "エージェントに聞く · まずインストール"
       askAgent: (bin, text) => "${bin} に聞く：${text}"
+      private: "プライベート"; privateApps: "プライベートアプリ"; privateLocked: "プライベートスペースはロック中"; privateSpace: "プライベートスペース"
+      widgets: "ウィジェット"; install: "インストール"; lock: "ロック"; unlock: "ロック解除"; unlockPrivate: "プライベートスペースのロックを解除"; hideWhileLocked: "ロック中は非表示"
+      shownOn: "オン"; shownOff: "オフ"; startLinux: "linux を開始"
+      copy: "コピー"; call: "電話"; message: "メッセージ"; search: "検索"; webFor: (text) => "${text} をウェブで検索"
+      groupCalc: "電卓"; groupSettings: "android の設定"; groupShortcuts: "アプリのショートカット"; groupContacts: "連絡先"
+      groupFiles: "ファイル"; groupPackages: "パッケージ"; groupWeb: "ウェブ"
+      rename: "名前を変更"; hide: "非表示"; unhide: "再表示"
+      timer: "アプリタイマー"
     }
     uk {
       personal: "особисті"; work: "робочі"; apps: "додатки"; linux: "linux"; shortcuts: "ярлики"; android: "android"
@@ -89,6 +161,14 @@ panel "app drawer" {
       settings: "налаштування"; turnOn: "увімкнути"; pause: "призупинити"; installing: "встановлення…"; installLinux: "встановити linux"
       open: "відкрити"; ask: "запитати"; askInstallLinux: "запитати агента · встановити linux"; askInstallAgent: "запитати агента · встановити агента"
       askAgent: (bin, text) => "запитати ${bin}: ${text}"
+      private: "приватне"; privateApps: "додатки приватного простору"; privateLocked: "приватний простір заблоковано"; privateSpace: "приватний простір"
+      widgets: "віджети"; install: "встановити"; lock: "заблокувати"; unlock: "розблокувати"; unlockPrivate: "розблокувати приватний простір"; hideWhileLocked: "приховувати, коли заблоковано"
+      shownOn: "увімк"; shownOff: "вимк"; startLinux: "запустити linux"
+      copy: "копіювати"; call: "зателефонувати"; message: "повідомлення"; search: "пошук"; webFor: (text) => "шукати в інтернеті: ${text}"
+      groupCalc: "калькулятор"; groupSettings: "налаштування android"; groupShortcuts: "ярлики додатків"; groupContacts: "контакти"
+      groupFiles: "файли"; groupPackages: "пакети"; groupWeb: "інтернет"
+      rename: "перейменувати"; hide: "сховати"; unhide: "показати"
+      timer: "таймер додатка"
     }
     fr {
       personal: "perso"; work: "pro"; apps: "applis"; linux: "linux"; shortcuts: "raccourcis"; android: "android"
@@ -97,6 +177,14 @@ panel "app drawer" {
       settings: "paramètres"; turnOn: "activer"; pause: "mettre en pause"; installing: "installation…"; installLinux: "installer linux"
       open: "ouvrir"; ask: "demander"; askInstallLinux: "demander à un agent · installer linux"; askInstallAgent: "demander à un agent · en installer un"
       askAgent: (bin, text) => "demander à ${bin} : ${text}"
+      private: "privé"; privateApps: "applis privées"; privateLocked: "espace privé verrouillé"; privateSpace: "espace privé"
+      widgets: "widgets"; install: "installer"; lock: "verrouiller"; unlock: "déverrouiller"; unlockPrivate: "déverrouiller l’espace privé"; hideWhileLocked: "masquer quand verrouillé"
+      shownOn: "activé"; shownOff: "désactivé"; startLinux: "démarrer linux"
+      copy: "copier"; call: "appeler"; message: "message"; search: "rechercher"; webFor: (text) => "chercher ${text} sur le web"
+      groupCalc: "calculatrice"; groupSettings: "paramètres android"; groupShortcuts: "raccourcis d’applis"; groupContacts: "contacts"
+      groupFiles: "fichiers"; groupPackages: "paquets"; groupWeb: "web"
+      rename: "renommer"; hide: "masquer"; unhide: "afficher"
+      timer: "minuteur d’appli"
     }
     tr {
       personal: "kişisel"; work: "iş"; apps: "uygulamalar"; linux: "linux"; shortcuts: "kısayollar"; android: "android"
@@ -106,6 +194,14 @@ panel "app drawer" {
       open: "aç"; ask: "sor"; askInstallLinux: "bir ajana sor · linux’u yükle"; askInstallAgent: "bir ajana sor · önce ajan yükle"
       // Not "${bin}’a sor": the suffix follows the name's vowels.
       askAgent: (bin, text) => "${bin} ile sor: ${text}"
+      private: "özel"; privateApps: "özel uygulamalar"; privateLocked: "özel alan kilitli"; privateSpace: "özel alan"
+      widgets: "widget’lar"; install: "yükle"; lock: "kilitle"; unlock: "kilidi aç"; unlockPrivate: "özel alanın kilidini aç"; hideWhileLocked: "kilitliyken gizle"
+      shownOn: "açık"; shownOff: "kapalı"; startLinux: "linux’u başlat"
+      copy: "kopyala"; call: "ara"; message: "mesaj"; search: "ara"; webFor: (text) => "webde ara: ${text}"
+      groupCalc: "hesap makinesi"; groupSettings: "android ayarları"; groupShortcuts: "uygulama kısayolları"; groupContacts: "kişiler"
+      groupFiles: "dosyalar"; groupPackages: "paketler"; groupWeb: "web"
+      rename: "yeniden adlandır"; hide: "gizle"; unhide: "göster"
+      timer: "uygulama zamanlayıcısı"
     }
     it {
       personal: "personali"; work: "lavoro"; apps: "app"; linux: "linux"; shortcuts: "scorciatoie"; android: "android"
@@ -114,6 +210,14 @@ panel "app drawer" {
       settings: "impostazioni"; turnOn: "attiva"; pause: "metti in pausa"; installing: "installazione…"; installLinux: "installa linux"
       open: "apri"; ask: "chiedi"; askInstallLinux: "chiedi a un agente · installa linux"; askInstallAgent: "chiedi a un agente · installane uno"
       askAgent: (bin, text) => "chiedi a ${bin}: ${text}"
+      private: "privato"; privateApps: "app private"; privateLocked: "spazio privato bloccato"; privateSpace: "spazio privato"
+      widgets: "widget"; install: "installa"; lock: "blocca"; unlock: "sblocca"; unlockPrivate: "sblocca lo spazio privato"; hideWhileLocked: "nascondi quando è bloccato"
+      shownOn: "attivo"; shownOff: "non attivo"; startLinux: "avvia linux"
+      copy: "copia"; call: "chiama"; message: "messaggio"; search: "cerca"; webFor: (text) => "cerca sul web ${text}"
+      groupCalc: "calcolatrice"; groupSettings: "impostazioni android"; groupShortcuts: "scorciatoie app"; groupContacts: "contatti"
+      groupFiles: "file"; groupPackages: "pacchetti"; groupWeb: "web"
+      rename: "rinomina"; hide: "nascondi"; unhide: "mostra"
+      timer: "timer app"
     }
     vi {
       personal: "cá nhân"; work: "công việc"; apps: "ứng dụng"; linux: "linux"; shortcuts: "lối tắt"; android: "android"
@@ -122,6 +226,14 @@ panel "app drawer" {
       settings: "cài đặt"; turnOn: "bật"; pause: "tạm dừng"; installing: "đang cài đặt…"; installLinux: "cài đặt linux"
       open: "mở"; ask: "hỏi"; askInstallLinux: "hỏi tác nhân · cài đặt linux"; askInstallAgent: "hỏi tác nhân · cài một tác nhân"
       askAgent: (bin, text) => "hỏi ${bin}: ${text}"
+      private: "riêng tư"; privateApps: "ứng dụng riêng tư"; privateLocked: "không gian riêng tư đã khóa"; privateSpace: "không gian riêng tư"
+      widgets: "tiện ích"; install: "cài đặt"; lock: "khóa"; unlock: "mở khóa"; unlockPrivate: "mở khóa không gian riêng tư"; hideWhileLocked: "ẩn khi đã khóa"
+      shownOn: "bật"; shownOff: "tắt"; startLinux: "khởi động linux"
+      copy: "sao chép"; call: "gọi"; message: "nhắn tin"; search: "tìm kiếm"; webFor: (text) => "tìm ${text} trên web"
+      groupCalc: "máy tính"; groupSettings: "cài đặt android"; groupShortcuts: "lối tắt ứng dụng"; groupContacts: "danh bạ"
+      groupFiles: "tệp"; groupPackages: "gói"; groupWeb: "web"
+      rename: "đổi tên"; hide: "ẩn"; unhide: "bỏ ẩn"
+      timer: "hẹn giờ ứng dụng"
     }
     ar {
       personal: "شخصي"; work: "العمل"; apps: "التطبيقات"; linux: "linux"; shortcuts: "الاختصارات"; android: "android"
@@ -130,6 +242,14 @@ panel "app drawer" {
       settings: "الإعدادات"; turnOn: "تفعيل"; pause: "إيقاف مؤقت"; installing: "جارٍ التثبيت…"; installLinux: "تثبيت linux"
       open: "فتح"; ask: "اسأل"; askInstallLinux: "اسأل وكيلا · ثبّت linux"; askInstallAgent: "اسأل وكيلا · ثبّت واحدا"
       askAgent: (bin, text) => "اسأل ${bin}: ${text}"
+      private: "خاص"; privateApps: "التطبيقات الخاصة"; privateLocked: "المساحة الخاصة مقفلة"; privateSpace: "المساحة الخاصة"
+      widgets: "الأدوات"; install: "تثبيت"; lock: "قفل"; unlock: "فتح القفل"; unlockPrivate: "فتح قفل المساحة الخاصة"; hideWhileLocked: "إخفاء أثناء القفل"
+      shownOn: "مفعّل"; shownOff: "غير مفعّل"; startLinux: "تشغيل linux"
+      copy: "نسخ"; call: "اتصال"; message: "رسالة"; search: "بحث"; webFor: (text) => "البحث في الويب عن ${text}"
+      groupCalc: "الآلة الحاسبة"; groupSettings: "إعدادات android"; groupShortcuts: "اختصارات التطبيقات"; groupContacts: "جهات الاتصال"
+      groupFiles: "الملفات"; groupPackages: "الحزم"; groupWeb: "الويب"
+      rename: "إعادة تسمية"; hide: "إخفاء"; unhide: "إظهار"
+      timer: "مؤقت التطبيق"
     }
     fa {
       personal: "شخصی"; work: "کاری"; apps: "برنامه‌ها"; linux: "linux"; shortcuts: "میان‌برها"; android: "android"
@@ -138,6 +258,14 @@ panel "app drawer" {
       settings: "تنظیمات"; turnOn: "روشن کردن"; pause: "مکث"; installing: "در حال نصب…"; installLinux: "نصب linux"
       open: "باز کردن"; ask: "پرسیدن"; askInstallLinux: "از عامل بپرسید · نصب linux"; askInstallAgent: "از عامل بپرسید · نصب یک عامل"
       askAgent: (bin, text) => "از ${bin} بپرسید: ${text}"
+      private: "خصوصی"; privateApps: "برنامه‌های خصوصی"; privateLocked: "فضای خصوصی قفل است"; privateSpace: "فضای خصوصی"
+      widgets: "ابزارک‌ها"; install: "نصب"; lock: "قفل کردن"; unlock: "باز کردن قفل"; unlockPrivate: "باز کردن قفل فضای خصوصی"; hideWhileLocked: "پنهان هنگام قفل"
+      shownOn: "روشن"; shownOff: "خاموش"; startLinux: "شروع linux"
+      copy: "کپی"; call: "تماس"; message: "پیام"; search: "جستجو"; webFor: (text) => "جستجوی ${text} در وب"
+      groupCalc: "ماشین‌حساب"; groupSettings: "تنظیمات android"; groupShortcuts: "میان‌برهای برنامه"; groupContacts: "مخاطبان"
+      groupFiles: "فایل‌ها"; groupPackages: "بسته‌ها"; groupWeb: "وب"
+      rename: "تغییر نام"; hide: "پنهان کردن"; unhide: "نمایان کردن"
+      timer: "زمان‌سنج برنامه"
     }
     ko {
       personal: "개인"; work: "업무"; apps: "앱"; linux: "linux"; shortcuts: "바로가기"; android: "android"
@@ -146,6 +274,14 @@ panel "app drawer" {
       settings: "설정"; turnOn: "사용"; pause: "일시중지"; installing: "설치 중…"; installLinux: "linux 설치"
       open: "열기"; ask: "묻기"; askInstallLinux: "에이전트에게 묻기 · linux 설치"; askInstallAgent: "에이전트에게 묻기 · 에이전트 설치"
       askAgent: (bin, text) => "${bin}에게 묻기: ${text}"
+      private: "비공개"; privateApps: "비공개 앱"; privateLocked: "비공개 스페이스 잠김"; privateSpace: "비공개 스페이스"
+      widgets: "위젯"; install: "설치"; lock: "잠금"; unlock: "잠금 해제"; unlockPrivate: "비공개 스페이스 잠금 해제"; hideWhileLocked: "잠겨 있을 때 숨기기"
+      shownOn: "켜짐"; shownOff: "꺼짐"; startLinux: "linux 시작"
+      copy: "복사"; call: "전화"; message: "메시지"; search: "검색"; webFor: (text) => "웹에서 ${text} 검색"
+      groupCalc: "계산기"; groupSettings: "android 설정"; groupShortcuts: "앱 바로가기"; groupContacts: "연락처"
+      groupFiles: "파일"; groupPackages: "패키지"; groupWeb: "웹"
+      rename: "이름 바꾸기"; hide: "숨기기"; unhide: "숨기기 해제"
+      timer: "앱 타이머"
     }
     pl {
       personal: "osobiste"; work: "służbowe"; apps: "aplikacje"; linux: "linux"; shortcuts: "skróty"; android: "android"
@@ -154,6 +290,14 @@ panel "app drawer" {
       settings: "ustawienia"; turnOn: "włącz"; pause: "wstrzymaj"; installing: "instalowanie…"; installLinux: "zainstaluj linux"
       open: "otwórz"; ask: "zapytaj"; askInstallLinux: "zapytaj agenta · zainstaluj linux"; askInstallAgent: "zapytaj agenta · zainstaluj go"
       askAgent: (bin, text) => "zapytaj ${bin}: ${text}"
+      private: "prywatne"; privateApps: "aplikacje prywatne"; privateLocked: "przestrzeń prywatna zablokowana"; privateSpace: "przestrzeń prywatna"
+      widgets: "widżety"; install: "zainstaluj"; lock: "zablokuj"; unlock: "odblokuj"; unlockPrivate: "odblokuj przestrzeń prywatną"; hideWhileLocked: "ukrywaj, gdy zablokowana"
+      shownOn: "wł."; shownOff: "wył."; startLinux: "uruchom linuksa"
+      copy: "kopiuj"; call: "zadzwoń"; message: "wiadomość"; search: "szukaj"; webFor: (text) => "szukaj w sieci: ${text}"
+      groupCalc: "kalkulator"; groupSettings: "ustawienia androida"; groupShortcuts: "skróty aplikacji"; groupContacts: "kontakty"
+      groupFiles: "pliki"; groupPackages: "pakiety"; groupWeb: "sieć"
+      rename: "zmień nazwę"; hide: "ukryj"; unhide: "pokaż"
+      timer: "minutnik aplikacji"
     }
     th {
       personal: "ส่วนตัว"; work: "งาน"; apps: "แอป"; linux: "linux"; shortcuts: "ทางลัด"; android: "android"
@@ -162,6 +306,14 @@ panel "app drawer" {
       settings: "การตั้งค่า"; turnOn: "เปิด"; pause: "หยุดชั่วคราว"; installing: "กำลังติดตั้ง…"; installLinux: "ติดตั้ง linux"
       open: "เปิด"; ask: "ถาม"; askInstallLinux: "ถามเอเจนต์ · ติดตั้ง linux"; askInstallAgent: "ถามเอเจนต์ · ติดตั้งเอเจนต์ก่อน"
       askAgent: (bin, text) => "ถาม ${bin}: ${text}"
+      private: "ส่วนตัว"; privateApps: "แอปส่วนตัว"; privateLocked: "พื้นที่ส่วนตัวล็อกอยู่"; privateSpace: "พื้นที่ส่วนตัว"
+      widgets: "วิดเจ็ต"; install: "ติดตั้ง"; lock: "ล็อก"; unlock: "ปลดล็อก"; unlockPrivate: "ปลดล็อกพื้นที่ส่วนตัว"; hideWhileLocked: "ซ่อนขณะล็อก"
+      shownOn: "เปิด"; shownOff: "ปิด"; startLinux: "เริ่ม linux"
+      copy: "คัดลอก"; call: "โทร"; message: "ส่งข้อความ"; search: "ค้นหา"; webFor: (text) => "ค้นหา ${text} บนเว็บ"
+      groupCalc: "เครื่องคิดเลข"; groupSettings: "การตั้งค่า android"; groupShortcuts: "ทางลัดแอป"; groupContacts: "รายชื่อติดต่อ"
+      groupFiles: "ไฟล์"; groupPackages: "แพ็กเกจ"; groupWeb: "เว็บ"
+      rename: "เปลี่ยนชื่อ"; hide: "ซ่อน"; unhide: "เลิกซ่อน"
+      timer: "ตัวจับเวลาแอป"
     }
     cs {
       personal: "osobní"; work: "pracovní"; apps: "aplikace"; linux: "linux"; shortcuts: "zkratky"; android: "android"
@@ -170,6 +322,14 @@ panel "app drawer" {
       settings: "nastavení"; turnOn: "zapnout"; pause: "pozastavit"; installing: "instaluje se…"; installLinux: "nainstalovat linux"
       open: "otevřít"; ask: "zeptat se"; askInstallLinux: "zeptat se agenta · nainstalovat linux"; askInstallAgent: "zeptat se agenta · nainstalovat ho"
       askAgent: (bin, text) => "zeptat se ${bin}: ${text}"
+      private: "soukromé"; privateApps: "soukromé aplikace"; privateLocked: "soukromý prostor je zamčený"; privateSpace: "soukromý prostor"
+      widgets: "widgety"; install: "nainstalovat"; lock: "zamknout"; unlock: "odemknout"; unlockPrivate: "odemknout soukromý prostor"; hideWhileLocked: "skrýt, když je zamčeno"
+      shownOn: "zap"; shownOff: "vyp"; startLinux: "spustit linux"
+      copy: "kopírovat"; call: "volat"; message: "zpráva"; search: "hledat"; webFor: (text) => "hledat na webu ${text}"
+      groupCalc: "kalkulačka"; groupSettings: "nastavení androidu"; groupShortcuts: "zkratky aplikací"; groupContacts: "kontakty"
+      groupFiles: "soubory"; groupPackages: "balíčky"; groupWeb: "web"
+      rename: "přejmenovat"; hide: "skrýt"; unhide: "zobrazit"
+      timer: "časovač aplikace"
     }
     hu {
       personal: "személyes"; work: "munkahelyi"; apps: "appok"; linux: "linux"; shortcuts: "parancsikonok"; android: "android"
@@ -178,6 +338,14 @@ panel "app drawer" {
       settings: "beállítások"; turnOn: "bekapcsolás"; pause: "szüneteltetés"; installing: "telepítés…"; installLinux: "a linux telepítése"
       open: "megnyitás"; ask: "kérdezés"; askInstallLinux: "ügynök kérdezése · a linux telepítése"; askInstallAgent: "ügynök kérdezése · telepítsen egyet"
       askAgent: (bin, text) => "${bin} kérdezése: ${text}"
+      private: "privát"; privateApps: "privát appok"; privateLocked: "a privát tér zárolva"; privateSpace: "privát tér"
+      widgets: "widgetek"; install: "telepítés"; lock: "zárolás"; unlock: "feloldás"; unlockPrivate: "a privát tér feloldása"; hideWhileLocked: "elrejtés zárolt állapotban"
+      shownOn: "be"; shownOff: "ki"; startLinux: "a linux indítása"
+      copy: "másolás"; call: "hívás"; message: "üzenet"; search: "keresés"; webFor: (text) => "${text} keresése a weben"
+      groupCalc: "számológép"; groupSettings: "android-beállítások"; groupShortcuts: "app-parancsikonok"; groupContacts: "névjegyek"
+      groupFiles: "fájlok"; groupPackages: "csomagok"; groupWeb: "web"
+      rename: "átnevezés"; hide: "elrejtés"; unhide: "megjelenítés"
+      timer: "app-időzítő"
     }
     ro {
       personal: "personal"; work: "serviciu"; apps: "aplicații"; linux: "linux"; shortcuts: "comenzi rapide"; android: "android"
@@ -186,6 +354,14 @@ panel "app drawer" {
       settings: "setări"; turnOn: "activează"; pause: "întrerupe"; installing: "se instalează…"; installLinux: "instalează linux"
       open: "deschide"; ask: "întreabă"; askInstallLinux: "întreabă un agent · instalează linux"; askInstallAgent: "întreabă un agent · instalează unul"
       askAgent: (bin, text) => "întreabă ${bin}: ${text}"
+      private: "privat"; privateApps: "aplicații private"; privateLocked: "spațiul privat e blocat"; privateSpace: "spațiu privat"
+      widgets: "widgeturi"; install: "instalează"; lock: "blochează"; unlock: "deblochează"; unlockPrivate: "deblochează spațiul privat"; hideWhileLocked: "ascunde cât e blocat"
+      shownOn: "pornit"; shownOff: "oprit"; startLinux: "pornește linux"
+      copy: "copiază"; call: "sună"; message: "mesaj"; search: "caută"; webFor: (text) => "caută pe web: ${text}"
+      groupCalc: "calculator"; groupSettings: "setări android"; groupShortcuts: "comenzi rapide din aplicații"; groupContacts: "contacte"
+      groupFiles: "fișiere"; groupPackages: "pachete"; groupWeb: "web"
+      rename: "redenumește"; hide: "ascunde"; unhide: "arată din nou"
+      timer: "cronometrul aplicației"
     }
     nl {
       personal: "privé"; work: "werk"; apps: "apps"; linux: "linux"; shortcuts: "snelkoppelingen"; android: "android"
@@ -194,6 +370,14 @@ panel "app drawer" {
       settings: "instellingen"; turnOn: "aanzetten"; pause: "onderbreken"; installing: "installeren…"; installLinux: "linux installeren"
       open: "openen"; ask: "vragen"; askInstallLinux: "vraag een agent · installeer linux"; askInstallAgent: "vraag een agent · installeer er een"
       askAgent: (bin, text) => "vraag ${bin}: ${text}"
+      private: "privé"; privateApps: "privé-apps"; privateLocked: "privéruimte vergrendeld"; privateSpace: "privéruimte"
+      widgets: "widgets"; install: "installeren"; lock: "vergrendelen"; unlock: "ontgrendelen"; unlockPrivate: "privéruimte ontgrendelen"; hideWhileLocked: "verbergen als hij vergrendeld is"
+      shownOn: "aan"; shownOff: "uit"; startLinux: "linux starten"
+      copy: "kopiëren"; call: "bellen"; message: "bericht"; search: "zoeken"; webFor: (text) => "zoek op het web naar ${text}"
+      groupCalc: "rekenmachine"; groupSettings: "android-instellingen"; groupShortcuts: "app-snelkoppelingen"; groupContacts: "contacten"
+      groupFiles: "bestanden"; groupPackages: "pakketten"; groupWeb: "web"
+      rename: "hernoemen"; hide: "verbergen"; unhide: "weer tonen"
+      timer: "app-timer"
     }
   }
   source d = android.drawer
@@ -205,55 +389,109 @@ panel "app drawer" {
   state tab = "personal"
   // The result picked with the arrow or Tab keys, -1 for the ask row; null follows the ranking.
   state pick = null
+  // The letter picked on the rail, null for every app (the launcher sets it back to null as the drawer closes, so it
+  // opens on every app again); and whether a finger is on the rail.
+  state railLetter = null
+  state railTouch = false
 
-  // As the launcher's drawer fits them: a column for every 76 dp.
-  let cols = max(1, floor(((screenWidth ?? 400) - 24) / 76))
+  // How big icons draw and whether names go under them, as style.toml's icons.size and icons.drawer-labels say.
+  let scale = d.iconSize ?? 1
+  let labels = d.labels ?? true
+  // As the launcher's drawer fits them: a column for every 76 dp, wider for big icons, beside the letter rail.
+  let railWidth = 28
+  let cols = max(1, floor(((screenWidth ?? 400) - 24 - railWidth) / max(76, 52 * scale + 24)))
   let typed = trim(query)
   let searching = typed != ""
-  let mine = d.apps.filter(a => (tab == "work") == (a.profile == "work"))
+  // The private space's tab shows while it's there, unless it's locked and hidden while locked: then only typing
+  // "private" offers to unlock it. Locked, its apps aren't listed at all, here or in search.
+  let tabs = flatten([["personal"], d.work != null ? ["work"] : [], d.private != null && !(d.private.locked && d.private.hidden) ? ["private"] : []])
+  // A tab that went away (the space locked and hid) leaves the personal one.
+  let shown = contains(tabs, tab) ? tab : "personal"
+  let tabApps = d.apps.filter(a => shown == "personal" ? a.profile != "work" && a.profile != "private" : a.profile == shown)
+  // The letter rail, as Niagara's: each app goes under its first letter, 0 for a digit and # for anything else.
+  let firsts = tabApps.map(a => merge(a, {first: lower(sub(trim(a.name), 0, 1))}))
+  let bucketed = firsts.map(a => merge(a, {bucket: a.first != "" && contains("0123456789", a.first) ? "0" : upper(a.first) != a.first ? a.first : "#"}))
+  let letters = flatten([["★"], unique(sort(bucketed.map(a => a.bucket)))])
+  let rail = !searching && len(letters) > 2
+  // A letter the tab doesn't have (its last app went) shows them all.
+  let railed = rail && railLetter != null && contains(letters, railLetter) ? railLetter : null
+  let mine = railed == null ? tabApps : bucketed.filter(a => a.bucket == railed)
+  // Each letter's height on the rail, so all of them fit beside the list; the rail's own touches find the letter by it.
+  let letterHeight = clamp(floor(((screenHeight ?? 600) - 80) / len(letters)), 8, 24)
   // Each section's id keys its rows; its title is the one shown.
-  let sections = tab == "work" ? [
+  let sections = shown == "work" ? [
       {id: "shortcuts", title: str.shortcuts, apps: mine.filter(a => a.kind == "shortcut")},
       {id: "work", title: d.work.paused ? str.workPaused : str.workApps, apps: mine.filter(a => a.kind == "android"), work: true}
+    ] : shown == "private" ? [
+      {id: "shortcuts", title: str.shortcuts, apps: mine.filter(a => a.kind == "shortcut")},
+      {id: "private", title: d.private.locked ? str.privateLocked : str.privateApps, apps: mine.filter(a => a.kind == "android"), private: true}
     ] : [
-      // The store first, then the apps from it, so there's always a way to get more; not while the list loads.
-      {id: "apps", title: str.apps, apps: flatten([len(d.apps) > 0 ? [{store: true}] : [], mine.filter(a => a.kind == "owl")])},
+      // The store first, then the apps from it, so there's always a way to get more; not while the list loads or under
+      // a rail letter.
+      {id: "apps", title: str.apps, apps: flatten([railed == null && len(d.apps) > 0 ? [{store: true}] : [], mine.filter(a => a.kind == "owl")])},
       {id: "linux", title: str.linux, apps: mine.filter(a => a.kind == "linux"), linux: true},
       {id: "shortcuts", title: str.shortcuts, apps: mine.filter(a => a.kind == "shortcut")},
       {id: "android", title: str.android, apps: mine.filter(a => a.kind == "android")}
     ]
-  // A title, then rows of cols apps. Without Linux, its section is an offer to install it.
-  let rows = flatten(sections.filter(s => len(s.apps) > 0 || s.work || (s.linux && !linux)).map(s => flatten([
-      [{key: "h:" + s.id, title: s.linux && !linux ? str.linuxApps : s.title, work: s.work, offer: s.linux && !linux}],
+  // A title, then rows of cols apps. Without Linux, its section is an offer to install it. Under a rail letter only the
+  // sections with its apps show.
+  let rows = flatten(sections.filter(s => len(s.apps) > 0 || (railed == null && (s.work || s.private || (s.linux && !linux)))).map(s => flatten([
+      [{key: "h:" + s.id, title: s.linux && !linux ? str.linuxApps : s.title, work: s.work, private: s.private, offer: s.linux && !linux}],
       chunk(s.apps, cols).map((cells, r) => {key: s.id + ":" + r, cells: cells})
     ])))
+  // Apps hidden in settings › hidden apps aren't in d.apps: typing one's full name, the one it was given or its own,
+  // still finds it, as on stock launchers, unless that's turned off there too.
+  let foundHidden = searching && d.findHidden == true ? (d.hidden ?? []).filter(a => lower(trim(a.name)) == lower(typed) || lower(trim(a.own)) == lower(typed)) : []
   // Every profile's apps match while typing, best first; the list runs up from the bar, so the best sits right above it.
-  let hits = searching ? rank(d.apps, typed) : []
-  let hitRows = chunk(hits, cols).map((cells, r) => {key: "q:" + r, start: r * cols, cells: cells})
+  let hits = searching ? flatten([foundHidden, rank(d.apps, typed)]) : []
+  // Typing "private" while the private space is locked offers to unlock it, as stock launchers do when it's hidden.
+  let offersPrivate = searching && d.private != null && d.private.locked && len(typed) >= 3 && (startsWith("private space", lower(typed)) || startsWith(lower(str.privateSpace), lower(typed)))
+  // What the bar finds besides apps (settings › search): a calculation, settings pages, shortcuts, contacts, files,
+  // packages and the web, ranked by the launcher. The first `lead` go before the apps, nearest the bar, and take Enter;
+  // the rest go after them, group by group. Results for an earlier text stay until the new ones come, without Enter.
+  let found = d.search ?? {query: "", lead: 0, results: []}
+  let fresh = found.query == typed
+  let results = searching ? found.results : []
+  let lead = min(found.lead, len(results))
+  let others = drop(results, lead)
+  // Everything Enter can pick, by place: the leading results, then the apps, then the other results.
+  let leadRows = take(results, lead).map((r, i) => {key: "r:" + r.key, result: r, at: i})
+  let hitRows = chunk(hits, cols).map((cells, r) => {key: "q:" + r, start: lead + r * cols, cells: cells})
+  let numbered = others.map((r, i) => {key: "r:" + r.key, result: r, at: lead + len(hits) + i})
+  // The list runs up from the bar, so each group's title comes after its results, to sit above them.
+  let otherRows = flatten(unique(others.map(r => r.group)).map(g => flatten([numbered.filter(x => x.result.group == g), [{key: "g:" + g, group: g}]])))
+  let searchRows = flatten([leadRows, hitRows, otherRows])
   // Enter opens the best match when it names an app well, as the bar does; anything else, a prompt of more lines among it, goes to the agent.
   let opens = len(hits) > 0 && strongMatch(hits[0], typed)
-  // What Enter acts on: a result by its place in hits, or -1 for the ask row.
-  let chosen = pick ?? (opens ? 0 : -1)
+  // What Enter acts on, by place among leading results, apps and the rest; -1 for the ask row.
+  let chosen = pick ?? (fresh && lead > 0 ? 0 : opens ? lead : -1)
+  let chosenResult = chosen >= 0 && chosen < lead ? results[chosen] : chosen >= lead + len(hits) && chosen < len(hits) + len(results) ? results[chosen - len(hits)] : null
+  let chosenApp = chosen >= lead && chosen < lead + len(hits) ? hits[chosen - lead] : null
   let agent = ag.default
   // With a keyboard: Up and Tab move the pick away from the bar, Down and Shift+Tab back; the ask row sits lowest.
   onKey: {
     if searching {
-      pick = clamp(chosen + (value == "up" || value == "tab" ? 1 : -1), -1, len(hits) - 1)
+      pick = clamp(chosen + (value == "up" || value == "tab" ? 1 : -1), -1, len(hits) + len(results) - 1)
     }
   }
 
-  // Typing starts the pick over, at the best match.
-  on typed { pick = null }
+  // Typing starts the pick over, at the best match, and searches every app, whatever letter the rail had.
+  on typed {
+    pick = null
+    railLetter = null
+  }
 
   // How much the drawer covers home: near-opaque, as home's widgets showing through make the icons hard to read.
   opacity: 0.97
   // keyboard: false (with owl: 15 in meta) leaves the keyboard down as the drawer opens, until the bar is tapped.
-  enter: searching ? (chosen >= 0 ? "▸ " + str.open : "⏎ " + str.ask) : ""
+  enter: searching ? (chosenResult != null ? "▸ " + get(str, chosenResult.verb, chosenResult.verb) : chosen >= 0 ? "▸ " + str.open : "⏎ " + str.ask) : ""
   // An empty bar's Enter does nothing, as on home.
   onSubmit: {
     if searching {
-      if chosen >= 0 {
-        open(hits[chosen].key)
+      if chosenResult != null {
+        open(chosenResult.key)
+      } else if chosenApp != null {
+        open(chosenApp.key)
       } else if !linux {
         launcher("linux")
       } else {
@@ -265,22 +503,22 @@ panel "app drawer" {
   // An app's icon as the drawer draws it: its own, its silhouette on a badge with monochrome icons, or its initials.
   component AppIcon(a) {
     Box {
-      size: 52
+      size: 52 * scale
       align: topEnd
       Box {
-        size: 52
+        size: 52 * scale
         align: center
-        radius: 26 * corners
+        radius: 26 * scale * corners
         background: a.hasIcon && !d.monochrome ? transparent : surface
         if a.hasIcon {
-          Image { src: a.icon; size: d.monochrome ? 36 : 52; tint: d.monochrome ? accent : null; label: a.label }
+          Image { src: a.icon; size: (d.monochrome ? 36 : 52) * scale; tint: d.monochrome ? accent : null; label: a.label }
         } else {
-          Text { text: a.initials; fontSize: 18; color: accent }
+          Text { text: a.initials; fontSize: 18 * scale; color: accent }
         }
       }
       // The notification dot, on the edge of a round icon as stock launchers draw it.
       if a.dot {
-        Box { size: 12; radius: 6; offset: [-2, 2]; background: accent; border: 2; borderColor: background }
+        Box { size: 12 * scale; radius: 6 * scale; offset: [-2 * scale, 2 * scale]; background: accent; border: 2 * scale; borderColor: background }
       }
     }
   }
@@ -289,6 +527,7 @@ panel "app drawer" {
   // smaller, down to 9, so it doesn't break in the middle.
   component Name(name) {
     Text {
+      visible: labels
       text: name
       fontSize: clamp(112 / max(1, reduce(words(name), (longest, w) => max(longest, len(w)), 0)), 9, 12)
       align: center
@@ -309,7 +548,10 @@ panel "app drawer" {
       borderColor: accent
       // Paused work apps show dimmed; opening one turns work apps back on.
       opacity: a.paused ? 0.4 : 1
-      onTap: open(a.key)
+      onTap: {
+        railLetter = null
+        open(a.key)
+      }
       onLongPress: {
         haptic()
         menuShortcuts = null
@@ -334,7 +576,8 @@ panel "app drawer" {
             onTap: { menu = ""; open(s.key) }
             Image { src: s.icon; size: 24; tint: d.monochrome ? accent : null; label: s.name }
             Text { text: s.name; weight: 1; maxLines: 1 }
-            Text { text: "[+]"; color: accent; onTap: { menu = ""; appAction("pin", s.key) } }
+            // The private space's apps stay off home.
+            Text { text: "[+]"; visible: a.profile != "private"; color: accent; onTap: { menu = ""; appAction("pin", s.key) } }
           }
         }
         Spacer { visible: len(menuShortcuts) > 0; height: 1; fill: width; background: border }
@@ -375,17 +618,132 @@ panel "app drawer" {
     }
   }
 
+  // A result besides the apps: its icon or glyph, what it is, and its other actions at the end ("[call]").
+  component ResultRow(r, picked) {
+    Row {
+      fill: width
+      align: center
+      gap: 10
+      padding: [8, 12]
+      radius: 16 * corners
+      border: picked ? 2 : 0
+      borderColor: accent
+      onTap: open(r.key)
+      Box {
+        size: 36
+        align: center
+        radius: 18 * corners
+        background: r.icon != null && !d.monochrome ? transparent : surface
+        if r.icon != null {
+          Image { src: r.icon; size: d.monochrome ? 24 : 36; tint: d.monochrome ? accent : null; label: r.title }
+        } else {
+          Text { text: r.glyph; fontSize: 18; color: accent }
+        }
+      }
+      Column {
+        weight: 1
+        gap: 0
+        Text { text: r.group == "web" ? str.webFor(r.title) : r.title; fontSize: r.group == "calc" ? 18 : 15; color: r.group == "calc" ? accent : foreground; maxLines: 1 }
+        Text { visible: r.subtitle != ""; text: r.subtitle; fontSize: 12; color: muted; maxLines: 1 }
+      }
+      for a in r.actions key a.key {
+        Text { text: "[" + get(str, a.word, a.word) + "]"; color: accent; padding: [4, 8]; onTap: open(a.key) }
+      }
+    }
+  }
+
+  // A row of the search's list: a row of apps, a result, or a group's title above its results.
+  component SearchRow(row) {
+    Column {
+      fill: width
+      gap: 0
+      if row.cells != null {
+        Row {
+          fill: width
+          gap: 0
+          for a, i in row.cells { Cell { a: a; picked: row.start + i == chosen } }
+          for s in range(0, cols - len(row.cells)) { Spacer { weight: 1 } }
+        }
+      } else if row.result != null {
+        ResultRow { r: row.result; picked: row.at == chosen }
+      } else {
+        Text { text: get(str, "group" + capitalize(row.group), row.group); color: muted; padding: [8, 12, 0, 4] }
+      }
+    }
+  }
+
+  // A row of the list: a section's title, or a row of its apps.
+  component DrawerRow(row) {
+    Column {
+      fill: width
+      gap: 0
+      if row.title != null {
+        // A section's title, with the work switch, the private space's lock and buttons, or the offer to install Linux at its end.
+        Column {
+          fill: width
+          gap: 0
+          Row {
+            fill: width
+            gap: 8
+            align: center
+            padding: [8, 12, 0, 4]
+            Text { text: row.title; color: muted; weight: 1 }
+            Text { text: "[" + (d.work.paused ? str.turnOn : str.pause) + "]"; visible: row.work == true; color: accent; onTap: workApps("toggle") }
+            // Unlocked: install apps into it, Android's settings for it (16 on), and the lock.
+            Text { text: "[" + str.install + "]"; visible: row.private == true && !d.private.locked; color: accent; onTap: privateSpace("install") }
+            Text { text: "[" + str.settings + "]"; visible: row.private == true && !d.private.locked && d.private.settings; color: accent; onTap: privateSpace("settings") }
+            Text { text: "[" + (d.private.locked ? str.unlock : str.lock) + "]"; visible: row.private == true; color: accent; onTap: privateSpace("toggle") }
+            Text { text: "[" + (d.linux == "installing" ? str.installing : d.linux == "off" ? str.startLinux : str.installLinux) + "]"; visible: row.offer == true; color: accent; onTap: launcher("linux") }
+          }
+          // Before Android 16 has a setting for it, the drawer keeps its own: hiding the tab while the space is locked.
+          Row {
+            visible: row.private == true && !d.private.locked && !d.private.settings
+            fill: width
+            gap: 8
+            align: center
+            padding: [8, 12, 0, 4]
+            Text { text: str.hideWhileLocked; color: muted; weight: 1 }
+            Text { text: "[" + (d.private.hidden ? str.shownOn : str.shownOff) + "]"; color: accent; onTap: privateSpace(d.private.hidden ? "show" : "hide") }
+          }
+        }
+      } else {
+        Row {
+          fill: width
+          gap: 0
+          for a in row.cells {
+            if a.store == true {
+              StoreCell { }
+            } else {
+              Cell { a: a; picked: false }
+            }
+          }
+          // A short last row keeps its cells the width of the others'.
+          for s in range(0, cols - len(row.cells)) { Spacer { weight: 1 } }
+        }
+      }
+    }
+  }
+
   Column {
     gap: 0
     padding: [12, 0]
+    // Swiping sideways steps through the tabs: right to left from personal to work to private, and back.
+    onSwipe: {
+      if !searching {
+        tab = tabs[clamp(indexOf(tabs, shown) + (value == "left" ? 1 : -1), 0, len(tabs) - 1)]
+        railLetter = null
+      }
+    }
     Row {
       align: center
       padding: [0, 12, 0, 8]
       gap: 0
       // Typing searches every profile, so the tabs step aside.
-      for t in d.work != null && !searching ? ["personal", "work"] : [] {
-        Text { text: get(str, t); color: tab == t ? accent : muted; background: tab == t ? surface : transparent; radius: 18 * corners; padding: [14, 10]; onTap: tab = t }
+      for t in len(tabs) > 1 && !searching ? tabs : [] {
+        Text { text: get(str, t); color: shown == t ? accent : muted; background: shown == t ? surface : transparent; radius: 18 * corners; padding: [14, 10]; onTap: { tab = t; railLetter = null } }
       }
+      // The rail's letter, parked here while it shows only its apps; a tap shows them all again.
+      Text { visible: railed != null; text: upper(railed ?? ""); fontSize: 18; color: accent; background: surface; radius: 18 * corners; padding: [14, 8]; onTap: railLetter = null }
       Spacer { weight: 1 }
       Box {
         size: 44
@@ -398,56 +756,93 @@ panel "app drawer" {
         Box { visible: d.updates > 0; align: topEnd; size: 44; padding: 8; Box { size: 8; radius: 4; background: red } }
       }
     }
-    Column {
-      visible: !searching
-      lazy: true
+    // The list, with the letter rail at its side.
+    Box {
       weight: 1
       fill: width
-      gap: 0
-      for row in rows key row.key {
-        if row.title != null {
-          // A section's title, with the work switch or the offer to install Linux at its end.
-          Row {
-            fill: width
-            gap: 0
-            align: center
-            padding: [8, 12, 0, 4]
-            Text { text: row.title; color: muted; weight: 1 }
-            Text { text: "[" + (d.work.paused ? str.turnOn : str.pause) + "]"; visible: row.work == true; color: accent; onTap: workApps("toggle") }
-            Text { text: "[" + (d.linux == "installing" ? str.installing : str.installLinux) + "]"; visible: row.offer == true; color: accent; onTap: launcher("linux") }
-          }
-        } else {
-          Row {
-            fill: width
-            gap: 0
-            for a in row.cells {
-              if a.store == true {
-                StoreCell { }
-              } else {
-                Cell { a: a; picked: false }
-              }
-            }
-            // A short last row keeps its cells the width of the others'.
-            for s in range(0, cols - len(row.cells)) { Spacer { weight: 1 } }
-          }
-        }
-      }
-    }
-    Column {
-      visible: searching
-      lazy: true
-      reverse: true
-      weight: 1
-      fill: width
-      gap: 0
-      for row in hitRows key row.key {
-        Row {
-          fill: width
+      align: center
+      Row {
+        fill: true
+        gap: 0
+        align: center
+        Column {
+          visible: !searching && railed == null
+          lazy: true
+          weight: 1
+          fill: height
           gap: 0
-          for a, i in row.cells { Cell { a: a; picked: row.start + i == chosen } }
-          for s in range(0, cols - len(row.cells)) { Spacer { weight: 1 } }
+          for row in rows key row.key { DrawerRow { row: row } }
         }
+        // A letter's apps sit right above the bar, by the thumb, as search results do.
+        Column {
+          visible: !searching && railed != null
+          lazy: true
+          reverse: true
+          weight: 1
+          fill: height
+          gap: 0
+          for row in reverse(rows) key row.key { DrawerRow { row: row } }
+        }
+        Column {
+          visible: searching
+          lazy: true
+          reverse: true
+          weight: 1
+          fill: height
+          gap: 0
+          for row in searchRows key row.key { SearchRow { row: row } }
+        }
+        // The letter rail, as Niagara's: a touch or a drag along it shows only the apps under the letter beneath the
+        // finger, ★ all of them again. Its letters are letterHeight tall, so where the finger is says which.
+        Column {
+          visible: rail
+          width: railWidth
+          height: letterHeight * len(letters)
+          gap: 0
+          drag: vertical
+          ripple: false
+          onPress: {
+            let at = letters[clamp(floor(y / letterHeight), 0, len(letters) - 1)]
+            railTouch = true
+            if at != (railed ?? "★") {
+              haptic()
+              railLetter = at == "★" ? null : at
+            }
+          }
+          onDrag: {
+            let at = letters[clamp(floor(y / letterHeight), 0, len(letters) - 1)]
+            railTouch = true
+            if at != (railed ?? "★") {
+              haptic()
+              railLetter = at == "★" ? null : at
+            }
+          }
+          // Takes the tap, which would close the drawer otherwise; onPress has picked the letter already.
+          onTap: railTouch = false
+          onRelease: railTouch = false
+          onDragEnd: railTouch = false
+          for l in letters key l {
+            Box {
+              height: letterHeight
+              fill: width
+              align: center
+              Text { text: upper(l); fontSize: min(14, letterHeight * 0.7); maxLines: 1; color: l == (railed ?? "★") ? accent : muted }
+            }
+          }
+        }
+        Spacer { visible: !rail; width: railWidth }
       }
+      // The letter big in the middle while the finger rides the rail.
+      Text { visible: railTouch && railed != null; text: upper(railed ?? ""); fontSize: 96; color: accent; align: center; fill: width }
+    }
+    Row {
+      visible: offersPrivate
+      fill: width
+      gap: 4
+      padding: [12, 10]
+      onTap: privateSpace("unlock")
+      Text { text: "🔒"; color: muted }
+      Text { text: str.unlockPrivate; color: foreground; weight: 1 }
     }
     // The one line above the bar that sends what's typed to the agent; outlined when that's what Enter does.
     Row {

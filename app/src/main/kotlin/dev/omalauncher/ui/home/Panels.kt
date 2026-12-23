@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import dev.omalauncher.Runtime
 import dev.omalauncher.widgets.render.LocalInputFocus
+import dev.omalauncher.widgets.lang.Null
 import dev.omalauncher.widgets.render.WidgetScreen
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.holdsKeys
@@ -51,6 +52,9 @@ internal fun UpPanel(
     val bar = remember(state) { { state.query } }
     if (inst.query !== bar) inst.query = bar
     DisposableEffect(inst, bar) { onDispose { if (inst.query === bar) inst.query = { "" } } }
+    // The drawer opens on every app again, as Niagara's does: the letter picked on drawer.owl's rail goes as it closes.
+    // A panel without that state is left as it is.
+    DisposableEffect(inst) { onDispose { inst.setState(RAIL_LETTER, Null) } }
     val keyboard = LocalSoftwareKeyboardController.current
     val pull = rememberDrawerPull(state) { keyboard?.hide() }
     CompositionLocalProvider(LocalInputFocus provides true) {
@@ -107,3 +111,6 @@ internal fun PanelPreview(inst: dev.omalauncher.widgets.runtime.WidgetInstance) 
         WidgetScreen(inst, Modifier.fillMaxSize())
     }
 }
+
+/** The state drawer.owl keeps its rail's letter in (this fork's). */
+private const val RAIL_LETTER = "railLetter"

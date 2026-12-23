@@ -18,6 +18,8 @@ import androidx.compose.runtime.mutableStateOf
 import kotlinx.coroutines.Dispatchers
 import dev.omalauncher.Runtime
 import dev.omalauncher.SettingsPage
+import dev.omalauncher.ui.WidgetPick
+import dev.omalauncher.apps.AppHit
 
 class LauncherState {
     val drawer = Animatable(0f)
@@ -34,13 +36,21 @@ class LauncherState {
 
     var homeMenuOpen by mutableStateOf(false)
 
+    var homeMenuPage by mutableStateOf<Int?>(null)
+
+    /** The list of the phone's apps' widgets, while it's open: every app's, or one app's. */
+    var pickingWidget by mutableStateOf<WidgetPick?>(null)
+
+    /** The app whose new name is being asked for, from its long-press menu. */
+    internal var renaming by mutableStateOf<AppHit?>(null)
     val homeCovered: Boolean
-        get() = drawer.value > 0.99f || shared != null || sharing != null
+        get() = drawer.value > 0.99f || shared != null || sharing != null || pickingWidget != null
 
     fun closeScreens() {
         homeMenuOpen = false
         shared = null
         sharing = null
+        pickingWidget = null
     }
 
     var editing by mutableStateOf<String?>(null)
@@ -53,6 +63,12 @@ class LauncherState {
 
     var wallpaperOffset by mutableFloatStateOf(0.5f)
 
+    var slotBackgrounds by mutableStateOf<List<PageBackground?>>(emptyList())
+
+    var slotPosition by mutableFloatStateOf(0f)
+
+    var slotWidth by mutableIntStateOf(0)
+
     var barHeight by mutableIntStateOf(0)
 
     var faceShowing by mutableStateOf(false)
@@ -64,7 +80,7 @@ class LauncherState {
     var statusBarAway by mutableStateOf(false)
 
     val fullScreen: Boolean
-        get() = statusBarAway && drawer.value < 0.01f && !homeMenuOpen && shared == null && sharing == null
+        get() = statusBarAway && drawer.value < 0.01f && !homeMenuOpen && shared == null && sharing == null && pickingWidget == null
 
     var currentPage by mutableIntStateOf(1)
 

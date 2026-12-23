@@ -50,15 +50,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.omalauncher.R
 import dev.omalauncher.system.openUrl
-import dev.omalauncher.theme.CatalogDetails
 import dev.omalauncher.theme.CatalogTheme
-import dev.omalauncher.theme.OmarchyTheme
 import dev.omalauncher.theme.ThemeCatalog
 import dev.omalauncher.theme.ThemeDirs
 import dev.omalauncher.theme.ThemeError
 import dev.omalauncher.theme.ThemeInstall
 import dev.omalauncher.theme.ThemeSort
 import dev.omalauncher.theme.ThemeStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import dev.omalauncher.theme.sortThemes
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.theme.LauncherStyle
@@ -68,15 +69,15 @@ import dev.omalauncher.ui.OverlayPanel
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.RefreshButton
 import dev.omalauncher.ui.TextSize
+import dev.omalauncher.graphics.decodeSampled
 import dev.omalauncher.ui.ZoomableImage
 import dev.omalauncher.graphics.decodeForScreen
 import dev.omalauncher.graphics.Thumbnails
 import dev.omalauncher.ui.frame
 import dev.omalauncher.theme.hexColor
 import dev.omalauncher.ui.home.SearchField
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import dev.omalauncher.theme.CatalogDetails
+import dev.omalauncher.theme.OmarchyTheme
 import java.io.File
 
 /** The community themes on omarchy.org/themes. */

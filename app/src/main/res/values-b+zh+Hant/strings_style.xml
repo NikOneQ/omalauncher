@@ -14,8 +14,6 @@
     <string name="style_icons">圖示</string>
     <string name="style_monochrome">單色</string>
     <string name="style_colored">彩色</string>
-    <string name="style_icon_pack">圖示組合</string>
-    <string name="style_icon_pack_none">無</string>
     <string name="style_home_apps">主畫面應用程式</string>
     <string name="style_boxed">帶框</string>
     <string name="style_icon_only">僅圖示</string>
@@ -136,7 +134,6 @@
     <string name="gestures_swipe_up">上滑</string>
     <string name="gestures_swipe_down">下滑</string>
     <string name="gestures_double_tap">輕觸兩下</string>
-    <string name="gestures_lock">鎖定螢幕</string>
     <string name="gestures_nothing">無</string>
     <string name="gestures_has_errors">%1$s（有錯誤）</string>
     <string name="gestures_missing">%1$s（遺失）</string>
@@ -151,7 +148,6 @@
     <string name="gestures_stock_drawer">預設抽屜</string>
     <string name="gestures_drawer_shows">應用程式抽屜：%1$s</string>
     <string name="gestures_swipe_down_nothing">下滑不會開啟任何內容</string>
-    <string name="gestures_double_tap_nothing">輕觸兩下不會有任何動作</string>
     <string name="gestures_until_fixed">修復之前，%1$s：%2$s</string>
     <string name="gestures_keybar_until_fixed">修復之前，終端機按鍵列使用預設按鍵：%1$s</string>
     <string name="gestures_strip_until_fixed">修復之前，應用程式列使用預設版本：%1$s</string>

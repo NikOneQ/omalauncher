@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text of the fork's own features (deploy), kept apart from upstream's strings_*.xml so merges stay clean. -->
+<resources>
+    <string name="fork_settings_linux_running">running · shut down, remove</string>
+    <string name="fork_settings_linux_shutting_down">shutting down…</string>
+    <string name="fork_settings_linux_off">shut down · start</string>
+    <string name="fork_home_start">start</string>
+    <string name="fork_home_widgets">widgets</string>
+    <string name="fork_home_widget_settings">settings</string>
+    <string name="fork_home_android_widgets">android widgets</string>
+    <string name="fork_app_widget_gone">its app is gone</string>
+    <string name="fork_widget_picker_app">%1$s widgets</string>
+    <string name="fork_widget_picker_search">find a widget</string>
+    <string name="fork_widget_picker_none">no app on this phone offers a widget</string>
+    <string name="fork_widget_picker_no_match">no widget matches</string>
+    <string name="fork_linux_start">start linux</string>
+    <string name="fork_linux_starting">starting…</string>
+    <string name="fork_linux_running">running</string>
+    <string name="fork_linux_shutting_down">shutting down…</string>
+    <string name="fork_linux_shut_down">shut down</string>
+    <string name="fork_linux_off">shut down</string>
+    <string name="fork_linux_status">%1$s · %2$s</string>
+    <string name="fork_linux_off_body">Linux apps, terminal widgets and agents wait until you start it.</string>
+    <string name="fork_linux_shut_down_body">Closes Linux apps and terminals and stops agents working in them; files and packages stay. It stays off, also after a restart, until you start it here.</string>
+    <string name="fork_gestures_shade">notification shade</string>
+    <string name="fork_style_icons">app icons</string>
+    <string name="fork_style_icon_pack">icon pack</string>
+    <string name="fork_style_icon_pack_none">each app\'s own</string>
+    <string name="fork_style_icon_pack_hint">no icon packs installed: get one from the app store, then pick it here</string>
+    <string name="fork_style_icon_size">size</string>
+    <string name="fork_style_icon_small">small</string>
+    <string name="fork_style_icon_normal">normal</string>
+    <string name="fork_style_icon_large">large</string>
+    <string name="fork_style_icon_shape">shape</string>
+    <string name="fork_style_shape_system">system</string>
+    <string name="fork_style_shape_circle">circle</string>
+    <string name="fork_style_shape_squircle">squircle</string>
+    <string name="fork_style_icon_backdrop">backdrop</string>
+    <string name="fork_style_grayscale">grayscale</string>
+    <string name="fork_style_tint">tint</string>
+    <string name="fork_style_tint_bottom">gradient to</string>
+    <string name="fork_style_tint_none">none</string>
+    <string name="fork_style_tint_accent">accent</string>
+    <string name="fork_style_tint_set">set</string>
+    <string name="fork_style_home_labels">names on home</string>
+    <string name="fork_style_drawer_labels">names in drawer</string>
+    <string name="fork_style_icons_monochrome">monochrome icons are on: the pack, shape, grayscale and tint show once icons are colored</string>
+    <string name="fork_backup_import_title">import this backup?</string>
+    <string name="fork_backup_import_message">Home, the style, your widgets, faces and owl apps, and your themes become the backup\'s, and the launcher starts again: Linux apps and terminals close. Android widgets from another phone come back as tiles to tap and add again, and widgets\' secrets have to be entered again. Linux itself isn\'t in a backup.</string>
+    <string name="fork_backup_import_confirm">import</string>
+    <string name="fork_backup_not_a_backup">that file isn\'t an Omalauncher+ backup</string>
+    <string name="fork_backup_newer">that backup is from a newer Omalauncher+: update this one first</string>
+    <string name="fork_backup_import_failed">couldn\'t import the backup: %1$s</string>
+    <string name="fork_app_widget_restore">tap to add it again</string>
+    <string name="fork_settings_older_backup">older backup</string>
+    <string name="fork_settings_older_backup_subtitle">import a zip from Omalauncher+ 2.8 or earlier</string>
+</resources>

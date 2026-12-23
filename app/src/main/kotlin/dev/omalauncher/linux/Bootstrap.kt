@@ -33,6 +33,8 @@ private const val TAG = "bootstrap"
 private const val ROOTFS_URL = "http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz"
 private const val TARBALL = "ArchLinuxARM-aarch64-latest.tar.gz"
 
+/** Which rootfs steps ran, in filesDir; see [StepJournal]. */
+internal const val ROOTFS_JOURNAL = "rootfs-steps.json"
 private const val NETWORK_TRIES = 3
 
 private const val FORK_CHECK_SECONDS = 30L
@@ -98,6 +100,9 @@ sealed interface LinuxState {
 
     data object Installed : LinuxState
 
+    /** Installed, and shut down in settings › linux: none of it runs, also after a restart, until it's started again. */
+    data object Off : LinuxState
+
     data object Removing : LinuxState
 }
 
@@ -125,14 +130,23 @@ class Bootstrap(
 
     val wanted get() = journal.setupComplete || choiceFile.exists()
 
+    /** Installed and shut down: [run] reports [LinuxState.Off] without starting anything. */
+    val isOff get() = journal.setupComplete && offFile.exists()
     private val _updates = MutableStateFlow<JobState>(JobState.Idle)
     val updates = _updates.asStateFlow()
 
     private val log = OutputTail(200)
-    private val journal = StepJournal(File(proot.filesDir, "rootfs-steps.json"))
+    private var journal = StepJournal(File(proot.filesDir, ROOTFS_JOURNAL))
+
+    /** The rootfs was rolled back to a snapshot along with this record of its steps ([Snapshots]): reads it again. */
+    fun reloadJournal() {
+        journal = StepJournal(File(proot.filesDir, ROOTFS_JOURNAL))
+    }
 
     private val choiceFile get() = File(proot.filesDir, "setup-agents")
 
+    /** Its existence means Linux was shut down; see [LinuxState.Off]. */
+    private val offFile get() = File(proot.filesDir, "linux-off")
     val chosenAgents: List<Agent>
         get() = runCatching { choiceFile.readLines() }.getOrDefault(emptyList()).mapNotNull { bin -> AGENTS.find { it.bin == bin } }
 
@@ -172,6 +186,11 @@ class Bootstrap(
             },
             Step("opencode-npm-options-1", Stage.Configure, R.string.linux_step_configure, network = false) { dropOpenCodeNpmOptions() },
             Step("keymap-1", Stage.Packages, R.string.linux_step_keymap, network = false, isDone = { proot.keymap.exists() }) { compileKeymap() },
+            // The session bus Linux apps send notifications on (NotificationServer). Images with dbus-broker as the system
+            // bus may lack dbus-daemon; installing it means a full upgrade, as Arch wants, so only then.
+            Step("dbus-1", Stage.Packages, R.string.linux_step_dbus, network = true, optional = true) {
+                guest("command -v dbus-daemon >/dev/null || { ${pacmanInstall(listOf("dbus"))}; }")
+            },
         )
 
     private fun Step.done() = isDone?.invoke() ?: (id in journal)
@@ -193,6 +212,10 @@ class Bootstrap(
         withContext(Dispatchers.IO) {
             try {
                 when {
+                    isOff -> {
+                        _state.value = LinuxState.Off
+                        return@withContext
+                    }
                     journal.setupComplete -> update()
                     !choiceFile.exists() -> {
                         _state.value = LinuxState.NotInstalled
@@ -245,6 +268,24 @@ class Bootstrap(
     }
 
     /**
+     * Records that Linux is shut down, once no pacman runs (so its database isn't left half written); [stop]
+     * then ends the guest's processes. It stays [LinuxState.Off] until [turnOn].
+     */
+    suspend fun shutDown(stop: () -> Unit) =
+        withContext(Dispatchers.IO) {
+            pacman.lock.withLock {
+                stop()
+                offFile.writeText("")
+            }
+            _state.value = LinuxState.Off
+        }
+
+    /** Lets [run] start Linux again after [shutDown]. */
+    fun turnOn() {
+        offFile.delete()
+    }
+
+    /**
      * Deletes the rootfs and what we recorded about it. Callers stop guest
      * processes first. Launcher data (themes, widgets) lives outside it and stays.
      */
@@ -261,6 +302,7 @@ class Bootstrap(
                 journal.reset()
                 provisioner.forgetAll()
                 choiceFile.delete()
+                offFile.delete()
                 proot.keymap.delete()
                 context.cacheDir.listFiles { f -> f.name.startsWith(TARBALL) }?.forEach { it.delete() }
                 log.clear()
@@ -318,7 +360,14 @@ class Bootstrap(
             for (step in todo) {
                 _updates.value = JobState.Working(step.label, emptyList())
                 try {
-                    pacman.lock.withLock { step.attempt() }
+                    // Shut down while the step before ran: the rest waits until Linux starts again.
+                    val shutDown =
+                        pacman.lock.withLock {
+                            if (offFile.exists()) return@withLock true
+                            step.attempt()
+                            false
+                        }
+                    if (shutDown) break
                     journal.mark(step.id)
                 } catch (e: Throwable) {
                     Log.w(TAG, "update step ${step.id} failed", e)

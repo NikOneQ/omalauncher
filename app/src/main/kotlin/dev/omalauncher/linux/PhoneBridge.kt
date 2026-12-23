@@ -17,7 +17,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.PowerManager
 import androidx.core.content.FileProvider
-import dev.omalauncher.system.postLinuxNotification
 import dev.omalauncher.upgrade.Managed
 import dev.omalauncher.upgrade.Policy
 import dev.omalauncher.upgrade.writeAtomically
@@ -32,7 +31,8 @@ import dev.omalauncher.widgets.lang.bool
 import dev.omalauncher.widgets.runtime.Aap
 import dev.omalauncher.widgets.runtime.AirPods
 import dev.omalauncher.widgets.runtime.PhoneCalendar
-import dev.omalauncher.widgets.runtime.PhoneLocation
+import dev.omalauncher.widgets.runtime.Location
+import dev.omalauncher.system.postLinuxNotification
 import dev.omalauncher.widgets.runtime.StepCounter
 import dev.omalauncher.widgets.runtime.Surroundings
 import kotlinx.coroutines.CoroutineScope
@@ -58,7 +58,7 @@ private const val TAG = "phone"
 class PhoneBridge(
     private val context: Context,
     private val proot: Proot,
-    private val location: PhoneLocation,
+    private val location: Location,
     private val calendar: PhoneCalendar,
     private val steps: StepCounter,
     private val airpods: () -> AirPods,

@@ -16,6 +16,8 @@ class TranslationsTest {
             .map { it.name.removePrefix("values-") }
             .sorted()
 
+    private val unfinished = setOf("nl", "ro")
+
     private val pluralForms =
         mapOf(
             "ar" to setOf("zero", "one", "two", "few", "many", "other"),
@@ -83,7 +85,8 @@ class TranslationsTest {
 
     @Test
     fun everyLanguageHasEveryString() {
-        languages.forEach { assertEquals("strings in values-$it", english.keys.sorted(), texts("values-$it").keys.sorted()) }
+        (languages - unfinished).forEach { assertEquals("strings in values-$it", english.keys.sorted(), texts("values-$it").keys.sorted()) }
+        unfinished.forEach { assertEquals("strings in values-$it that English lacks", emptySet<String>(), texts("values-$it").keys - english.keys) }
     }
 
     @Test

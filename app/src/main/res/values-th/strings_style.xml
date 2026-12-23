@@ -12,8 +12,6 @@
     <string name="style_icons">ไอคอน</string>
     <string name="style_monochrome">สีเดียว</string>
     <string name="style_colored">หลายสี</string>
-    <string name="style_icon_pack">ชุดไอคอน</string>
-    <string name="style_icon_pack_none">ไม่มี</string>
     <string name="style_home_apps">แอปบนหน้าจอหลัก</string>
     <string name="style_boxed">มีกรอบ</string>
     <string name="style_icon_only">ไอคอนเท่านั้น</string>
@@ -128,7 +126,6 @@
     <string name="gestures_swipe_up">ปัดขึ้น</string>
     <string name="gestures_swipe_down">ปัดลง</string>
     <string name="gestures_double_tap">แตะสองครั้ง</string>
-    <string name="gestures_lock">ล็อกหน้าจอ</string>
     <string name="gestures_nothing">ไม่มี</string>
     <string name="gestures_has_errors">%1$s (มีข้อผิดพลาด)</string>
     <string name="gestures_missing">%1$s (หายไป)</string>
@@ -143,7 +140,6 @@
     <string name="gestures_stock_drawer">ลิ้นชักแบบเดิม</string>
     <string name="gestures_drawer_shows">ลิ้นชัก: %1$s</string>
     <string name="gestures_swipe_down_nothing">การปัดลงจะไม่เปิดอะไร</string>
-    <string name="gestures_double_tap_nothing">การแตะสองครั้งจะไม่ทำอะไร</string>
     <string name="gestures_until_fixed">%1$s จนกว่าจะแก้ไข: %2$s</string>
     <string name="gestures_keybar_until_fixed">แถบปุ่มเทอร์มินัลจะเป็นแบบเดิมจนกว่าจะแก้ไข: %1$s</string>
     <string name="gestures_strip_until_fixed">แถบแอปล่าสุดจะเป็นแบบเดิมจนกว่าจะแก้ไข: %1$s</string>

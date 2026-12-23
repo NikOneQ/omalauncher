@@ -14,8 +14,6 @@
     <string name="style_icons">simgeler</string>
     <string name="style_monochrome">tek renkli</string>
     <string name="style_colored">renkli</string>
-    <string name="style_icon_pack">simge paketi</string>
-    <string name="style_icon_pack_none">yok</string>
     <string name="style_home_apps">uygulamalar</string>
     <string name="style_boxed">kutulu</string>
     <string name="style_icon_only">yalnızca simge</string>
@@ -138,7 +136,6 @@
     <string name="gestures_swipe_up">yukarı kaydır</string>
     <string name="gestures_swipe_down">aşağı kaydır</string>
     <string name="gestures_double_tap">çift dokunma</string>
-    <string name="gestures_lock">ekranı kilitle</string>
     <string name="gestures_nothing">hiçbiri</string>
     <string name="gestures_has_errors">%1$s (hatalı)</string>
     <string name="gestures_missing">%1$s (eksik)</string>
@@ -153,7 +150,6 @@
     <string name="gestures_stock_drawer">varsayılan çekmece</string>
     <string name="gestures_drawer_shows">çekmecede görünen: %1$s</string>
     <string name="gestures_swipe_down_nothing">aşağı kaydırma hiçbir şey açmıyor</string>
-    <string name="gestures_double_tap_nothing">çift dokunma hiçbir şey yapmaz</string>
     <string name="gestures_until_fixed">düzeltilene kadar %1$s: %2$s</string>
     <string name="gestures_keybar_until_fixed">düzeltilene kadar varsayılan terminal tuş çubuğu kullanılıyor: %1$s</string>
     <string name="gestures_strip_until_fixed">düzeltilene kadar varsayılan son uygulamalar şeridi kullanılıyor: %1$s</string>

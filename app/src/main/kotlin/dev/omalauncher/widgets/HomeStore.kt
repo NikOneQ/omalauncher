@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.MainThread
 import androidx.core.content.edit
 import dev.omalauncher.storage.LauncherData
+import androidx.compose.runtime.mutableStateMapOf
 import dev.omalauncher.Runtime
 import dev.omalauncher.widgets.lang.STORE_APP
 import dev.omalauncher.widgets.lang.sha256Hex
@@ -21,6 +22,7 @@ class HomeStore(
     private val dir = LauncherData.homeDir(context)
     private val layout get() = engine.layout
     private val shortcuts get() = engine.shortcuts
+    private val androidWidgets get() = engine.androidWidgets
 
     /** Keys this launcher doesn't know are written back as they were. */
     private var table: Map<String, Any> = emptyMap()
@@ -31,6 +33,74 @@ class HomeStore(
             Toml.write(table, HomeFile.HEADER)
         }
 
+    /** Widgets' own looks, by file name, as the file gives them; one not in here is drawn as the style says. */
+    private val looks = mutableStateMapOf<String, TileLook>()
+
+    /** How [file]'s tile is drawn. */
+    fun look(file: String): TileLook = looks[file] ?: TileLook.DEFAULT
+
+    /** Draws [file]'s tile with [look] from now on, and writes it to the file. */
+    fun setLook(
+        file: String,
+        look: TileLook,
+    ) {
+        if (look.isDefault) looks.remove(file) else looks[file] = look
+        changed()
+    }
+
+    private val backgrounds = mutableStateMapOf<Screen, Map<Int, String>>()
+
+    private fun keeperOf(screen: Screen) = if (screen != Screen.MAIN && layout.has(screen)) screen else Screen.MAIN
+
+    private fun backgroundsOf(screen: Screen): Map<Int, String> {
+        val keeper = keeperOf(screen)
+        return backgrounds[keeper] ?: if (keeper == Screen.MAIN) emptyMap() else seededFor(keeper, backgrounds[Screen.MAIN].orEmpty())
+    }
+
+    fun background(
+        screen: Screen,
+        page: Int,
+    ): String? = backgroundsOf(screen)[page]?.takeUnless { engine.itemsByPageOn(screen)[page].isNullOrEmpty() }
+
+    fun setBackground(
+        screen: Screen,
+        page: Int,
+        name: String?,
+    ) {
+        val now = backgroundsOf(screen)
+        backgrounds[keeperOf(screen)] = if (name == null) now - page else now + (page to name)
+        changed()
+    }
+
+    fun renumberBackgrounds(
+        screen: Screen,
+        oldToNew: Map<Int, Int>,
+    ) {
+        if (oldToNew.all { (old, new) -> old == new }) return
+        backgrounds[screen] = renumbered(backgroundsOf(screen), oldToNew)
+        changed()
+    }
+
+    fun forgetImage(name: String) {
+        val now = backgrounds.toMap()
+        val after = now.mapValues { (_, map) -> withoutImage(map, name) }
+        if (after == now) return
+        backgrounds.putAll(after)
+        changed()
+    }
+
+    private fun takeBackgrounds(
+        decoded: HomeFile.Decoded,
+        of: (Screen, HomeLayout) -> Map<Int, String>?,
+    ) {
+        backgrounds.clear()
+        for ((screen, section) in decoded.screens) of(screen, section)?.let { backgrounds[screen] = it }
+    }
+
+    private fun entryPages(screen: Screen): List<Int> =
+        engine.itemsByPageOn(screen).toSortedMap().flatMap { (page, items) ->
+            List(items.count { it is WidgetItem && it.isFace } + if (items.any { !it.isFace }) 1 else 0) { page }
+        }
     val errors get() = synced.errors
 
     private val prefs = LauncherData.prefs(context)
@@ -58,6 +128,14 @@ class HomeStore(
             // Unedited since the launcher wrote it: the saved layout may be newer (a launcher before this file ran in between).
             hash(text) == prefs.getString(WRITTEN, null) -> {
                 table = runCatching { Toml.parse(text) }.getOrDefault(emptyMap())
+                // Looks are only in the file: they come from it either way.
+                if ("page" in table) {
+                    val decoded = HomeFile.decode(table, layout.columns)
+                    takeLooks(decoded.layout, replace = true)
+                    takeBackgrounds(decoded) { screen, section ->
+                        if (screen == Screen.MAIN || layout.has(screen)) writtenBackgrounds(section.pages, entryPages(screen)) else null
+                    }
+                }
                 synced.setProblems(emptyList())
                 synced.save()
             }
@@ -100,6 +178,7 @@ class HomeStore(
             val section = decoded.screens[screen]
             if (section != null) applyOn(screen, section, problems) else if (layout.has(screen)) layout.reset(screen)
         }
+        takeBackgrounds(decoded) { _, section -> HomeFile.backgrounds(section.pages) }
         if (atStart && gone) problems.removeAll { it.endsWith(MISSING) }
         synced.setProblems(problems)
         if ((atStart && gone) || decoded.screens.any { (screen, l) -> l.columns != layout.columnsOf(screen) }) synced.save()
@@ -108,9 +187,17 @@ class HomeStore(
     private fun snapshot(screen: Screen): HomeLayout {
         val pages = ArrayList<PageEntry>()
         val byPage = engine.itemsByPageOn(screen)
+        val kept = pruned(backgroundsOf(screen), byPage.keys)
+        if (backgrounds[keeperOf(screen)] != kept) backgrounds[keeperOf(screen)] = kept
         for (page in byPage.keys.sorted()) {
             val items = byPage.getValue(page)
-            for (item in items) if (item is WidgetItem && item.isFace) pages += FacePage(item.key)
+            var background = kept[page]
+            for (item in items) {
+                if (item is WidgetItem && item.isFace) {
+                    pages += FacePage(item.key, background)
+                    background = null
+                }
+            }
             val tiles =
                 items
                     .filterNot { it.isFace }
@@ -118,12 +205,13 @@ class HomeStore(
                     .map { item ->
                         val cell = layout.cell(item.key, screen)
                         when (item) {
-                            is WidgetItem -> WidgetTile(item.key, cell)
+                            is WidgetItem -> WidgetTile(item.key, cell, look(item.key))
                             is Shortcut -> AppTile(fileKey(item.key), cell)
                             is Folder -> FolderTile(item.name, item.apps.map { fileKey(it.key) }, cell)
+                            is AndroidWidget -> AndroidTile(item.provider.flattenToShortString(), item.id, cell)
                         }
                     }
-            if (tiles.isNotEmpty()) pages += TilePage(tiles)
+            if (tiles.isNotEmpty()) pages += TilePage(tiles, background)
         }
         return HomeLayout(layout.columnsOf(screen), pages)
     }
@@ -151,10 +239,11 @@ class HomeStore(
                     is WidgetTile -> tile.file
                     is AppTile -> shortcutKey(tile.app)
                     is FolderTile -> tile.apps.firstNotNullOfOrNull(::shortcutKey)?.let { first -> shortcuts.items.firstOrNull { it.key == first }?.folder }
+                    is AndroidTile -> AndroidWidget.keyOf(tile.id)
                 }
             val item = key?.let(onHome::get)
             return when {
-                item == null -> null.also { problems += "$where: ${(tile as? WidgetTile)?.file ?: (tile as? AppTile)?.app ?: "the folder"} isn't on home; the pages at the top put things on home" }
+                item == null -> null.also { problems += "$where: ${(tile as? WidgetTile)?.file ?: (tile as? AppTile)?.app ?: (tile as? AndroidTile)?.let { "Android widget ${it.id}" } ?: "the folder"} isn't on home; the pages at the top put things on home" }
                 !placed.add(item.key) -> null.also { problems += "$where: ${item.key} is on this screen already; left out here" }
                 else -> item
             }
@@ -204,6 +293,8 @@ class HomeStore(
         var gone = false
         val placed = HashSet<String>()
         val widgets = ArrayList<Pair<WidgetSpec, Int>>()
+        val androids = ArrayList<Pair<AndroidWidget, Int>>()
+        val bound = androidWidgets.items.associateBy { it.id }
         val apps = ArrayList<Shortcut>()
         val folders = ArrayList<FolderEntry>()
         val cells = HashMap<String, Cell?>()
@@ -267,6 +358,20 @@ class HomeStore(
                                 key = app(tile.app, page, null, at)?.key ?: return@forEachIndexed
                                 size = 1 to 1
                             }
+                            is AndroidTile -> {
+                                val widget = bound[tile.id]
+                                if (widget == null) {
+                                    problems += "$at: no Android widget ${tile.id} on home; add one from home's menu on the phone"
+                                    return@forEachIndexed
+                                }
+                                if (!placed.add(widget.key)) {
+                                    problems += "$at: Android widget ${tile.id} is on home already; left out here"
+                                    return@forEachIndexed
+                                }
+                                androids += widget to page
+                                key = widget.key
+                                size = layout.cell(key)?.let { it.w to it.h } ?: widget.size
+                            }
                             is FolderTile -> {
                                 val first = tile.apps.firstNotNullOfOrNull(::shortcutKey)
                                 val folder = first?.let { known[it] }?.folder ?: ("folder:" + System.currentTimeMillis().toString(36) + "-$i-$j")
@@ -278,7 +383,7 @@ class HomeStore(
                             }
                         }
                         if (key in cells) return@forEachIndexed
-                        cells[key] = cell(tile.cell, size, file.columns, cols, tile is WidgetTile, taken, at, problems)
+                        cells[key] = cell(tile.cell, size, file.columns, cols, tile is WidgetTile || tile is AndroidTile, taken, at, problems)
                     }
                 }
             }
@@ -287,15 +392,33 @@ class HomeStore(
         applying = true
         try {
             for ((spec, page) in widgets) if (layout.page(spec.file.name, Screen.MAIN) != page) engine.moveToPage(WidgetItem(spec), page, Screen.MAIN)
+            for ((widget, page) in androids) if (widget.page != page) androidWidgets.move(widget.key, page)
             shortcuts.replace(apps, folders)
             for ((key, cell) in cells) if (cell == null) layout.clearCell(key, Screen.MAIN) else layout.set(key, cell, Screen.MAIN)
             layout.save()
+            // Widgets named get the look the file gives (none: the style's); those left out keep theirs, as their place.
+            takeLooks(file, replace = false, only = widgets.map { it.first.file.name }.toSet())
         } finally {
             applying = false
         }
         return gone
     }
 
+    /** The looks of [file]'s widget tiles (of those in [only], if given); [replace] forgets the others' first. */
+    private fun takeLooks(
+        file: HomeLayout,
+        replace: Boolean,
+        only: Set<String>? = null,
+    ) {
+        if (replace) looks.clear()
+        for (page in file.pages) {
+            if (page !is TilePage) continue
+            for (tile in page.tiles) {
+                if (tile !is WidgetTile || (only != null && tile.file !in only)) continue
+                if (tile.look.isDefault) looks.remove(tile.file) else looks[tile.file] = tile.look
+            }
+        }
+    }
     private fun sizeOf(
         key: String,
         screen: Screen,
@@ -352,11 +475,11 @@ class HomeStore(
 
     private fun newShortcut(key: String): Shortcut? =
         when {
-            key.startsWith(APP) -> runtime.androidApps.apps.firstOrNull { APP + it.key == key }?.let { Shortcut(key, 1, it.label, component = it.component, profile = it.profile) }
+            key.startsWith(APP) -> runtime.androidApps.apps.firstOrNull { APP + it.key == key && !it.privateSpace }?.let { Shortcut(key, 1, it.label, component = it.component, profile = it.profile) }
             key.startsWith(LINUX) -> runtime.linuxApps.apps.firstOrNull { LINUX + it.id == key }?.let { Shortcut(key, 1, it.name, linux = it) }
             key.startsWith(OWL) -> engine.specs.app(key.removePrefix(OWL))?.let { Shortcut(key, 1, it.name, owl = it.file.name) }
             key.startsWith(SHORTCUT) ->
-                runtime.androidApps.shortcuts.firstOrNull { SHORTCUT + it.key == key }?.let {
+                runtime.androidApps.shortcuts.firstOrNull { SHORTCUT + it.key == key && !it.privateSpace }?.let {
                     Shortcut(key, 1, it.label, profile = it.profile, androidShortcut = it.ref)
                 }
             key == STORE_APP -> Shortcut(key, 1, runtime.storeLabel)

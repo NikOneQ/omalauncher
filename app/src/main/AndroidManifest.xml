@@ -19,8 +19,8 @@
         tools:ignore="ProtectedPermissions" />
     <!-- Speech input for the agent prompt bar; only recognized text reaches Linux. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- Widgets' android.location, after a tap on location("request"): approximate only, and only while on screen. -->
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Contacts in the bar's search (search/ContactSearch.kt): opt-in, asked for only when settings › search turns them on. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- Widgets' android.calendar, only after a tap on calendar("request"). -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <!-- Widgets' android.calls (a phone app's contacts, and calling back), only after a tap on calls("request"). The
@@ -38,6 +38,42 @@
     <!-- Uninstall from the app drawer's long-press menu (ACTION_DELETE). -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
+    <!-- Swiping down on home can pull down the notification shade (StatusBar.kt). A normal permission, no prompt. -->
+    <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
+
+    <!-- Android 15+: the private space's apps, on the drawer's private tab while it's unlocked
+         (AndroidApps.kt). A normal permission, granted at install; Android shows the space only to
+         the default home app, which must keep its apps out of sight, search included, while it's
+         locked. -->
+    <uses-permission android:name="android.permission.ACCESS_HIDDEN_PROFILES" />
+
+    <!-- Widgets' android.location and android.steps, each asked for only from a tap on a widget that
+         uses it (permission(...) in owl, WidgetPermissions.kt). Coarse only: a city for the weather. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-feature
+        android:name="android.hardware.location"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.sensor.stepcounter"
+        android:required="false" />
+
+    <!-- Focus mode and app timers (focus/): today's screen time per app, a special access the user grants in
+         Android's settings, asked for only by a timer or a widget that shows it; and Do Not Disturb while a focus
+         profile asks for it, once the user lets the launcher switch it. -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+
+    <!-- Scheduled agent jobs (jobs/Jobs.kt): an alarm on time through Doze (Android 13+ asks the user, from the jobs
+         screen), set again after a reboot, the CPU kept awake while a job's agent runs, and whether it's on Wi-Fi for
+         jobs that wait for it. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <uses-feature
         android:name="android.software.live_wallpaper"
         android:required="false" />
@@ -51,13 +87,6 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
-        <!-- Icon packs (Arcticons and the like) for the Style menu's picker. -->
-        <intent>
-            <action android:name="org.adw.launcher.THEMES" />
-        </intent>
-        <intent>
-            <action android:name="com.novalauncher.THEME" />
-        </intent>
         <!-- Lets settings("output") see whether the phone's System UI has Android's output switcher. -->
         <intent>
             <action android:name="com.android.systemui.action.LAUNCH_MEDIA_OUTPUT_DIALOG" />
@@ -68,6 +97,70 @@
         <!-- Lets SpeechRecognizer find the phone's recognition service. -->
         <intent>
             <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <!-- Icon packs (IconPacks.kt) declare themselves with another launcher's theme, as an action or as a category of MAIN. -->
+        <intent>
+            <action android:name="com.novalauncher.THEME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="com.novalauncher.THEME" />
+        </intent>
+        <intent>
+            <action android:name="org.adw.launcher.THEMES" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="org.adw.launcher.THEMES" />
+        </intent>
+        <intent>
+            <action android:name="org.adw.launcher.icons.THEMES" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="org.adw.launcher.icons.THEMES" />
+        </intent>
+        <intent>
+            <action android:name="com.gau.go.launcherex.theme" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="com.gau.go.launcherex.theme" />
+        </intent>
+        <intent>
+            <action android:name="com.anddoes.launcher.THEME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="com.anddoes.launcher.THEME" />
+        </intent>
+        <intent>
+            <action android:name="com.teslacoilsw.launcher.THEME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="com.teslacoilsw.launcher.THEME" />
+        </intent>
+        <intent>
+            <action android:name="com.fede.launcher.THEME_ICONPACK" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="com.fede.launcher.THEME_ICONPACK" />
+        </intent>
+        <intent>
+            <action android:name="com.motorola.launcher3.THEME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="com.motorola.launcher3.THEME" />
+        </intent>
+        <intent>
+            <action android:name="com.sonymobile.home.THEME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="com.sonymobile.home.THEME" />
         </intent>
         <!-- A speech app's own "speak now" screen, for one without a recognition service (FUTO Voice Input). -->
         <intent>
@@ -197,6 +290,36 @@
             android:theme="@style/Theme.Omalauncher.Dialog">
             <intent-filter>
                 <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Binds a widget from one of the phone's apps for home and shows its settings (AddWidgetActivity.kt); no window
+             of its own. Its own task, like PinShortcutActivity's. -->
+        <activity
+            android:name=".AddWidgetActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Omalauncher.Dialog" />
+
+        <!-- "Add as SSH key" in the share sheet (SshKeyShareActivity.kt): disabled until the SSH server is turned on
+             (linux/Ssh.kt), so other shares don't offer it. -->
+        <activity
+            android:name=".SshKeyShareActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
+            android:enabled="false"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/ssh_share_label"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Omalauncher.Dialog">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/*" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/x-pem-file" />
             </intent-filter>
         </activity>
 
@@ -476,6 +599,82 @@
             </intent-filter>
         </service>
 
+        <!-- Other apps (Tasker, Home Assistant) set values in widgets with a `source x = external`
+             (widgets/ExternalValues.kt). Disabled until the user allows it in settings, which enables it. -->
+        <receiver
+            android:name=".widgets.SetValueReceiver"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="dev.omalauncher.action.SET" />
+            </intent-filter>
+        </receiver>
+
+        <!-- A coding agent session's notification (AgentStatus.kt): tapping it opens the session's terminal, without a
+             window of its own; Allow, Deny and dismissing it go to the receiver. -->
+        <activity
+            android:name=".AgentSessionActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+        <receiver
+            android:name=".AgentStatusReceiver"
+            android:exported="false" />
+
+        <!-- Off until the user turns it on: home's gestures lock the screen and open recent apps with it (GestureAccessibility.kt). -->
+        <service
+            android:name=".GestureAccessibility"
+            android:exported="true"
+            android:label="@string/gesture_accessibility_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/gesture_accessibility" />
+        </service>
+
+        <!-- Focus mode's time's-up screen, in place of an app it leaves out or one whose time is up; out of Recents. -->
+        <activity
+            android:name=".TimesUpActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.timesup"
+            android:theme="@style/Theme.Omalauncher.Window" />
+
+        <!-- Opt-in, from settings › focus: focus mode and app timers for apps opened outside the launcher. -->
+        <service
+            android:name=".focus.FocusGuard"
+            android:exported="true"
+            android:label="@string/focus_guard_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/focus_guard" />
+        </service>
+
+        <!-- The jobs' alarm, and what makes Android drop it (a reboot, an update) or changes what its time means. Only the
+             system sends these; nothing else may start a job. -->
+        <receiver
+            android:name=".jobs.JobReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name=".LinuxService"
             android:exported="false"
@@ -484,5 +683,82 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Runs a user-started Linux environment and its display server" />
         </service>
+
+        <!-- Linux apps' notifications (LinuxNotifications.kt): a swipe or a button goes back to the app on the
+             guest's session bus, a tap brings its window back. The tap is an activity of its own task that shows
+             nothing, since only an activity a notification opened may bring another task to the front. -->
+        <receiver
+            android:name=".LinuxNotifications$Receiver"
+            android:exported="false" />
+
+        <activity
+            android:name=".LinuxNotifications$TapActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Omalauncher.Dialog" />
+
+        <!-- Quick settings tiles (tiles/TileServices.kt). Active tiles: Android binds them when QuickTiles.watch asks, on
+             every change of Linux's state, rather than each time the shade opens. -->
+        <service
+            android:name=".tiles.LinuxTile"
+            android:exported="true"
+            android:icon="@drawable/qs_linux"
+            android:label="@string/qs_tiles_linux"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="true" />
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
+        </service>
+
+        <service
+            android:name=".tiles.TerminalTile"
+            android:exported="true"
+            android:icon="@drawable/qs_terminal"
+            android:label="@string/qs_tiles_terminal"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="true" />
+        </service>
+
+        <service
+            android:name=".tiles.AgentTile"
+            android:exported="true"
+            android:icon="@drawable/qs_agent"
+            android:label="@string/qs_tiles_ask"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="true" />
+        </service>
+
+        <!-- The Linux tile's "shut down?" while Linux windows are open; only the dialog shows. -->
+        <activity
+            android:name=".LinuxPowerActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Omalauncher.Dialog" />
+
+        <!-- A long press on a tile: its page in settings. Exported for System UI; it only opens settings. -->
+        <activity
+            android:name=".TileSettingsActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

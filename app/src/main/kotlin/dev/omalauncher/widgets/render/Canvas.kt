@@ -60,10 +60,6 @@ import dev.omalauncher.App
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.widgets.lang.Builtins
-import dev.omalauncher.widgets.lang.Camera
-import dev.omalauncher.widgets.lang.Mesh
-import dev.omalauncher.widgets.lang.Meshes
-import dev.omalauncher.widgets.lang.Scene3d
 import dev.omalauncher.widgets.lang.Compiler
 import dev.omalauncher.widgets.lang.Env
 import dev.omalauncher.widgets.lang.Ev
@@ -72,7 +68,6 @@ import dev.omalauncher.widgets.lang.Lst
 import dev.omalauncher.widgets.lang.Null
 import dev.omalauncher.widgets.lang.Num
 import dev.omalauncher.widgets.lang.Obj
-import dev.omalauncher.widgets.lang.ShaderCost
 import dev.omalauncher.widgets.lang.Value
 import dev.omalauncher.widgets.lang.WNode
 import dev.omalauncher.widgets.lang.WidgetError
@@ -82,6 +77,11 @@ import dev.omalauncher.widgets.runtime.WidgetImage
 import dev.omalauncher.widgets.runtime.WidgetInstance
 import dev.omalauncher.widgets.runtime.drawAnimated
 import dev.omalauncher.widgets.runtime.drawPicture
+import dev.omalauncher.widgets.lang.Camera
+import dev.omalauncher.widgets.lang.Mesh
+import dev.omalauncher.widgets.lang.Meshes
+import dev.omalauncher.widgets.lang.Scene3d
+import dev.omalauncher.widgets.lang.ShaderCost
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.asAndroidBitmap
 import dev.omalauncher.graphics.PixelPainter

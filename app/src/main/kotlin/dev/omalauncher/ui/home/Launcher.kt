@@ -92,6 +92,11 @@ import dev.omalauncher.ui.keysRoot
 import dev.omalauncher.ui.settings.SetupScreen
 import dev.omalauncher.ui.store.ShareWidgetScreen
 import dev.omalauncher.ui.store.SharedWidgetScreen
+import dev.omalauncher.ui.RenameAppDialog
+import dev.omalauncher.ui.WidgetPick
+import dev.omalauncher.ui.WidgetPicker
+import dev.omalauncher.ui.bind
+import dev.omalauncher.SettingsPage
 import dev.omalauncher.graphics.drawWallpaper
 import dev.omalauncher.apps.AppHandlers
 import dev.omalauncher.apps.AppHit
@@ -132,6 +137,7 @@ private fun DesktopScreen(
         when {
             state.shared != null -> state.shared = null
             state.sharing != null -> state.sharing = null
+            state.pickingWidget != null -> state.pickingWidget = null
             runtime.widgets.openScreen != null -> runtime.widgets.openScreen = null
             state.pulled != null -> state.closePull()
             else -> state.close()
@@ -139,8 +145,11 @@ private fun DesktopScreen(
     }
 
     val glass = LocalGlassBackdrop.current
+    val pageBackdrop by remember(runtime, state) { derivedStateOf { showsPageBackdrop(state) } }
     if (glass != null) {
         GlassWallpaper(runtime, glass) { state.wallpaperOffset }
+    } else if (pageBackdrop) {
+        PageBackdrop(runtime, state)
     } else if (!runtime.themes.liveWallpaperActive) {
         runtime.themes.wallpaper?.let { bmp ->
             Canvas(Modifier.fillMaxSize().graphicsLayer()) {
@@ -150,7 +159,11 @@ private fun DesktopScreen(
     }
     if (!state.faceShowing) SystemBarFrames()
     val covered = remember(state) { { state.homeCovered || runtime.widgets.openScreen != null } }
-    val backdrop = remember(runtime, state) { Backdrop({ runtime.themes.backdrop }, { state.wallpaperOffset }) }
+    val backdrop =
+        remember(runtime, state) {
+            val file = derivedStateOf { nearestBackdropFile(state.slotBackgrounds, state.slotPosition, runtime.themes.backdrop, showsPageBackdrop(state)) }
+            Backdrop({ file.value }, { state.wallpaperOffset })
+        }
     CompositionLocalProvider(LocalHomeCovered provides covered, LocalBackdrop provides backdrop) {
         // The whole window: a face fills it, and tiles keep clear of the system bars and the bar themselves.
         // Omalauncher+: comes back after an app in animations.style's way (HomeArrival).
@@ -208,11 +221,25 @@ private fun DesktopScreen(
                     state.sharing = spec
                 },
                 removeOwl = { spec -> runtime.widgets.removeWidget(spec) },
+                // Over home, to put one on the page showing.
+                widgets = { app ->
+                    state.closeNow()
+                    state.pickingWidget = WidgetPick(app.component.packageName)
+                },
+                hide = { hit, hidden -> runtime.appTweaks.hide(hit.key, hidden) },
+                // Over the drawer, which then shows the new name.
+                rename = { state.renaming = it },
+                timer = { app ->
+                    state.closeNow()
+                    runtime.focus.pickingTimer = app.component.packageName
+                    state.show(SettingsPage.Focus)
+                },
             )
         }
 
     LaunchedEffect(state) { runtime.linuxWindowShown.collect { state.closeNow() } }
     LaunchedEffect(handlers) { runtime.widgets.appHandlers = handlers }
+    LaunchedEffect(state) { runtime.search.bind(state) }
 
     val drawer = runtime.widgets.drawerPanel()
     val shownPanels by remember(state, drawer) {
@@ -369,6 +396,8 @@ private fun ThemesOverlay(
             onDismiss = { state.shared = null },
         )
     }
+    state.pickingWidget?.let { pick -> WidgetPicker(runtime, pick, state.currentPage, onDismiss = { state.pickingWidget = null }) }
+    state.renaming?.let { RenameAppDialog(runtime, it, onDismiss = { state.renaming = null }) }
     state.uninstalling?.let { (app, removal) ->
         UninstallLinuxDialog(app, removal, onDismiss = { state.uninstalling = null }) {
             state.uninstalling = null

@@ -31,11 +31,12 @@ class AppActionsTest {
         voice = { voiced += it.name },
         share = {},
         removeOwl = {},
+        widgets = {},
     )
 
     @Test fun voiceBesideEditOnlyWhenVoiceCanTalk() {
-        assertEquals(listOf("pin", "edit", "voice", "share", "remove"), hit.actionWords(voice = true))
-        assertEquals(listOf("pin", "edit", "share", "remove"), hit.actionWords(voice = false))
+        assertEquals(listOf("pin", "edit", "voice", "share", "rename", "hide", "remove"), hit.actionWords(voice = true))
+        assertEquals(listOf("pin", "edit", "share", "rename", "hide", "remove"), hit.actionWords(voice = false))
     }
 
     @Test fun voiceOpensVoiceOnTheFile() {
@@ -59,14 +60,14 @@ class AppActionsTest {
         val app = LinuxApp("btop", "btop", true, "btop", null)
         val uninstalled = mutableListOf<String>()
         val handlers = handlers(mutableListOf(), mutableListOf(), uninstalled = uninstalled)
-        assertEquals(listOf("pin"), AppHit.Linux(app).actionWords())
+        assertEquals(listOf("pin", "rename", "hide"), AppHit.Linux(app).actionWords())
         AppHit.Linux(app).act("uninstall", handlers)
         assertEquals(emptyList<String>(), uninstalled)
         val packaged = AppHit.Linux(app, AppRemoval.Package("btop"))
-        assertEquals(listOf("pin", "uninstall"), packaged.actionWords())
+        assertEquals(listOf("pin", "uninstall", "rename", "hide"), packaged.actionWords())
         packaged.act("uninstall", handlers)
         val entry = AppHit.Linux(app, AppRemoval.Entry(File("btop.desktop")))
-        assertEquals(listOf("pin", "remove"), entry.actionWords())
+        assertEquals(listOf("pin", "remove", "rename", "hide"), entry.actionWords())
         entry.act("remove", handlers)
         assertEquals(listOf("btop", "btop"), uninstalled)
     }

@@ -57,11 +57,17 @@ import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.card
 import dev.omalauncher.ui.passesKeys
 import dev.omalauncher.ui.takesPassedKeys
+import dev.omalauncher.ui.SnapshotsRow
+import dev.omalauncher.ui.SshRow
 
 @Composable
 fun LinuxScreen(
     runtime: Runtime,
     onDismiss: () -> Unit,
+    /** Opens settings › linux › ssh; null where Linux is only offered (the agents screen without it). */
+    onSsh: (() -> Unit)? = null,
+    /** Opens settings › linux › snapshots; without it, the row isn't there. */
+    onSnapshots: (() -> Unit)? = null,
 ) {
     val state by runtime.bootstrap.state.collectAsState()
     OverlayPanel(stringResource(R.string.linux_title), onDismiss, contentWidth = ReadingWidth, scrollsUnderBars = true) {
@@ -70,7 +76,8 @@ fun LinuxScreen(
                 LinuxState.Checking -> BasicText(stringResource(R.string.settings_checking), style = Mono.copy(color = Palette.muted))
                 LinuxState.NotInstalled -> InstallOffer(runtime)
                 is LinuxState.Installing, is LinuxState.Failed -> LinuxProgress(s, runtime.bootstrap.chosenAgents, runtime::retryLinux, runtime::cancelLinux.takeIf { runtime.bootstrap.cancellable })
-                LinuxState.Installed -> Installed(runtime)
+                LinuxState.Installed -> Installed(runtime, running = true, onSsh = onSsh, onSnapshots = onSnapshots)
+                LinuxState.Off -> Installed(runtime, running = false, onSnapshots = onSnapshots)
                 LinuxState.Removing -> BasicText(stringResource(R.string.linux_removing), style = Mono.copy(color = Palette.accent))
             }
         }
@@ -113,28 +120,33 @@ private fun InstallOffer(runtime: Runtime) {
     AgentPicker(picked) { bin -> picked = if (bin in picked) picked - bin else picked + bin }
 }
 
+/** Installed Linux, [running] or shut down. */
 @Composable
-private fun Installed(runtime: Runtime) {
+private fun Installed(
+    runtime: Runtime,
+    running: Boolean,
+    onSsh: (() -> Unit)? = null,
+    onSnapshots: (() -> Unit)? = null,
+) {
     var size by remember { mutableStateOf<Long?>(null) }
     LaunchedEffect(Unit) { size = withContext(Dispatchers.IO) { diskUsage(runtime.proot.rootfs) } }
     var confirm by remember { mutableStateOf(false) }
-    Row(
-        Modifier.card(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            BasicText(stringResource(R.string.linux_arch), style = Mono.copy(fontSize = TextSize.Item))
-            BasicText(
-                stringResource(R.string.linux_installed_size, size?.let(::formatSize) ?: stringResource(R.string.linux_measuring)),
-                style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
-            )
-        }
+    PowerCard(runtime, running, size)
+    if (!running) {
+        Spacer(Modifier.height(16.dp))
+        PrimaryButton(stringResource(if (runtime.starting) R.string.fork_linux_starting else R.string.fork_linux_start), onClick = runtime::startLinux)
     }
-    Spacer(Modifier.height(8.dp))
-    RunningRow(runtime)
-    if (runtime.gpu.supported && !runtime.linuxStopped) {
+    if (running && runtime.gpu.supported) {
         Spacer(Modifier.height(8.dp))
         GpuRow(runtime)
+    }
+    if (running && onSsh != null) {
+        Spacer(Modifier.height(8.dp))
+        SshRow(runtime, onSsh)
+    }
+    if (onSnapshots != null) {
+        Spacer(Modifier.height(8.dp))
+        SnapshotsRow(runtime, onSnapshots)
     }
     Spacer(Modifier.height(8.dp))
     CpuPinningRow(runtime)
@@ -161,45 +173,54 @@ private fun Installed(runtime: Runtime) {
     }
 }
 
+/**
+ * What Linux is doing and its size; while it runs, "shut down", which asks first: it closes Linux apps and
+ * terminals, and ends agents working in them.
+ */
 @Composable
-private fun RunningRow(runtime: Runtime) {
-    val stopped = runtime.linuxStopped
-    val running = runtime.linuxRunning
-    var asked by remember { mutableStateOf(false) }
-    val confirm = asked && running && !stopped
-    Column(Modifier.card(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun PowerCard(
+    runtime: Runtime,
+    running: Boolean,
+    size: Long?,
+) {
+    var confirm by remember { mutableStateOf(false) }
+    val status =
+        when {
+            runtime.shuttingDown -> stringResource(R.string.fork_linux_shutting_down)
+            running -> stringResource(R.string.fork_linux_running)
+            else -> stringResource(R.string.fork_linux_off)
+        }
+    Column(
+        Modifier.card(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                BasicText(stringResource(R.string.linux_session_title), style = Mono.copy(fontSize = TextSize.Item))
-                val status =
-                    when {
-                        stopped -> R.string.linux_session_stopped
-                        running -> R.string.linux_session_running
-                        else -> R.string.linux_session_starting
-                    }
+                BasicText(stringResource(R.string.linux_arch), style = Mono.copy(fontSize = TextSize.Item))
                 BasicText(
-                    stringResource(status),
-                    style = Mono.copy(color = if (running) Palette.green else Palette.muted, fontSize = TextSize.Small),
+                    stringResource(R.string.fork_linux_status, status, size?.let(::formatSize) ?: stringResource(R.string.linux_measuring)),
+                    style = Mono.copy(color = if (running && !runtime.shuttingDown) Palette.green else Palette.muted, fontSize = TextSize.Small),
                 )
             }
-            val passed = Modifier.takesPassedKeys().passesKeys()
-            when {
-                stopped -> BracketAction(stringResource(R.string.linux_start), Palette.accent, passed, runtime::startLinux)
-                running && !confirm -> BracketAction(stringResource(R.string.linux_stop), Palette.red, passed) { asked = true }
-            }
+            if (running && !runtime.shuttingDown && !confirm) BracketAction(stringResource(R.string.fork_linux_shut_down), Palette.accent) { confirm = true }
         }
-        if (confirm) {
-            BasicText(stringResource(R.string.linux_stop_ask), style = Mono.copy(color = Palette.red))
+        if (!running) {
             BasicText(
-                stringResource(R.string.linux_stop_body),
+                stringResource(R.string.fork_linux_off_body),
+                style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
+            )
+        }
+        if (running && !runtime.shuttingDown && confirm) {
+            BasicText(
+                stringResource(R.string.fork_linux_shut_down_body),
                 style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
             )
             Row {
-                BracketAction(stringResource(R.string.linux_stop_confirm), Palette.red, Modifier.takesPassedKeys().passesKeys()) {
-                    asked = false
-                    runtime.stopLinux()
+                BracketAction(stringResource(R.string.fork_linux_shut_down), Palette.red) {
+                    confirm = false
+                    runtime.shutDownLinux()
                 }
-                BracketAction(stringResource(R.string.linux_cancel), Palette.muted, Modifier.passesKeys()) { asked = false }
+                BracketAction(stringResource(R.string.linux_cancel), Palette.muted) { confirm = false }
             }
         }
     }

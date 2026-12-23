@@ -27,6 +27,7 @@
     <string name="store_search">cerca tra %1$d %2$s</string>
     <string name="store_tab_all">tutto</string>
     <string name="store_tab_new">novità</string>
+    <string name="store_tab_official">ufficiali</string>
     <string name="store_tab_installed">installati</string>
     <string name="store_category_other">altro</string>
     <string name="store_tab">%1$s %2$d</string>
@@ -40,6 +41,7 @@
     <string name="store_tap_to_add">aggiungi a pagina %1$d</string>
 
     <string name="store_reviewed">%1$s da github.com/%2$s, dopo una revisione</string>
+    <string name="store_official">%1$s ufficiali che arrivano con Omalauncher+ e si installano dall’app</string>
     <string name="store_loading">caricamento…</string>
     <string name="store_empty">%1$s: ancora niente</string>
     <string name="store_no_new">%1$s: niente di nuovo</string>

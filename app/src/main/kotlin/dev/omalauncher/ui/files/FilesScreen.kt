@@ -67,6 +67,7 @@ import dev.omalauncher.ui.passesKeys
 import dev.omalauncher.ui.settings.rememberAddPhoneFolder
 import dev.omalauncher.ui.takesPassedKeys
 import dev.omalauncher.storage.mimeOf
+import dev.omalauncher.storage.isText
 
 @Composable
 fun FilesScreen(

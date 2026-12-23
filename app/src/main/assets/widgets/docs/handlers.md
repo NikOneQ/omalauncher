@@ -42,16 +42,19 @@ after it in its block (and blocks inside them), and needs a name not used for a 
 | `run("cmd")` | runs in the background (on its own shell, never retried), then refreshes this widget. It's stopped after 30 s; a process it leaves in the background (`server &`) runs on |
 | `x = run("cmd")` | the same, and puts the command's output into the state `x` when it finishes |
 | `androidApp("org.pkg")` | opens an Android app by package name, or by an `android.apps` key to open that copy in a work profile or clone |
-| `open(r.key)` | opens an app from `android.recent` or an agent from `android.agents` by its `key` (an `android.apps` key works too), as tapping it in the drawer would, so it counts as opened. In a trigger it works only while the app or screen is open (owl 10) |
-| `appAction("pin", a.key)` | the drawer's long-press menu for an app from `android.drawer`: `pin` (add to home, on the page showing), `info` (Android's app info), `uninstall` (Android asks first; for a Linux app the launcher asks, then removes its package or program), `remove` (a shortcut, a Linux app's own desktop entry, or an owl app, whose file goes to `.removed/`), `edit` (the default agent on an owl app's file), `voice` (Voice on an owl app's file, where the user says what to change; in `actions` only while Voice has an agent to talk to and the phone can hear, owl 26) and `share` (an owl app's link or QR code). An entry the app's `actions` don't list does nothing. `appAction("pin", "launcher:store")` puts the app store on home (owl 32). The store's reviewer sees which entries a widget uses (owl 11) |
+| `open(r.key)` | opens an app from `android.recent` or an agent from `android.agents` by its `key` (or a session from its `sessions`, the terminal it runs in) (an `android.apps` key works too), as tapping it in the drawer would, so it counts as opened. In a trigger it works only while the app or screen is open (owl 10) |
+| `appAction("pin", a.key)` | the drawer's long-press menu for an app from `android.drawer`: `pin` (add to home, on the page showing), `info` (Android's app info), `uninstall` (Android asks first; for a Linux app the launcher asks, then removes its package or program), `remove` (a shortcut, a Linux app's own desktop entry, or an owl app, whose file goes to `.removed/`), `edit` (the default agent on an owl app's file), `voice` (Voice on an owl app's file, where the user says what to change; in `actions` only while Voice has an agent to talk to and the phone can hear, owl 26), `share` (an owl app's link or QR code), `widgets` (the list of an Android app's widgets, to put one on home), `rename` (asks for the name it goes by everywhere), `timer` (settings › focus, to set an Android app's daily limit; owl 17), and `hide` and `unhide` (out of the drawer, the recent apps and search, as settings › hidden apps does). An entry the app's `actions` don't list does nothing. `appAction("pin", "launcher:store")` puts the app store on home (owl 32). The store's reviewer sees which entries a widget uses (owl 11) |
 | `s = shortcuts(a.key)` | an app's shortcuts, as its long-press menu offers them (New tab, a recent chat), into the state `s` once they've loaded: a list of `{key, name, icon}`, empty for an app with none. `open(s.key)` opens one and `appAction("pin", s.key)` puts it on home (owl 11) |
 | `workApps("toggle")` | pauses the work profile's apps or turns them back on, as the drawer's switch does: `pause`, `resume` or `toggle`. Android may ask for the work PIN, and only lets the default launcher (owl 11) |
+| `privateSpace("toggle")` | the private space's buttons on the drawer's private tab: `lock`, `unlock` or `toggle` it (unlocking asks for its PIN or fingerprint), `install` opens the app store installing into it while it's unlocked, `settings` Android's private space settings (Android 16 on, when `d.private.settings`), and `hide` and `show` whether the drawer hides it while it's locked (Android 15 only: from 16 on Android's own setting for it counts). See Private space in docs/panels.md (owl 13) |
 | `ask(text)` | opens a terminal with the default agent answering `text`, as sending it from the prompt bar does; `ask(text, "codex")` asks that installed agent. Without one installed it opens the agents settings. In a trigger it works only while the app or screen is open. The store's reviewer sees what a widget asks (owl 10) |
 | `copy(text)` | copies text to the Android clipboard |
 | `x = paste()` | puts the Android clipboard's text into the state `x` at once, so the statements after it see it; `""` when it holds none. Only in `onTap` or `onLongPress`, never another handler or a trigger, so a widget reads what you copied only when you ask; the store's reviewer sees that it does. Empty the state again once used, so what was copied isn't kept: a keypad's number line, `onLongPress: { clip = paste(); let copied = clip; clip = ""; digits = join(matchAll(copied, "[0-9+*#]"), "") }` (see `examples/phone.owl`) (owl 29) |
 | `notify("title", "text")` | posts an Android notification (if the launcher may post them) |
 | `post("https://...", body, headers)` | sends an HTTP POST from Android: a map or list `body` goes as JSON, text as it is; `headers` is a map like `http(...)`'s. `x = post(...)` puts the answer into the state `x` when it arrives (of two sent into the same state, the last one's, even if the first answers later): `{code, ok, out, err}`, with `out` parsed when it's JSON and `err` why it failed (code -1 when no answer came: offline, a timeout, a redirect it didn't follow). `method: "PUT"`, `"PATCH"` or `"DELETE"` sends that instead (owl 12), and `pin:` trusts one certificate of a server of your own (owl 17). Never retried; a null URL sends nothing. When it succeeds, the widget's sources run again. See Sending (owl 8) |
 | `send(x, message)` | sends a message on the `ws(...)` source `x`'s connection: a map or list as JSON, anything else as its text. Dropped, with an error, while it isn't connected. See WebSockets (owl 17) |
+| `intent("android.intent.action.VIEW", {extras}, data: "geo:0,0?q=coffee")` | starts another Android app's activity: an action, a map of extras, and any of `package:`, `component:` (`"org.app/.MainActivity"`), `data:`, `type:` and `category:`. `package:` alone opens that app, `data:` alone opens it as a link. From a trigger only while the app or the widget's screen is open. See Other apps (owl 17) |
+| `broadcast("tasker.LIGHTS", {extras}, package: "org.app")` | sends an Android broadcast with that action and extras: to the app `package:` (or `component:`) names, or without one to every app listening, as Tasker's Intent Received does. See Other apps (owl 17) |
 | `web("back")` | steers the file's `Browser`: `back`, `forward`, `reload` or `stop`. A file without a Browser doesn't compile with it. See docs/browser.md (owl 18) |
 | `url("https://...")` | opens in the Android browser. Other links open in the app that takes them: `tel:` the dialer, `geo:` maps, `mailto:` email |
 | `share(text)` | opens Android's share sheet with the text (owl 7) |
@@ -70,18 +73,21 @@ after it in its block (and blocks inside them), and needs a name not used for a 
 | `sound("https://…/a.mp3")` | plays a sound once, in place of the one playing; `sound("stop")` stops it. Takes a URL, an asset or a file, like `Image`; see Sounds (owl 8) |
 | `torch(true)` | turns the torch on or off; also `torch("toggle")`. `torch(40)` turns it on at 40% of its brightness, which on and toggle keep using; 0 turns it off, and a phone whose torch can't be dimmed just turns it on (owl 13). Does nothing on a phone without a flash, or while the camera app holds it (owl 7) |
 | `dnd(true)` | turns Do Not Disturb on or off, as its quick settings tile does, letting through what the user's settings let through; also `dnd("toggle")`. It takes the words `android.modes`' `dndAllows` reads: `dnd("priority")` turns it on for the user's exceptions, `dnd("alarms")` for alarms only, `dnd("none")` for total silence, alarms too, and `dnd("all")` turns it off; on and toggle then keep the one picked last, priority or alarms: total silence is never kept, so turning it on again doesn't mute alarms unasked. It needs notification access, as media widgets do: without it, opens the setting that grants it. Since Android 15 it can turn off only a Do Not Disturb it turned on: one the user switched on, or a schedule did, stays, and Android's Do Not Disturb settings open instead (owl 13) |
-| `launcher("style")` | opens a launcher screen: `style` (theme, background, home screen, terminal; `themes` too), `agents`, `store`, `drawer`, `linux` (the sheet that installs Linux) or `settings` (owl 11 launchers; older ones ignore it). `launcher("store:apps")` opens the store on its apps alone, as the drawer's app store tile does (owl 25 launchers; older ones ignore it). `launcher("page:0")` turns home to a page instead, as Super+1…9 does: 1 is the first page of tiles, 0 the face left of it, -1 the one left of that. A widget's screen, the drawer or a panel over home closes first; a page home doesn't have does nothing (owl 15 launchers; older ones ignore it). `launcher("lock")` locks the screen in the launcher from GitHub and F-Droid; until its accessibility service is on, it opens settings › permissions to turn it on, and the Play build ignores it (owl 30 launchers; older ones ignore it) |
+| `launcher("style")` | opens a launcher screen: `style` (theme, background, home screen, terminal; `themes` too), `agents`, `store`, `drawer`, `linux` (the sheet that installs Linux), `focus` (focus mode and app timers, owl 17 launchers) or `settings` (owl 11 launchers; older ones ignore it), or `jobs`, the scheduled agent jobs, and `ssh`, the SSH server's settings (Omalauncher+; others ignore them). `launcher("store:apps")` opens the store on its apps alone, as the drawer's app store tile does (owl 25 launchers; older ones ignore it). `launcher("page:0")` turns home to a page instead, as Super+1…9 does: 1 is the first page of tiles, 0 the face left of it, -1 the one left of that. A widget's screen, the drawer or a panel over home closes first; a page home doesn't have does nothing (owl 15 launchers; older ones ignore it). `launcher("lock")` locks the screen as the gesture `lock` does, through the launcher's accessibility service; until that is on, it opens settings › gestures to turn it on (owl 30 launchers; older ones ignore it) |
 | `refresh()` | re-runs this widget's sources now |
 | `screen()` / `close()` | opens the widget's `screen { }` full screen, or closes it (owl 5) |
 | `media("toggle")` | controls what's playing: `toggle`, `play`, `pause`, `next`, `previous`, or `open` (brings up the player's own screen when the app provides one, like a web app's window or a podcast's episode, else the app) |
-| `media("seek", 90)` | moves what's playing to that many seconds from its start, as the seek bar in the player's notification does: `media("seek", m.position + 10)` skips ten seconds ahead. An app that can't seek ignores it, as do live streams: `m.canSeek` says which. For a scrubber or a record turned by hand, seek once in `onDragEnd`, not in every `onDrag`: each seek is a call into the player, and many in a row make it stutter (owl 23) |
+| `media("seek", 90)` | moves what's playing to that many seconds from its start, as the seek bar in the player's notification does: `media("seek", m.position + 10)` skips ten seconds ahead. An app that can't seek ignores it, as do live streams and ads: `android.media`'s `canSeek` says which. For a scrubber or a record turned by hand, seek once in `onDragEnd`, not in every `onDrag`: each seek is a call into the player, and many in a row make it stutter (owl 17) |
 | `media("speed", 1.5)` | plays what's playing that much faster, as podcast and audiobook apps' speed buttons do; 1 is normal. `m.speed` is the speed now. Many music apps ignore it (owl 23) |
 | `media("action", a.id)` | presses one of the player's own buttons, from `m.actions` (`source m = android.media`): `for a in m.actions { Button { text: a.title; onTap: media("action", a.id) } }`. By its `id`, since apps swap them, like for unlike once it's liked; one the app no longer shows does nothing (owl 23) |
+| `permission("location")` | asks the user, with Android's dialog, for what a source needs: `location` for `android.location` (the same as `location("request")`), `steps` for `android.steps`. Nothing asks on its own: a source without its permission reads `granted: false` (`android.steps`: `available: false`), and the widget says what it would show and offers the tap. Asked once allowed, it does nothing. After two refusals Android stops showing its dialog, and the app's settings open instead, with a word on where to allow it. Only in `onTap`, never a trigger (owl 17) |
 | `volume(50)` | sets the media volume in percent; or `volume("up")`, `"down"`, `"mute"`, `"unmute"`, `"toggle"` (owl 4). A second value picks another stream: `volume(30, "ring")`, `"notification"`, `"alarm"` or `"media"` (owl 13). Do Not Disturb can refuse ringer changes. `volume("request")` asks to use Bluetooth, for the battery of the Bluetooth device in `android.volume`'s `output`, as `location("request")` asks for the location; only in `onTap`, with the source declared (owl 25) |
 | `notification("open", key)` | opens a notification from `android.notifications` as tapping it in the shade would; `"dismiss"` clears it. Without notification access, opens the setting that grants it (owl 4). `notification("clear")` clears every one that can be, as the shade's Clear all does (owl 13). `notification("snooze", key, seconds)` hides one until the time is up, when Android shows it again, as snoozing in the shade does; `notification("snoozeAll", 3600)` every one that can be cleared, for an hour. From a minute to a week. `notification("unsnooze", key)` brings one back now, `notification("unsnoozeAll")` every snoozed one, those snoozed in the shade too (owl 13) |
 | `notification("action", key, i)` | presses the `i`-th of a notification's `actions`, counted from 0, as tapping its button in the shade would. One whose `reply` is true takes text instead: `notification("reply", key, text)` answers through it, as replying in the shade does: `Input { onSubmit: notification("reply", item.key, value) }`. The store review lists both, since they act as you in other apps (owl 13) |
-| `settings("wifi")` | opens Android's own panel, a sheet over home, or its settings screen where it has no panel: `internet`, `wifi`, `bluetooth`, `airplane`, `data`, `location`, `cast`, `nfc`, `volume`, `output`, `sound`, `dnd`, `display`, `dark`, `battery` or `notifications`. For what a launcher may show but not switch, like the radios in `android.modes`. `output` is Android's output switcher for what's playing, the sheet its media controls open, to move the sound to headphones or a speaker; Bluetooth settings on a phone without one (owl 13) |
+| `settings("wifi")` | opens Android's own panel, a sheet over home, or its settings screen where it has no panel: `internet`, `wifi`, `bluetooth`, `airplane`, `data`, `location`, `cast`, `nfc`, `volume`, `output`, `sound`, `dnd`, `display`, `dark`, `battery`, `notifications` or `usage` (usage access, which `android.usage` needs; owl 17). For what a launcher may show but not switch, like the radios in `android.modes`. `output` is Android's output switcher for what's playing, the sheet its media controls open, to move the sound to headphones or a speaker; Bluetooth settings on a phone without one (owl 13) |
 | `airpods("anc")` | switches the connected AirPods' listening mode: `off`, `anc` (noise cancellation), `transparency` or `adaptive`, any of `android.airpods`' `modes`; `airpods("next")` goes on to the next of them. `airpods("conversation", true)` turns Conversation Awareness on or off, `"oneBud"` noise cancellation with one bud in, and `"earDetection"` noticing being taken out; without the second value they turn over. `airpods("adaptiveLevel", 50)` sets how much noise adaptive lets through, from 0 (the most) to 100 (the least). What the pair doesn't have does nothing, and so does any of them with no AirPods connected or before Bluetooth is allowed. `airpods("request")` asks for Bluetooth: Android's dialog, or, once it has been refused twice, the launcher's settings page in Android; already allowed, or on a phone where `supported` is false, it does nothing. Like `location("request")`, only in `onTap`: never from `onPress` or a trigger. `airpods("connect")` tries the link again. A button that only shows until it's allowed: `if a.supported && !a.granted { Text { text: "allow bluetooth"; onTap: airpods("request") } }` (owl 18) |
+| `ssh("toggle")` | switches the launcher's SSH server, the one in settings › linux › ssh: `on`, `off` or `toggle`, which goes by whether it's on (`android.ssh`'s `enabled`). On stays on, starting with Linux from then on, as the settings switch does; the first time it installs openssh and makes the host keys, and while that runs `android.ssh`'s `status` is `starting`. sshd runs in Linux: with Linux not running, on opens settings › linux instead. Off ends open sessions. `on` and `toggle` only in `onTap`, never from a trigger, so a widget can't open the phone to the network on its own; `off` works anywhere. The store's review lists it. `launcher("ssh")` opens the server's settings: port, password, keys and the local network permission (Omalauncher+, owl 18) |
+| `focus("work")` | turns focus profile `work` on until it's turned off, as settings › focus and typing `focus work` in the bar do; `focus("work", 25)` for 25 minutes; `focus("off")` turns focus off, and a profile its schedule turned on stays off until its hours end. A name no profile has does nothing. While a profile is on, the apps it leaves out are hidden from the drawer, search, the recent apps and home; the profiles are in `~/.config/omalauncher/focus/focus.toml`. `android.focus` says which is on (owl 17) |
 
 ## Sending
 
@@ -233,6 +239,108 @@ to first. With `status`, the source is `{out, open, err}`: `out` the last messag
 reconnects, `open` whether it's connected now, and `err` why it last failed (a refusal, a certificate,
 the server closing it with a code of its own). A secret goes into its headers or `send`'s message,
 and only to a `wss://` server.
+
+## Other apps
+
+Tasker, Home Assistant, KDE Connect and other automation apps talk to each other through Android intents, and a
+widget can join in, from Android, with no Linux needed (owl 17): `intent(...)` starts an app's activity and
+`broadcast(...)` sends a broadcast, a `broadcast(...)` source hears the ones other apps send, and an `external`
+source takes values other apps set.
+
+```owl
+widget "lights" {
+  meta { owl: 17 }
+  state lit = false
+  // Tasker: a profile with Event › System › Intent Received, Action tasker.LIGHTS, runs its task, with %room and %power set.
+  Button { text: lit ? "lights off" : "lights on"; onTap: { lit = !lit; broadcast("tasker.LIGHTS", {room: "hall", power: lit}) } }
+}
+```
+
+### Sending
+
+`intent(action, extras, ...)` and `broadcast(action, extras, ...)` take an action, a map of extras, and named values:
+
+| named | what |
+|---|---|
+| `package: "org.app"` | the app it goes to. A broadcast without one (or a `component:`) goes to every app listening for its action; Android only hands those to apps listening while they run, as Tasker's Intent Received does, so one an app declares for itself needs its package. An `intent` with a package and nothing else opens that app |
+| `component: "org.app/.Receiver"` | the one activity or receiver, by package and class; `.Receiver` is short for a class in that package |
+| `data: "geo:0,0?q=coffee"` | `intent` only: the link it acts on. Data alone opens it in whatever app takes it, as `url(...)` does |
+| `type: "text/plain"` | `intent` only: the MIME type of what it carries |
+| `category: "android.intent.category.DEFAULT"` | `intent` only: a category, or a list of them |
+
+Extras go by their value: text as a string, `true` and `false` as a boolean, a whole number as an int (a long
+past an int's range), any other number as a float, a list as an array of strings and a map as a bundle of its
+own. An app that reads another type gets it by its key's ending: `{"brightness:double": 0.5, "count:long": 3}`.
+The endings are `:string`, `:int`, `:long`, `:float`, `:double`, `:bool`, `:strings` (a `String[]`), `:stringList`
+(an `ArrayList<String>`) and `:bundle`. A null value leaves its extra out, and a value that can't be its type
+(`{"n:int": "abc"}`) sends nothing and goes to `.errors/`, as one an app refuses does.
+
+```owl
+widget "share" {
+  meta { owl: 17 }
+  state note = "milk, eggs"
+  Column {
+    // Home Assistant's companion app, KDE Connect and the like take what Android's share sheet would.
+    Button { text: "send to kde connect"; onTap: intent("android.intent.action.SEND", {"android.intent.extra.TEXT": note}, package: "org.kde.kdeconnect_tp", type: "text/plain") }
+    Button { text: "maps"; onTap: intent(data: "geo:0,0?q=${enc(note)}") }
+    Button { text: "open home assistant"; onTap: intent(package: "io.homeassistant.companion.android") }
+  }
+}
+```
+
+Each is listed for review with the commands, the way the store shows them before anyone installs the widget:
+`start activity android.intent.action.SEND to org.kde.kdeconnect_tp with extras android.intent.extra.TEXT`,
+`send broadcast tasker.LIGHTS to any app with extras room, power`. Write the action, the package and the component
+out; one a value makes shows as `‹value›`, and the store's reviewer is told it can't be shown. A broadcast to any
+app is pointed out too, since every app on the phone can hear it: keep private data out of its extras. A secret
+never goes into one. The launcher's own activities, receivers and actions are out of reach. Like any action, one
+whose action or package hasn't loaded yet sends nothing.
+
+### Hearing other apps
+
+`source x = broadcast("tasker.EVENT")` hears every broadcast any app sends with that action, or with any of a
+list, `broadcast(["a.B", "a.C"])`. Its value is the latest, `{action, data, extras}`, and `on x each { }` runs for
+every one, repeats too, with `value` the broadcast, as for a WebSocket's messages. It hears them for as long as the
+launcher runs, its page on screen or not, so nothing sent while the page was away is lost; until the first
+comes it's null. The actions are written out, and listed for review.
+
+```owl
+widget "kde" {
+  meta { owl: 17 }
+  state calls = []
+  // Tasker: Send Intent, Action tasker.CALL, Extra who:%CNAME, Target Broadcast Receiver.
+  source ring = broadcast("tasker.CALL")
+  on ring each { calls = take([value.extras.who ?? "unknown"] + calls, 5) }
+  Column { for c in calls { Text { text: c } } }
+}
+```
+
+### Values from other apps
+
+Another app can put a value into a widget, which reads it from `source ext = external` as `ext.name`: the
+battery as Tasker sees it, a Home Assistant sensor, a step counter. It sends the broadcast
+`dev.omalauncher.action.SET` to the package `dev.omalauncher`, with the extras `widget` (the widget's file
+name, like `77-tasker.owl`; `.owl` may be left off), `key` (letters, digits and `_`) and `value`; one without a
+`value` removes the key. Text that reads as JSON is JSON, as `owl-send … set` takes it, so `"42"` is a number and
+`"[1, 2]"` a list. Values are kept across restarts, at most 64 per widget, and go with the widget's file.
+
+Since any app may send it, two things guard it. It is off until the user turns on settings › values from other
+apps (no app can wake the launcher with one before that), and a widget without an `external` source takes
+nothing. `on ext.battery { }` runs when a value changes, as for any source.
+
+In Tasker that's a Send Intent action:
+
+| field | value |
+|---|---|
+| Action | `dev.omalauncher.action.SET` |
+| Extra | `widget:77-tasker.owl` |
+| Extra | `key:battery` |
+| Extra | `value:%BATT` |
+| Package | `dev.omalauncher` |
+| Target | Broadcast Receiver |
+
+and from a shell with adb, `am broadcast -a dev.omalauncher.action.SET -p dev.omalauncher --es widget 77-tasker.owl --es key battery --es value 80`.
+`examples/77-tasker` is a whole widget that talks to Tasker all three ways.
 
 ## Sounds
 

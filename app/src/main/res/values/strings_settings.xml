@@ -33,7 +33,7 @@
     <string name="settings_packages_subtitle">install Linux apps and tools with pacman and the AUR</string>
     <!-- Shown while Omalauncher isn't the default home app; tapping asks Android to make it one. -->
     <string name="settings_home_app">default home app</string>
-    <string name="settings_home_app_subtitle">make Omalauncher your home screen</string>
+    <string name="settings_home_app_subtitle">make Omalauncher+ your home screen · app shortcuts need it</string>
     <string name="settings_local_network">local network</string>
     <string name="settings_local_network_subtitle">let widgets and linux reach your printer, home assistant, …</string>
     <string name="settings_permissions">permissions</string>
@@ -64,6 +64,7 @@
     <string name="permissions_call_log_uses">your calls, and deleting ones you swipe away · phone apps</string>
     <string name="permissions_sms">text messages</string>
     <string name="permissions_sms_uses">your texts, and sending the ones you write · messaging apps and widgets</string>
+    <string name="screen_lock_description">Lets Omalauncher lock the screen when you double tap home or a widget asks. It sees no events and reads nothing on the screen.</string>
     <string name="permissions_restricted_settings">tap ⋮ › allow restricted settings, then try again</string>
     <string name="permissions_contacts">contacts</string>
     <string name="permissions_contacts_uses">names and numbers, read only · phone apps</string>
@@ -82,7 +83,7 @@
     <string name="settings_android">android settings</string>
     <string name="settings_android_subtitle">the phone\'s system settings</string>
     <string name="settings_licenses">licenses</string>
-    <string name="settings_licenses_subtitle">open source software in Omalauncher</string>
+    <string name="settings_licenses_subtitle">open source software in Omalauncher+</string>
     <string name="settings_hall_of_fame">hall of fame</string>
     <string name="hall_of_fame_empty">no posts yet</string>
     <string name="hall_of_fame_offline">couldn\'t load the posts from X</string>

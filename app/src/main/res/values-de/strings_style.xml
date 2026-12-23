@@ -14,8 +14,6 @@
     <string name="style_icons">symbole</string>
     <string name="style_monochrome">monochrom</string>
     <string name="style_colored">farbig</string>
-    <string name="style_icon_pack">symbolpaket</string>
-    <string name="style_icon_pack_none">keins</string>
     <string name="style_home_apps">start-apps</string>
     <string name="style_boxed">gerahmt</string>
     <string name="style_icon_only">nur symbol</string>
@@ -138,7 +136,6 @@
     <string name="gestures_swipe_up">nach oben wischen</string>
     <string name="gestures_swipe_down">nach unten wischen</string>
     <string name="gestures_double_tap">doppeltippen</string>
-    <string name="gestures_lock">bildschirm sperren</string>
     <string name="gestures_nothing">nichts</string>
     <string name="gestures_has_errors">%1$s (hat fehler)</string>
     <string name="gestures_missing">%1$s (fehlt)</string>
@@ -153,7 +150,6 @@
     <string name="gestures_stock_drawer">die standard-app-übersicht</string>
     <string name="gestures_drawer_shows">die app-übersicht zeigt %1$s</string>
     <string name="gestures_swipe_down_nothing">nach unten wischen öffnet nichts</string>
-    <string name="gestures_double_tap_nothing">doppeltippen tut nichts</string>
     <string name="gestures_until_fixed">%1$s, bis der fehler behoben ist: %2$s</string>
     <string name="gestures_keybar_until_fixed">die terminal-tastenleiste ist die standardleiste, bis der fehler behoben ist: %1$s</string>
     <string name="gestures_strip_until_fixed">die app-leiste ist die standardleiste, bis der fehler behoben ist: %1$s</string>

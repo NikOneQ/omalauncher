@@ -66,6 +66,7 @@
     <string name="permissions_call_log_uses">twoje połączenia i usuwanie tych, które przesuniesz · aplikacje telefonu</string>
     <string name="permissions_sms">SMS-y</string>
     <string name="permissions_sms_uses">twoje SMS-y i wysyłanie tych, które napiszesz · aplikacje i widżety do wiadomości</string>
+    <string name="screen_lock_description">Pozwala Omalauncher zablokować ekran, gdy dwukrotnie dotkniesz ekranu głównego lub gdy poprosi o to widżet. Nie widzi żadnych zdarzeń i nie odczytuje niczego z ekranu.</string>
     <string name="permissions_restricted_settings">dotknij ⋮ › zezwól na ustawienia z ograniczonym dostępem, potem spróbuj ponownie</string>
     <string name="permissions_contacts">kontakty</string>
     <string name="permissions_contacts_uses">imiona i numery, tylko odczyt · aplikacje telefonu</string>

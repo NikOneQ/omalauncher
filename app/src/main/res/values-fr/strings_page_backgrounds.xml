@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_page_backgrounds">fonds des pages</string>
+    <string name="style_page_backgrounds_fade">fondu</string>
+    <string name="style_page_backgrounds_slide">glisser</string>
+    <string name="page_background_title">fond de la page</string>
+    <string name="page_background_like_all">comme toutes les pages</string>
+    <string name="pages_background">fond</string>
+</resources>

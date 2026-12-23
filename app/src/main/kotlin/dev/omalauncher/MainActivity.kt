@@ -27,9 +27,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
+import dev.omalauncher.theme.ForkStyle
+import dev.omalauncher.tiles.QuickTiles
 import dev.omalauncher.widgets.render.BrowserPages
 import dev.omalauncher.ui.ImagePicker
-import dev.omalauncher.ui.WidgetAsks
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.theme.Style
 import dev.omalauncher.ui.KeyIndicated
@@ -47,6 +48,7 @@ import dev.omalauncher.ui.home.LauncherRoot
 import dev.omalauncher.ui.home.LauncherState
 import dev.omalauncher.ui.home.PromptRequest
 import dev.omalauncher.widgets.market.Share
+import dev.omalauncher.ui.WidgetAsks
 import dev.omalauncher.backup.Backup
 import dev.omalauncher.storage.LauncherData
 import dev.omalauncher.system.AppLanguage
@@ -131,9 +133,13 @@ class MainActivity : ComponentActivity() {
         runtime.wm.focus(null)
         runtime.keyboard.imagePicker = imagePicker
         asks.resumed(runtime)
+        // A quick settings tile opened home for a terminal or a prompt.
+        QuickTiles.onHomeResumed(this, runtime) { listen -> state.promptRequest = if (listen) PromptRequest.Listen else PromptRequest.Type }
         removeStaleWindowTasks()
         // Android shows pinned shortcuts only to the default home app.
         runtime.androidApps.checkShortcutAccess()
+        // The icon pack installed, updated or removed while away: its icons are drawn again.
+        runtime.iconPacks.check(runtime.style.style[ForkStyle.ICON_PACK])
         lifecycleScope.launch { runtime.themes.refreshLiveWallpaper() }
     }
 
@@ -202,6 +208,7 @@ class MainActivity : ComponentActivity() {
         // Omalauncher+: back from an app (or the screen turning on): home comes back in animations.style's way.
         if (away) HomeArrival.arrived()
         runtime.widgets.homeStarted()
+        runtime.appWidgets.startListening()
         runtime.screenStarted()
         BrowserPages.started(true)
     }
@@ -220,6 +227,7 @@ class MainActivity : ComponentActivity() {
         state.closeNow()
         runtime.usage.settle()
         runtime.widgets.homeStopped()
+        runtime.appWidgets.stopListening()
         runtime.screenStopped()
         BrowserPages.started(false)
     }

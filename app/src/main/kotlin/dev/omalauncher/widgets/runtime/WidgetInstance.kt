@@ -40,6 +40,7 @@ import dev.omalauncher.widgets.lang.Budget
 import dev.omalauncher.widgets.lang.Env
 import dev.omalauncher.widgets.lang.Ev
 import dev.omalauncher.widgets.lang.Global
+import dev.omalauncher.widgets.lang.IntentSpec
 import dev.omalauncher.widgets.lang.Host
 import dev.omalauncher.widgets.lang.KeyNames
 import dev.omalauncher.widgets.lang.Json
@@ -52,8 +53,8 @@ import dev.omalauncher.widgets.lang.Obj
 import dev.omalauncher.widgets.lang.TRUE
 import dev.omalauncher.widgets.lang.FALSE
 import dev.omalauncher.widgets.lang.Program
-import dev.omalauncher.widgets.lang.ASKS
 import dev.omalauncher.widgets.lang.SPEECH_ANYWHERE
+import dev.omalauncher.widgets.lang.SSH_OPENS
 import dev.omalauncher.widgets.lang.Sprite
 import dev.omalauncher.widgets.lang.Str
 import dev.omalauncher.widgets.lang.text
@@ -63,6 +64,7 @@ import dev.omalauncher.widgets.lang.Trigger
 import dev.omalauncher.widgets.lang.WidgetError
 import dev.omalauncher.widgets.lang.bool
 import dev.omalauncher.widgets.lang.num
+import dev.omalauncher.widgets.lang.ASKS
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -187,6 +189,14 @@ interface Services {
 
     fun guestFile(path: String): java.io.File?
 
+    /** intent(...) or broadcast(...): starts another app's activity or sends a broadcast; [failed] hears why it couldn't. */
+    fun intent(
+        spec: IntentSpec,
+        failed: (String) -> Unit,
+    ) = failed("other apps can't be reached from here")
+
+    /** What a broadcast(...) source hears: every broadcast any app sends with one of [actions], as `{action, data, extras}`. */
+    fun broadcasts(actions: List<String>): Flow<Value> = emptyFlow()
     fun fileUpdates(path: String): Flow<String>
 
     fun terminal(
@@ -212,6 +222,8 @@ class WidgetInstance(
     private val linux: () -> Boolean = { true },
     /** Snapshot state. */
     private val foreground: () -> Boolean = { false },
+    /** What other apps set for this file, for a `source x = external`; see ExternalValues. */
+    private val external: Flow<Value> = emptyFlow(),
     private val onRetract: (String) -> Unit = {},
     pickedDir: File? = null,
     kept: Kept? = null,
@@ -604,6 +616,10 @@ class WidgetInstance(
             return report("$name(...) works in handlers like onPress, or in on said.final for what android.speech heard, not in another trigger")
         }
         if (name == "pickImages" && inTrigger) return report("pickImages() works in onTap, not in a trigger")
+        // Android's dialog only for a touch, never on a timer or a fetched value.
+        if (name == "permission" && inTrigger) return report("permission(...) works in onTap, not in a trigger")
+        // The SSH server opens only for a touch, never on a timer or a fetched value; it closes from anywhere.
+        if (name == "ssh" && inTrigger && key in SSH_OPENS) return report("ssh(\"$key\") works in onTap, not in a trigger")
         if (name in ASKS && key == "request" && inTrigger) return report("$name(\"request\") works in onTap, not in a trigger")
         if (name == "speech" && inTrigger && key !in SPEECH_ANYWHERE) return report("speech(\"$key\") works in onTap, not in a trigger")
         if (name == "speech") return key?.let { services.speech(this, it) } ?: Unit
@@ -797,6 +813,10 @@ class WidgetInstance(
         startTriggers(scope, active)
         program.globals.forEachIndexed { slot, g ->
             if (g !is Global.Source) return@forEachIndexed
+            if (g.kind == "broadcast" || g.kind == "external") {
+                jobs += scope.launch { hear(slot, g) }
+                return@forEachIndexed
+            }
             jobs +=
                 scope.launch {
                     var last: Value? = null
@@ -816,7 +836,7 @@ class WidgetInstance(
                                 g.kind == "android.speech" -> services.speechUpdates(this@WidgetInstance)
                                 g.kind == "android.motion" && program.kind == OwlKind.Wallpaper -> services.androidUpdates("motion")?.let(::unlessStill)
                                 g.kind == "android.media" && program.kind == OwlKind.Wallpaper -> services.androidUpdates("media")?.map(::onlyWhetherPlaying)?.distinctUntilChanged()
-                                g.kind.startsWith("android.") -> services.androidUpdates(g.kind.removePrefix("android."))
+                                g.kind.startsWith("android.") -> services.androidUpdates(g.kind.removePrefix("android."))?.map { forLevel(g.kind, it) }
                                 else -> null
                             }
                         if (pushed != null) {
@@ -1013,6 +1033,48 @@ class WidgetInstance(
                 if (System.currentTimeMillis() - began > WS_STEADY_MS) wait = WS_RETRY_MS
                 delay(wait)
                 wait = (wait * 2).coerceAtMost(WS_MAX_RETRY_MS)
+            }
+        }
+    }
+
+    /**
+     * A broadcast(...) source hears its broadcasts, and an `external` one takes what other apps set, for as long as the
+     * widget runs, its page on screen or not: a broadcast missed while the page was away wouldn't come again. Each
+     * broadcast runs the source's `on … each` triggers, in the order they came.
+     */
+    private suspend fun hear(
+        slot: Int,
+        g: Global.Source,
+    ) {
+        if (g.kind == "external") {
+            return external.collect { v ->
+                write(slot, v)
+                sample(g)
+            }
+        }
+        // Nothing heard yet is a value of its own, not one still loading: a preview doesn't wait for it.
+        if (read(slot) == Null) paused[slot] = true
+        val each = program.triggers.withIndex().filter { it.value.each == slot }
+        val actions = (g.arg!!.const as Lst).items.map { it.toString() }
+        services.broadcasts(actions).collect { v ->
+            paused.remove(slot)
+            write(slot, v)
+            sample(g)
+            for ((i, t) in each) fire(i, t, listOf(v, Null))
+        }
+    }
+
+    override fun intent(spec: IntentSpec) {
+        val name = if (spec.broadcast) "broadcast" else "intent"
+        // An app opening on its own, from a timer or a fetched value, over whatever the user is doing: like open(...), a
+        // trigger starts one only while the app or screen is open. A broadcast goes out from anywhere.
+        if (!spec.broadcast && inTrigger && !foreground()) return report("intent(...) in a trigger works only while the app or screen is open")
+        services.intent(spec) { report("$name: $it") }
+        // As after any action: what the other app changed shows. Not after each broadcast from a trigger, which may run often.
+        if (!inTrigger) {
+            scope?.launch {
+                delay(500)
+                refresh()
             }
         }
     }
@@ -1305,7 +1367,7 @@ class WidgetInstance(
                 }
                 else ->
                     try {
-                        services.android(g.kind.removePrefix("android."))
+                        forLevel(g.kind, services.android(g.kind.removePrefix("android.")))
                     } catch (e: RuntimeException) {
                         report("${g.name}: ${e.message ?: e}")
                         return true
@@ -1369,6 +1431,26 @@ class WidgetInstance(
 
     private val lastSample = HashMap<Int, Value>()
 
+    /**
+     * [v] from the source [kind] as this program may see it: a drawer written before owl 13 knows nothing of the private
+     * space, and would list its apps among the personal ones, so `android.drawer` leaves them out for it.
+     */
+    private fun forLevel(
+        kind: String,
+        v: Value,
+    ): Value {
+        if (kind == "android.steps" && v is Obj) return stepsForLevel(v)
+        if (kind != "android.drawer" || program.level >= PRIVATE_SPACE_LEVEL || v !is Obj) return v
+        val apps = v.fields["apps"] as? Lst ?: return v
+        return Obj(v.fields + ("apps" to Lst(apps.items.filter { (it as? Obj)?.fields?.get("profile") != Str("private") })) + ("private" to Null))
+    }
+
+    private fun stepsForLevel(v: Obj): Value {
+        if (program.level < OMALAUNCHER_STEPS_LEVEL) return v
+        val today = v.fields["today"]?.takeUnless { it == Null } ?: Num(0.0)
+        return Obj(v.fields + ("available" to (v.fields["sensor"] ?: bool(false))) + ("today" to today))
+    }
+
     class Kept(
         val saved: KeptFile,
         val sealed: KeptFile,
@@ -1385,6 +1467,11 @@ class WidgetInstance(
     }
 
     companion object {
+        /** The owl version that brought the private space to `android.drawer`, with privateSpace(...). */
+        private const val PRIVATE_SPACE_LEVEL = 13
+
+        private const val OMALAUNCHER_STEPS_LEVEL = 33
+
         @WorkerThread
         fun kept(
             program: Program,

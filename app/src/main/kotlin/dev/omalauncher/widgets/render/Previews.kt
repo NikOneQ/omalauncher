@@ -31,7 +31,6 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import dev.omalauncher.ui.LauncherDirection
 import dev.omalauncher.ui.KeybarPreview
-import dev.omalauncher.ui.home.StripPreview
 import dev.omalauncher.ui.home.LocalOffscreen
 import dev.omalauncher.ui.home.OwlAppWindow
 import dev.omalauncher.ui.home.PanelPreview
@@ -39,6 +38,7 @@ import dev.omalauncher.ui.home.WidgetScreenPanel
 import dev.omalauncher.widgets.lang.OwlKind
 import dev.omalauncher.widgets.render.WallpaperContent
 import dev.omalauncher.ui.home.WidgetTile
+import dev.omalauncher.ui.home.StripPreview
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import kotlinx.coroutines.Dispatchers
@@ -48,6 +48,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
+import dev.omalauncher.widgets.TileLook
 
 internal class Previews(
     private val context: Context,
@@ -60,6 +61,8 @@ internal class Previews(
         widthPx: Int,
         heightPx: Int,
         out: File,
+        /** Its own look on home, so the picture is the tile as it shows. */
+        look: TileLook = TileLook.DEFAULT,
         ready: suspend () -> Unit,
     ): Boolean =
         draw(spec, widthPx, heightPx, listOf(Shot(out)), ready) {
@@ -74,6 +77,7 @@ internal class Previews(
                 install = null,
                 onInstall = {},
                 onFix = {},
+                look = look,
             )
         }
 

@@ -28,6 +28,13 @@ object LauncherData {
 
     fun homeDir(context: Context) = File(context.filesDir, "home")
 
+    /** apps.toml, the apps hidden and renamed; see [dev.omalauncher.AppTweakStore]. The guest sees ~/.config/omalauncher/apps. */
+    fun appsDir(context: Context) = File(context.filesDir, "apps")
+    /** focus.toml, focus mode's profiles and the app timers; see [dev.omalauncher.focus.Focus]. The guest sees ~/.config/omalauncher/focus. */
+    fun focusDir(context: Context) = File(context.filesDir, "focus")
+    /** Scheduled agent jobs: jobs.toml and each job's results; see [dev.omalauncher.jobs.Jobs]. The guest sees ~/.config/omalauncher/jobs. */
+    fun jobsDir(context: Context) = File(context.filesDir, "jobs")
+
     /** Keys carry their owner's prefix. */
     fun prefs(context: Context): SharedPreferences = context.getSharedPreferences("launcher", Context.MODE_PRIVATE)
 

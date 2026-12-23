@@ -21,6 +21,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.core.content.edit
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
+import dev.omalauncher.widgets.runtime.WidgetPermissions
 
 /** Made with its activity: Android needs a launcher registered before the activity starts. */
 class AskPermission(
@@ -144,7 +145,10 @@ class WidgetAsks(
     activity: ComponentActivity,
 ) {
     private val mic = AskPermission(activity, Manifest.permission.RECORD_AUDIO)
-    private val place = AskPermission(activity, Manifest.permission.ACCESS_COARSE_LOCATION, orSettings = true)
+
+    // permission("location"), location("request") and permission("steps"), see WidgetPermissions, which opens the
+    // settings itself once Android won't ask again.
+    private val any = MicPermission(activity)
     private val calendar = AskPermission(activity, Manifest.permission.READ_CALENDAR, orSettings = true)
     private val activityRecognition = AskPermission(activity, Manifest.permission.ACTIVITY_RECOGNITION, orSettings = true)
 
@@ -163,8 +167,7 @@ class WidgetAsks(
 
     fun resumed(runtime: Runtime) {
         runtime.dictation.askMic = mic::ask
-        runtime.location.ask = place::ask
-        runtime.location.recheck()
+        WidgetPermissions.ask = any::ask
         runtime.calendar.ask = calendar::ask
         runtime.calendar.recheck()
         runtime.steps.ask = activityRecognition::ask
@@ -202,7 +205,7 @@ class WidgetAsks(
 
     fun paused(runtime: Runtime) {
         runtime.dictation.askMic = null
-        runtime.location.ask = null
+        WidgetPermissions.ask = null
         runtime.calendar.ask = null
         runtime.steps.ask = null
         runtime.widgets.airpods.ask = null

@@ -81,11 +81,26 @@ enum class SettingsPage {
     Packages,
 
     Linux,
+
+    /** The SSH server and Linux's local servers, from settings › linux. */
+    Ssh,
     Licenses,
     Gestures,
 
     Animations,
 
+    /** What the bar finds besides apps. */
+    Search,
+    /** Apps hidden and renamed (apps.toml). */
+    HiddenApps,
+    /** The quick settings tiles, to add; a long press on the terminal or ask tile opens it too. */
+    QuickTiles,
+    /** Focus mode's profiles and the app timers. */
+    Focus,
+    /** Snapshots of Linux to roll back to, from settings › linux. */
+    Snapshots,
+    /** Scheduled agent jobs, from the agents screen. */
+    Jobs,
     Permissions,
 
     Computers,

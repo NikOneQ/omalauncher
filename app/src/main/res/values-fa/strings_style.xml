@@ -18,8 +18,6 @@
     <string name="style_icons">نمادها</string>
     <string name="style_monochrome">تک‌رنگ</string>
     <string name="style_colored">رنگی</string>
-    <string name="style_icon_pack">بسته نماد</string>
-    <string name="style_icon_pack_none">هیچ‌کدام</string>
     <string name="style_home_apps">برنامه‌ها</string>
     <string name="style_boxed">قاب‌دار</string>
     <string name="style_icon_only">فقط نماد</string>
@@ -167,7 +165,6 @@
     <string name="gestures_swipe_up">تند کشیدن به بالا</string>
     <string name="gestures_swipe_down">تند کشیدن به پایین</string>
     <string name="gestures_double_tap">دو ضربه</string>
-    <string name="gestures_lock">قفل صفحه</string>
     <!-- What a swipe opens when it opens no panel. -->
     <string name="gestures_nothing">هیچ‌چیز</string>
     <!-- %1$s is a panel's name. -->
@@ -187,7 +184,6 @@
     <!-- %1$s is a panel's name, "the stock drawer" or "nothing". -->
     <string name="gestures_drawer_shows">کشو این را نشان می‌دهد: ⁨%1$s⁩</string>
     <string name="gestures_swipe_down_nothing">تند کشیدن به پایین چیزی باز نمی‌کند</string>
-    <string name="gestures_double_tap_nothing">دو ضربه کاری نمی‌کند</string>
     <!-- %1$s is what happens meanwhile, like "the drawer shows the stock drawer"; %2$s the widget language's error, in English. -->
     <string name="gestures_until_fixed">تا وقتی درست شود، %1$s. خطا: ⁨%2$s⁩</string>
     <!-- %1$s is the widget language's error, in English. -->

@@ -18,8 +18,6 @@
     <string name="style_icons">아이콘</string>
     <string name="style_monochrome">단색</string>
     <string name="style_colored">컬러</string>
-    <string name="style_icon_pack">아이콘 팩</string>
-    <string name="style_icon_pack_none">없음</string>
     <string name="style_home_apps">홈 화면 앱</string>
     <string name="style_boxed">상자형</string>
     <string name="style_icon_only">아이콘만</string>
@@ -165,7 +163,6 @@
     <string name="gestures_swipe_up">위로 스와이프</string>
     <string name="gestures_swipe_down">아래로 스와이프</string>
     <string name="gestures_double_tap">두 번 탭</string>
-    <string name="gestures_lock">화면 잠금</string>
     <!-- What a swipe opens when it opens no panel. -->
     <string name="gestures_nothing">없음</string>
     <!-- %1$s is a panel's name. -->
@@ -185,7 +182,6 @@
     <!-- %1$s is a panel's name, "the stock drawer" or "nothing". -->
     <string name="gestures_drawer_shows">앱 서랍: %1$s</string>
     <string name="gestures_swipe_down_nothing">아래로 스와이프해도 아무것도 열리지 않음</string>
-    <string name="gestures_double_tap_nothing">두 번 탭해도 아무 동작 없음</string>
     <!-- %1$s is what happens meanwhile, like "the drawer shows the stock drawer"; %2$s the widget language's error, in English. -->
     <string name="gestures_until_fixed">수정될 때까지 %1$s: %2$s</string>
     <!-- %1$s is the widget language's error, in English. -->

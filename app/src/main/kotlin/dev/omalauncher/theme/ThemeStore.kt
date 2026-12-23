@@ -24,6 +24,8 @@ import dev.omalauncher.linux.Proot
 import dev.omalauncher.system.assetText
 import dev.omalauncher.graphics.decodeForScreen
 import dev.omalauncher.upgrade.appStamp
+import dev.omalauncher.widgets.pageImage
+import dev.omalauncher.system.assetText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -104,6 +106,10 @@ class ThemeStore(
         private set
     var download by mutableStateOf<ThemeDownload>(ThemeDownload.Idle)
         private set
+
+    var onBackgroundRemoved: (name: String) -> Unit = {}
+
+    fun pageImage(name: String?): File? = pageImage(name) { current?.backgroundNamed(it) }
 
     /** Written by scripts/fetch-theme-colors.sh. */
     val bundled: List<BundledTheme> by lazy {
@@ -493,6 +499,7 @@ class ThemeStore(
         if (!theme.isExtraBackground(file)) return
         withContext(Dispatchers.IO) { file.delete() }
         if (style.style[Style.LOCK_WALLPAPER] == file.name) setWallpaper(WallpaperPlace.Lock, WallpaperPick.Image())
+        onBackgroundRemoved(file.name)
         if (file != background) return
         style.update { it.with(Style.BACKGROUND, null) }
         showBackground(theme.backgrounds().firstOrNull())

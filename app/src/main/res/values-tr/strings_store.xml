@@ -27,6 +27,7 @@
     <string name="store_search">%2$s içinde ara (%1$d)</string>
     <string name="store_tab_all">tümü</string>
     <string name="store_tab_new">yeni</string>
+    <string name="store_tab_official">resmi</string>
     <string name="store_tab_installed">yüklü</string>
     <string name="store_category_other">diğer</string>
     <string name="store_tab">%1$s %2$d</string>
@@ -40,6 +41,7 @@
     <string name="store_tap_to_add">%1$d. sayfaya ekle</string>
 
     <string name="store_reviewed">github.com/%2$s kaynağından incelenmiş %1$s</string>
+    <string name="store_official">Omalauncher+ ile gelen, uygulamadan yüklenen resmi %1$s</string>
     <string name="store_loading">yükleniyor…</string>
     <string name="store_empty">%1$s: henüz yok</string>
     <string name="store_no_new">%1$s: yeni bir şey yok</string>

@@ -1,6 +1,8 @@
 package dev.omalauncher.ui.home
 
 import androidx.compose.runtime.CompositionLocalProvider
+import dev.omalauncher.widgets.render.Backdrop
+import dev.omalauncher.widgets.render.LocalBackdrop
 import dev.omalauncher.widgets.render.LocalHomeCovered
 import dev.omalauncher.widgets.render.LocalLongPressClaim
 import dev.omalauncher.widgets.render.LongPressClaim
@@ -291,7 +293,7 @@ internal fun HomeGrid(
     onSelect: (String?) -> Unit,
     render: @Composable (HomeItem, Modifier, Boolean) -> Unit,
     actions: @Composable (HomeItem) -> Unit,
-    onLongPressEmpty: () -> Unit,
+    onLongPressEmpty: (page: Int) -> Unit,
     onDoubleTap: (() -> Unit)?,
     feed: @Composable (Int) -> Unit,
     invite: @Composable () -> Unit,
@@ -305,6 +307,7 @@ internal fun HomeGrid(
     turned: Boolean = false,
     side: HomeSide? = null,
     per: Int = 1,
+    backdropOf: ((Int) -> Backdrop)? = null,
 ) {
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -528,7 +531,8 @@ internal fun HomeGrid(
                     ) = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                         while (true) {
                             val c = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == downId } ?: return@withTimeoutOrNull
-                            if (!c.pressed || (c.position - start).getDistance() > viewConfiguration.touchSlop) return@withTimeoutOrNull
+                            // Taken first (home's two-finger gestures): no long press either.
+                            if (!c.pressed || c.isConsumed || (c.position - start).getDistance() > viewConfiguration.touchSlop) return@withTimeoutOrNull
                         }
                     } == null
 
@@ -682,14 +686,14 @@ internal fun HomeGrid(
                             }
                             if (hit == null) {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onLongPressEmpty()
+                                onLongPressEmpty(page)
                                 return@awaitEachGesture
                             }
                             val held = SystemClock.uptimeMillis()
                             withTimeoutOrNull(CLAIM_MS) { while (true) awaitPointerEvent(PointerEventPass.Initial) }
                             if (claims.at < held - viewConfiguration.longPressTimeoutMillis) {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onLongPressEmpty()
+                                onLongPressEmpty(page)
                             }
                             return@awaitEachGesture
                         }
@@ -746,7 +750,8 @@ internal fun HomeGrid(
                     val covered = remember(homeCovered, pager, slot) { { homeCovered() || pager.layoutInfo.visiblePagesInfo.none { it.index == slot } } }
                     val inSight by remember(pager, slot) { derivedStateOf { pager.layoutInfo.visiblePagesInfo.let { v -> v.isEmpty() && slot == pager.currentPage || v.any { it.index == slot } } } }
                     LaunchedEffect(inSight, shown) { if (inSight) shown.flatMap(itemsOn).forEach { made.make(it.key) } }
-                    CompositionLocalProvider(LocalHomeCovered provides covered) {
+                    val backdrop = backdropOf?.let { remember(it, slot) { it(slot) } } ?: LocalBackdrop.current
+                    CompositionLocalProvider(LocalHomeCovered provides covered, LocalBackdrop provides backdrop) {
                         // Compose sent the first arrow on home to the first page made, which needn't be the one showing.
                         Row(Modifier.fillMaxSize().then(curl.slot(slot)).focusProperties { onEnter = { if (slot != pager.currentPage) cancelFocusChange() } }.focusGroup()) {
                             for (page in shown) {

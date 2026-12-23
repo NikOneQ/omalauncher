@@ -62,6 +62,7 @@ import dev.omalauncher.ui.frame
 import dev.omalauncher.ui.holdsKeys
 import dev.omalauncher.ui.menuLongPresses
 import dev.omalauncher.storage.extension
+import dev.omalauncher.storage.TEXT_EXTENSIONS
 
 @Composable
 internal fun Breadcrumbs(

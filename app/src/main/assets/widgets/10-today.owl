@@ -3,13 +3,14 @@ widget "today" {
   order: 1
   size: 3x3
   minSize: 2x2
-  meta { description: "The date and the weather where you are: a city you type, or the phone's location once you allow it, or else by IP. Tap it for the next 24 hours, three days, wind, UV, sun and moon. Tap °C or °F to switch, and wttr.in or Open-Meteo to pick the source"; version: "1.14"; license: "MIT"; category: "world"; owl: 34 }
+  meta { description: "The date and the weather where you are: a city you type, or the phone's location once you turn it on, or else by IP. Tap it for the next 24 hours, three days, wind, UV, sun and moon. Tap °C or °F to switch, and wttr.in or Open-Meteo to pick the source"; version: "1.14"; license: "MIT"; category: "world"; owl: 34 }
 
   // What it says, in the phone's language where it has a set. wttr names the sky and the moon in English, and
   // its own Indonesian misses newer conditions, so other languages name them from wttr's codes.
   strings {
     en {
       title: "weather"; loading: "weather…"; offline: "weather offline"; city: "city · empty = auto"; here: "use my location"; source: "source"
+      hereOn: "using my location · tap to stop"; hereOff: "location not allowed · tap to allow"
       feels: "feels"; humidity: "humidity"; rainToday: "rain today"; uv: "uv index"; pressure: "pressure"
       visibility: "visibility"; next24: "next 24 hours"; now: "now"; days: "3 days"; today: "today"
       sunrise: "sunrise"; sunset: "sunset"; moon: "moon"; kmh: "km/h"; yr: "open yr.no ↗"
@@ -21,7 +22,8 @@ widget "today" {
       phase: (phase, lit) => "${lower(phase)} · ${lit}% lit"
     }
     id {
-      title: "cuaca"; loading: "cuaca…"; offline: "cuaca offline"; city: "kota · kosong = otomatis"; here: "pakai lokasi saya"; source: "sumber"
+      title: "cuaca"; loading: "cuaca…"; offline: "cuaca offline"; city: "kota · kosong = otomatis"; here: "pakai lokasiku"; source: "sumber"
+      hereOn: "memakai lokasiku · ketuk untuk berhenti"; hereOff: "lokasi tidak diizinkan · ketuk untuk mengizinkan"
       feels: "terasa"; humidity: "kelembapan"; rainToday: "hujan hari ini"; uv: "indeks uv"; pressure: "tekanan"
       visibility: "jarak pandang"; next24: "24 jam ke depan"; now: "kini"; days: "3 hari"; today: "hari ini"
       sunrise: "terbit"; sunset: "terbenam"; moon: "bulan"; kmh: "km/jam"; yr: "buka yr.no ↗"
@@ -56,6 +58,7 @@ widget "today" {
     }
     es {
       title: "clima"; loading: "clima…"; offline: "clima sin conexión"; city: "ciudad · vacío = auto"; here: "usar mi ubicación"; source: "fuente"
+      hereOn: "usando mi ubicación · toca para dejar"; hereOff: "ubicación no permitida · toca para permitir"
       feels: "sensación"; humidity: "humedad"; rainToday: "lluvia hoy"; uv: "índice uv"; pressure: "presión"
       visibility: "visibilidad"; next24: "próximas 24 horas"; now: "ahora"; days: "3 días"; today: "hoy"
       sunrise: "amanecer"; sunset: "atardecer"; moon: "luna"; kmh: "km/h"; yr: "abrir yr.no ↗"
@@ -90,6 +93,7 @@ widget "today" {
     }
     pt {
       title: "clima"; loading: "clima…"; offline: "clima offline"; city: "cidade · vazio = auto"; here: "usar minha localização"; source: "fonte"
+      hereOn: "usando minha localização · toque para parar"; hereOff: "localização não permitida · toque para permitir"
       feels: "sensação"; humidity: "umidade"; rainToday: "chuva hoje"; uv: "índice uv"; pressure: "pressão"
       visibility: "visibilidade"; next24: "próximas 24 horas"; now: "agora"; days: "3 dias"; today: "hoje"
       sunrise: "nascer do sol"; sunset: "pôr do sol"; moon: "lua"; kmh: "km/h"; yr: "abrir yr.no ↗"
@@ -124,6 +128,7 @@ widget "today" {
     }
     de {
       title: "wetter"; loading: "wetter…"; offline: "wetter offline"; city: "stadt · leer = auto"; here: "meinen standort nutzen"; source: "quelle"
+      hereOn: "nutzt meinen standort · tippen zum beenden"; hereOff: "standort nicht erlaubt · tippen zum erlauben"
       feels: "gefühlt"; humidity: "luftfeuchte"; rainToday: "regen heute"; uv: "uv-index"; pressure: "luftdruck"
       visibility: "sichtweite"; next24: "nächste 24 stunden"; now: "jetzt"; days: "3 tage"; today: "heute"
       sunrise: "aufgang"; sunset: "untergang"; moon: "mond"; kmh: "km/h"; yr: "yr.no öffnen ↗"
@@ -158,6 +163,7 @@ widget "today" {
     }
     zh {
       title: "天气"; loading: "天气…"; offline: "获取不到天气"; city: "城市 · 留空 = 自动"; here: "使用我的位置"; source: "来源"
+      hereOn: "正在使用我的位置 · 点按停止"; hereOff: "位置权限未开启 · 点按开启"
       feels: "体感"; humidity: "湿度"; rainToday: "今日降水"; uv: "紫外线指数"; pressure: "气压"
       visibility: "能见度"; next24: "未来 24 小时"; now: "现在"; days: "未来 3 天"; today: "今天"
       sunrise: "日出"; sunset: "日落"; moon: "月亮"; kmh: "km/h"; yr: "打开 yr.no ↗"
@@ -192,6 +198,7 @@ widget "today" {
     }
     zht {
       title: "天氣"; loading: "天氣…"; offline: "無法取得天氣"; city: "城市 · 留空 = 自動"; here: "使用我的位置"; source: "來源"
+      hereOn: "正在使用我的位置 · 點按停止"; hereOff: "未允許位置權限 · 點按允許"
       feels: "體感"; humidity: "濕度"; rainToday: "今日降雨"; uv: "紫外線指數"; pressure: "氣壓"
       visibility: "能見度"; next24: "未來 24 小時"; now: "現在"; days: "未來 3 天"; today: "今天"
       sunrise: "日出"; sunset: "日落"; moon: "月亮"; kmh: "km/h"; yr: "開啟 yr.no ↗"
@@ -225,6 +232,7 @@ widget "today" {
     }
     ru {
       title: "погода"; loading: "погода…"; offline: "погода офлайн"; city: "город · пусто = авто"; here: "моё местоположение"; source: "источник"
+      hereOn: "по моему местоположению · нажмите, чтобы отключить"; hereOff: "доступ к местоположению не разрешён · нажмите, чтобы разрешить"
       feels: "по ощущению"; humidity: "влажность"; rainToday: "осадки сегодня"; uv: "уф-индекс"; pressure: "давление"
       visibility: "видимость"; next24: "ближайшие 24 часа"; now: "сейчас"; days: "3 дня"; today: "сегодня"
       sunrise: "восход"; sunset: "закат"; moon: "луна"; kmh: "км/ч"; yr: "открыть yr.no ↗"
@@ -259,6 +267,7 @@ widget "today" {
     }
     ja {
       title: "天気"; loading: "天気…"; offline: "天気を取得できません"; city: "都市 · 空欄 = 自動"; here: "現在地を使う"; source: "情報源"
+      hereOn: "現在地を使用中 · タップで停止"; hereOff: "位置情報が許可されていません · タップで許可"
       feels: "体感"; humidity: "湿度"; rainToday: "今日の降水"; uv: "UV 指数"; pressure: "気圧"
       visibility: "視程"; next24: "今後 24 時間"; now: "現在"; days: "3 日間"; today: "今日"
       sunrise: "日の出"; sunset: "日の入り"; moon: "月"; kmh: "km/h"; yr: "yr.no を開く ↗"
@@ -294,6 +303,7 @@ widget "today" {
     }
     uk {
       title: "погода"; loading: "погода…"; offline: "погода офлайн"; city: "місто · порожньо = авто"; here: "моє місцезнаходження"; source: "джерело"
+      hereOn: "за моїм місцезнаходженням · торкніться, щоб вимкнути"; hereOff: "доступ до місцезнаходження не дозволено · торкніться, щоб дозволити"
       feels: "відчувається як"; humidity: "вологість"; rainToday: "опади сьогодні"; uv: "уф-індекс"; pressure: "тиск"
       visibility: "видимість"; next24: "найближчі 24 години"; now: "зараз"; days: "3 дні"; today: "сьогодні"
       sunrise: "схід"; sunset: "захід"; moon: "місяць"; kmh: "км/год"; yr: "відкрити yr.no ↗"
@@ -328,6 +338,7 @@ widget "today" {
     }
     fr {
       title: "météo"; loading: "météo…"; offline: "météo hors ligne"; city: "ville · vide = auto"; here: "utiliser ma position"; source: "source"
+      hereOn: "j’utilise ma position · touche pour arrêter"; hereOff: "position non autorisée · touche pour autoriser"
       feels: "ressenti"; humidity: "humidité"; rainToday: "pluie aujourd’hui"; uv: "indice uv"; pressure: "pression"
       visibility: "visibilité"; next24: "prochaines 24 heures"; now: "maint."; days: "3 jours"; today: "auj."
       sunrise: "lever"; sunset: "coucher"; moon: "lune"; kmh: "km/h"; yr: "ouvrir yr.no ↗"
@@ -362,6 +373,7 @@ widget "today" {
     }
     tr {
       title: "hava durumu"; loading: "hava durumu…"; offline: "hava durumu çevrimdışı"; city: "şehir · boş = otomatik"; here: "konumumu kullan"; source: "kaynak"
+      hereOn: "konumum kullanılıyor · durdurmak için dokun"; hereOff: "konum izni yok · izin vermek için dokun"
       feels: "hissedilen"; humidity: "nem"; rainToday: "bugün yağış"; uv: "uv indeksi"; pressure: "basınç"
       visibility: "görüş"; next24: "önümüzdeki 24 saat"; now: "şimdi"; days: "3 gün"; today: "bugün"
       sunrise: "gün doğumu"; sunset: "gün batımı"; moon: "ay"; kmh: "km/sa"; yr: "yr.no’yu aç ↗"
@@ -397,6 +409,7 @@ widget "today" {
     }
     it {
       title: "meteo"; loading: "meteo…"; offline: "meteo offline"; city: "città · vuoto = auto"; here: "usa la mia posizione"; source: "fonte"
+      hereOn: "uso la mia posizione · tocca per smettere"; hereOff: "posizione non consentita · tocca per consentire"
       feels: "percepita"; humidity: "umidità"; rainToday: "pioggia oggi"; uv: "indice uv"; pressure: "pressione"
       visibility: "visibilità"; next24: "prossime 24 ore"; now: "ora"; days: "3 giorni"; today: "oggi"
       sunrise: "alba"; sunset: "tramonto"; moon: "luna"; kmh: "km/h"; yr: "apri yr.no ↗"
@@ -431,6 +444,7 @@ widget "today" {
     }
     vi {
       title: "thời tiết"; loading: "thời tiết…"; offline: "thời tiết ngoại tuyến"; city: "thành phố · trống = tự động"; here: "dùng vị trí của tôi"; source: "nguồn"
+      hereOn: "đang dùng vị trí của tôi · chạm để dừng"; hereOff: "chưa cho phép vị trí · chạm để cho phép"
       feels: "cảm giác"; humidity: "độ ẩm"; rainToday: "mưa hôm nay"; uv: "chỉ số uv"; pressure: "áp suất"
       visibility: "tầm nhìn"; next24: "24 giờ tới"; now: "bây giờ"; days: "3 ngày"; today: "hôm nay"
       sunrise: "bình minh"; sunset: "hoàng hôn"; moon: "mặt trăng"; kmh: "km/h"; yr: "mở yr.no ↗"
@@ -465,6 +479,7 @@ widget "today" {
     }
     ar {
       title: "الطقس"; loading: "الطقس…"; offline: "الطقس غير متصل"; city: "المدينة · فارغ = تلقائي"; here: "استخدام موقعي"; source: "المصدر"
+      hereOn: "يستخدم موقعي · انقر للإيقاف"; hereOff: "الموقع غير مسموح · انقر للسماح"
       feels: "المحسوسة"; humidity: "الرطوبة"; rainToday: "أمطار اليوم"; uv: "مؤشر uv"; pressure: "الضغط"
       visibility: "الرؤية"; next24: "الساعات الـ 24 القادمة"; now: "الآن"; days: "3 أيام"; today: "اليوم"
       sunrise: "الشروق"; sunset: "الغروب"; moon: "القمر"; kmh: "كم/س"; yr: "فتح yr.no ↗"
@@ -499,6 +514,7 @@ widget "today" {
     }
     fa {
       title: "آب‌وهوا"; loading: "آب‌وهوا…"; offline: "آب‌وهوا آفلاین"; city: "شهر · خالی = خودکار"; here: "استفاده از مکان من"; source: "منبع"
+      hereOn: "در حال استفاده از مکان من · برای توقف بزنید"; hereOff: "دسترسی به مکان داده نشده · برای اجازه بزنید"
       feels: "حسی"; humidity: "رطوبت"; rainToday: "باران امروز"; uv: "شاخص uv"; pressure: "فشار"
       visibility: "دید"; next24: "24 ساعت آینده"; now: "الان"; days: "3 روز"; today: "امروز"
       sunrise: "طلوع"; sunset: "غروب"; moon: "ماه"; kmh: "km/h"; yr: "باز کردن yr.no ↗"
@@ -533,6 +549,7 @@ widget "today" {
     }
     ko {
       title: "날씨"; loading: "날씨…"; offline: "날씨 오프라인"; city: "도시 · 비우면 자동"; here: "내 위치 사용"; source: "출처"
+      hereOn: "내 위치 사용 중 · 탭하여 중지"; hereOff: "위치 권한 없음 · 탭하여 허용"
       feels: "체감"; humidity: "습도"; rainToday: "오늘 강수"; uv: "자외선 지수"; pressure: "기압"
       visibility: "가시거리"; next24: "앞으로 24시간"; now: "지금"; days: "3일"; today: "오늘"
       sunrise: "일출"; sunset: "일몰"; moon: "달"; kmh: "km/h"; yr: "yr.no 열기 ↗"
@@ -568,6 +585,7 @@ widget "today" {
     }
     pl {
       title: "pogoda"; loading: "pogoda…"; offline: "pogoda offline"; city: "miasto · puste = auto"; here: "użyj mojej lokalizacji"; source: "źródło"
+      hereOn: "korzystam z mojej lokalizacji · dotknij, aby przestać"; hereOff: "brak zgody na lokalizację · dotknij, aby zezwolić"
       feels: "odczuwalna"; humidity: "wilgotność"; rainToday: "opady dziś"; uv: "indeks uv"; pressure: "ciśnienie"
       visibility: "widoczność"; next24: "najbliższe 24 godziny"; now: "teraz"; days: "3 dni"; today: "dziś"
       sunrise: "wschód słońca"; sunset: "zachód słońca"; moon: "księżyc"; kmh: "km/h"; yr: "otwórz yr.no ↗"
@@ -597,6 +615,7 @@ widget "today" {
     }
     th {
       title: "สภาพอากาศ"; loading: "สภาพอากาศ…"; offline: "สภาพอากาศออฟไลน์"; city: "เมือง · เว้นว่าง = อัตโนมัติ"; here: "ใช้ตำแหน่งของฉัน"; source: "แหล่งข้อมูล"
+      hereOn: "กำลังใช้ตำแหน่งของฉัน · แตะเพื่อหยุด"; hereOff: "ไม่ได้อนุญาตตำแหน่ง · แตะเพื่ออนุญาต"
       feels: "รู้สึกเหมือน"; humidity: "ความชื้น"; rainToday: "ฝนวันนี้"; uv: "ดัชนี uv"; pressure: "ความกดอากาศ"
       visibility: "ทัศนวิสัย"; next24: "24 ชั่วโมงข้างหน้า"; now: "ตอนนี้"; days: "3 วัน"; today: "วันนี้"
       sunrise: "ดวงอาทิตย์ขึ้น"; sunset: "ดวงอาทิตย์ตก"; moon: "ดวงจันทร์"; kmh: "กม./ชม."; yr: "เปิด yr.no ↗"
@@ -626,6 +645,7 @@ widget "today" {
     }
     cs {
       title: "počasí"; loading: "počasí…"; offline: "počasí offline"; city: "město · prázdné = auto"; here: "použít moji polohu"; source: "zdroj"
+      hereOn: "používám moji polohu · klepnutím zastavíte"; hereOff: "poloha není povolena · klepnutím povolíte"
       feels: "pocitově"; humidity: "vlhkost"; rainToday: "srážky dnes"; uv: "uv index"; pressure: "tlak"
       visibility: "viditelnost"; next24: "příštích 24 hodin"; now: "teď"; days: "3 dny"; today: "dnes"
       sunrise: "východ slunce"; sunset: "západ slunce"; moon: "měsíc"; kmh: "km/h"; yr: "otevřít yr.no ↗"
@@ -655,6 +675,7 @@ widget "today" {
     }
     hu {
       title: "időjárás"; loading: "időjárás…"; offline: "időjárás offline"; city: "város · üres = auto"; here: "saját helyem használata"; source: "forrás"
+      hereOn: "a saját helyemet használom · koppintson a leállításhoz"; hereOff: "a hely nem engedélyezett · koppintson az engedélyezéshez"
       feels: "hőérzet"; humidity: "páratartalom"; rainToday: "mai csapadék"; uv: "uv-index"; pressure: "légnyomás"
       visibility: "látótávolság"; next24: "következő 24 óra"; now: "most"; days: "3 nap"; today: "ma"
       sunrise: "napkelte"; sunset: "napnyugta"; moon: "hold"; kmh: "km/h"; yr: "yr.no megnyitása ↗"
@@ -687,6 +708,7 @@ widget "today" {
     }
     ro {
       title: "vremea"; loading: "vremea…"; offline: "vremea offline"; city: "oraș · gol = auto"; here: "folosește locația mea"; source: "sursă"
+      hereOn: "folosește locația mea · atinge pentru a opri"; hereOff: "locația nu este permisă · atinge pentru a permite"
       feels: "se simte ca"; humidity: "umiditate"; rainToday: "ploaie azi"; uv: "indice uv"; pressure: "presiune"
       visibility: "vizibilitate"; next24: "următoarele 24 de ore"; now: "acum"; days: "3 zile"; today: "azi"
       sunrise: "răsărit"; sunset: "apus"; moon: "luna"; kmh: "km/h"; yr: "deschide yr.no ↗"
@@ -718,6 +740,7 @@ widget "today" {
     }
     nl {
       title: "weer"; loading: "weer…"; offline: "weer offline"; city: "stad · leeg = auto"; here: "mijn locatie gebruiken"; source: "bron"
+      hereOn: "gebruikt mijn locatie · tik om te stoppen"; hereOff: "locatie niet toegestaan · tik om toe te staan"
       feels: "voelt als"; humidity: "luchtvochtigheid"; rainToday: "regen vandaag"; uv: "uv-index"; pressure: "luchtdruk"
       visibility: "zicht"; next24: "komende 24 uur"; now: "nu"; days: "3 dagen"; today: "vandaag"
       sunrise: "zonsopkomst"; sunset: "zonsondergang"; moon: "maan"; kmh: "km/u"; yr: "open yr.no ↗"
@@ -760,24 +783,28 @@ widget "today" {
   state city = "" persist
   // Blank follows the country. A tap on the degree letter stores C or F.
   state unitChoice = "" persist
-  // The phone's place, once a tap on the screen's "use my location" has allowed it.
-  source here = android.location
+  // The phone's place, rough (a few km), once "use my location" is on and the user allowed it.
+  source loc = android.location
+  state here = false persist
+  let located = here && loc.available == true && loc.lat != null
+  // Turned on and still starting: null, so it doesn't fetch the IP's weather first.
+  let starting = here && loc == null
   // Where the weather comes from: wttr.in, or Open-Meteo (free and without a key too) for when wttr is down or its
   // forecast is off for a place. Picked on the screen; every number on show is the picked one's.
   state feed = "wttr" persist
   let om = feed == "open-meteo"
   // Only the IP says where: no city typed and no place from the phone. wttr reads that off the request; Open-Meteo
   // can't, so then wttr still answers, for where that is.
-  let byIp = city == "" && here != null && !here.available
-  // A typed city wins, through enc() so "/", "?", "&" or "#" in it can't break the URL; without one, the phone's place,
-  // to two decimals (about the kilometre a coarse fix knows), else no place, for wttr's guess from the IP. Null while
-  // the source starts, so it doesn't fetch the IP's weather first, and while Open-Meteo has all it needs.
+  let byIp = city == "" && !located && !starting
+  // The phone's place wins while it's on (typing a city turns it off), to two decimals (about the kilometre a coarse
+  // fix knows); else a typed city, through enc() so "/", "?", "&" or "#" in it can't break the URL; else no place, for
+  // wttr's guess from the IP. Null while the location starts, and while Open-Meteo has all it needs.
   // One request. Icons and °F countries match omarchy's weather panel.
   source wx = http(
     om && !byIp ? null
+    : located ? "https://wttr.in/${fixed(loc.lat, 2)},${fixed(loc.lon, 2)}?format=j1"
     : city != "" ? "https://wttr.in/${enc(city)}?format=j1"
-    : here == null ? null
-    : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1"
+    : starting ? null
     : "https://wttr.in/?format=j1"
   ) every 30m timeout 10s json
   // A paused source keeps its last answer, so wttr's is read only while it's the one asked.
@@ -785,14 +812,14 @@ widget "today" {
   let day = om ? null : wx.weather[0]
   let area = om && !byIp ? null : wx.nearest_area[0]
 
-  // Open-Meteo wants coordinates: a typed city's from its own search (by the name before a comma, all it knows),
-  // else the phone's place, as coarse as wttr gets it, else where wttr put the IP.
-  source found = http(om && city != "" ? "https://geocoding-api.open-meteo.com/v1/search?name=${enc(trim(split(city, ",")[0]))}&count=1&language=${enc(lang())}&format=json" : null) every 24h timeout 10s json
+  // Open-Meteo wants coordinates: the phone's place while it's on, else a typed city's from its own search (by the
+  // name before a comma, all it knows), else where wttr put the IP.
+  source found = http(om && !located && city != "" ? "https://geocoding-api.open-meteo.com/v1/search?name=${enc(trim(split(city, ",")[0]))}&count=1&language=${enc(lang())}&format=json" : null) every 24h timeout 10s json
   let hit = found.results[0]
   let spot = !om ? null
+    : located ? {lat: loc.lat, lon: loc.lon, name: loc.place, country: loc.country}
     : city != "" ? (hit == null ? null : {lat: hit.latitude, lon: hit.longitude, name: hit.name, country: hit.country})
-    : here == null ? null
-    : here.available ? {lat: here.lat, lon: here.lon}
+    : starting ? null
     : area == null ? null
     : {lat: num(area.latitude), lon: num(area.longitude), name: area.areaName[0].value, country: area.country[0].value}
   // Now, the hours and three days in one request, in the place's own time.
@@ -838,8 +865,9 @@ widget "today" {
   let tempNow = om ? round(oc.temperature_2m * perC + zeroC) : num(get(cur, "temp_" + unit))
   let feels = om ? round(oc.apparent_temperature * perC + zeroC) : num(get(cur, "FeelsLike" + unit))
   let desc = str.sky(code, om ? get(wmoText, str(int(oc.weather_code)), "overcast") : cur.weatherDesc[0].value)
-  let placeName = om ? spot.name : area.areaName[0].value
-  let country = om ? spot.country : area.country[0].value
+  // wttr names the nearest weather station's town; the phone's geocoder knows the one it's in.
+  let placeName = located && loc.place != null ? loc.place : om ? spot.name : area.areaName[0].value
+  let country = located && loc.country != null ? loc.country : om ? spot.country : area.country[0].value
   let lat = om ? fixed(spot.lat, 2) : area.latitude
   let lon = om ? fixed(spot.lon, 2) : area.longitude
   // Clear or partly cloudy gets a warm sun or a cool moon; everything else stays neutral.
@@ -1044,11 +1072,20 @@ widget "today" {
     Input {
       text: city
       placeholder: str.city
-      onSubmit: { city = trim(value); refresh() }
+      onSubmit: { city = trim(value); here = false; refresh() }
     }
-    // Asked only from here: the tile never puts up Android's dialog on its own.
-    if here != null && !here.granted {
-      Text { text: str.here; style: body; color: accent; maxLines: 1; padding: [0, 6]; onTap: location("request") }
+    // Asks for the location only here, from this tap: the widget works by IP or a city without it.
+    Button {
+      text: !here ? str.here : loc.available == true ? str.hereOn : str.hereOff
+      color: here && loc.available == true ? accent : muted
+      onTap: {
+        if here && loc.available != true {
+          permission("location")
+        } else {
+          here = !here
+          if here { permission("location") }
+        }
+      }
     }
     // Above the weather, so the other source is a tap away when this one is offline.
     Row {

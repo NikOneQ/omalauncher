@@ -14,8 +14,6 @@
     <string name="style_icons">значки</string>
     <string name="style_monochrome">монохромні</string>
     <string name="style_colored">кольорові</string>
-    <string name="style_icon_pack">набір значків</string>
-    <string name="style_icon_pack_none">немає</string>
     <string name="style_home_apps">додатки на головному</string>
     <string name="style_boxed">у рамці</string>
     <string name="style_icon_only">лише значок</string>
@@ -142,7 +140,6 @@
     <string name="gestures_swipe_up">свайп угору</string>
     <string name="gestures_swipe_down">свайп униз</string>
     <string name="gestures_double_tap">подвійний дотик</string>
-    <string name="gestures_lock">заблокувати екран</string>
     <string name="gestures_nothing">нічого</string>
     <string name="gestures_has_errors">%1$s (з помилками)</string>
     <string name="gestures_missing">%1$s (немає файлу)</string>
@@ -157,7 +154,6 @@
     <string name="gestures_stock_drawer">стандартний список додатків</string>
     <string name="gestures_drawer_shows">список додатків → %1$s</string>
     <string name="gestures_swipe_down_nothing">свайп униз нічого не відкриває</string>
-    <string name="gestures_double_tap_nothing">подвійний дотик нічого не робить</string>
     <string name="gestures_until_fixed">%1$s, доки помилку не виправлено: %2$s</string>
     <string name="gestures_keybar_until_fixed">панель клавіш терміналу буде стандартною, доки помилку не виправлено: %1$s</string>
     <string name="gestures_strip_until_fixed">панель додатків буде стандартною, доки помилку не виправлено: %1$s</string>

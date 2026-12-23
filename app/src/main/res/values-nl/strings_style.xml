@@ -12,8 +12,6 @@
     <string name="style_icons">iconen</string>
     <string name="style_monochrome">monochroom</string>
     <string name="style_colored">gekleurd</string>
-    <string name="style_icon_pack">iconenpakket</string>
-    <string name="style_icon_pack_none">geen</string>
     <string name="style_home_apps">apps op start</string>
     <string name="style_boxed">omkaderd</string>
     <string name="style_icon_only">alleen icoon</string>
@@ -130,7 +128,6 @@
     <string name="gestures_swipe_up">omhoog swipen</string>
     <string name="gestures_swipe_down">omlaag swipen</string>
     <string name="gestures_double_tap">dubbeltikken</string>
-    <string name="gestures_lock">scherm vergrendelen</string>
     <string name="gestures_nothing">niets</string>
     <string name="gestures_has_errors">%1$s (bevat fouten)</string>
     <string name="gestures_missing">%1$s (ontbreekt)</string>
@@ -145,7 +142,6 @@
     <string name="gestures_stock_drawer">de standaardlade</string>
     <string name="gestures_drawer_shows">de lade toont %1$s</string>
     <string name="gestures_swipe_down_nothing">omlaag swipen opent niets</string>
-    <string name="gestures_double_tap_nothing">dubbeltikken doet niets</string>
     <string name="gestures_until_fixed">%1$s tot het is opgelost: %2$s</string>
     <string name="gestures_keybar_until_fixed">de terminal-toetsenbalk is de standaard tot het is opgelost: %1$s</string>
     <string name="gestures_strip_until_fixed">de app-balk is de standaard tot het is opgelost: %1$s</string>

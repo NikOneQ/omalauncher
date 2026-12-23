@@ -111,8 +111,12 @@ internal val SINCE =
         mapOf("android.network" to 13) +
         listOf("android.sim", "dnd", "notification(\"snooze\")", "notification(\"snoozeAll\")", "notification(\"unsnooze\")", "notification(\"unsnoozeAll\")", ANIMATE_OFFSET, TORCH_LEVEL).associateWith { 13 } +
         listOf("tileOpacity", "tileFrost").associateWith { 13 } +
+        // owl 13: the private space's lock, settings and install button, for the drawer's private tab.
+        mapOf("privateSpace" to 13) +
         mapOf(FACE_EDGE to 14, "screenLeft" to 14, "screenRight" to 14) +
         mapOf("ripple" to 14) +
+        // owl 14 (this fork): sideways swipes, off home, where they turn pages; the drawer's tabs follow them.
+        mapOf("onSwipe" to 14) +
         mapOf(PANEL_KEYBOARD to 15) +
         mapOf("pickImages" to 15) +
         listOf("android.speech", "speech").associateWith { 15 } +
@@ -120,19 +124,32 @@ internal val SINCE =
         mapOf(STRINGS_DECL to 16, "lang" to 16) +
         mapOf("onPull" to 17) +
         listOf(HTTP_PIN, "ws", "send", ON_EACH).associateWith { 17 } +
+        // owl 17 (this fork): other Android apps (Tasker, Home Assistant, KDE Connect): activities started and broadcasts
+        // sent with extras, broadcasts heard, and values they set.
+        listOf("intent", "broadcast", BROADCAST_SOURCE, EXTERNAL).associateWith { 17 } +
+        // owl 17 (this fork): where the phone is, roughly, and the steps walked today, each behind a permission a tap asks
+        // for; seeking in what's playing. Omalauncher has android.location from 18: a file of its for 18 runs here too.
+        listOf("android.location", "android.steps", "permission", MEDIA_SEEK).associateWith { 17 } +
+        // owl 17 (this fork): today's screen time per app, and focus mode: which profile is on, switched with focus(...);
+        // usage access's settings.
+        listOf("android.usage", "android.focus", "focus", "settings(\"usage\")", "appAction(\"timer\")").associateWith { 17 } +
         mapOf("Input.lines" to 18) +
         mapOf(HOME_LOCK to 18) +
         listOf("Browser", "web").associateWith { 18 } +
-        listOf("android.location", "location").associateWith { 18 } +
+        // owl 18: asking for where the phone roughly is, as Omalauncher does; permission("location") is this fork's 17.
+        mapOf("location" to 18) +
         listOf("android.airpods", "airpods").associateWith { 18 } +
         listOf("android.calendar", "calendar").associateWith { 18 } +
+        // owl 18 (this fork): the launcher's SSH server, read, and switched from a tap.
+        listOf("android.ssh", "ssh").associateWith { 18 } +
         mapOf(FRAME_RATE to 19) +
         mapOf("android.motion" to 21) +
         mapOf(EVERY_FRAME to 21) +
         mapOf("onTouch" to 22) +
         listOf("scene", "model", "cube", "plane", "sphere", "cylinder", "cone", "terrain", "mesh", "parseObj", "project", "turn", "dot", "cross", "norm", "dist").associateWith { 22 } +
         listOf(SHADER_IMAGE, SHADER_ARRAY).associateWith { 22 } +
-        listOf("media(\"seek\")", "media(\"speed\")", "media(\"action\")").associateWith { 23 } +
+        // owl 23: what's playing at another speed, and the player's own buttons (media("seek") is Omalauncher+'s from 17).
+        listOf("media(\"speed\")", "media(\"action\")").associateWith { 23 } +
         mapOf(HAPTIC_STRENGTH to 23) +
         listOf(STRIP_FILE, "android.strip", "Row.scroll").associateWith { 24 } +
         mapOf("volume(\"request\")" to 25) +
@@ -145,7 +162,7 @@ internal val SINCE =
         listOf("screenRadius", RADIUS_SCREEN).associateWith { 31 } +
         listOf("pickImage", PICK_INTO_STATE).associateWith { 31 } +
         mapOf(STORE_ACTION to 32, WALLPAPER_FILE to 32) +
-        listOf("android.acceleration", "android.environment", "android.compass", "android.steps", "steps", "android.motion.spin").associateWith { 33 } +
+        listOf("android.acceleration", "android.environment", "android.compass", "steps", "android.motion.spin").associateWith { 33 } +
         mapOf("pixelIcons" to 34) +
         mapOf(PANEL_BAR to 35) +
         mapOf(TERMINAL_WINDOW to 28)
@@ -164,10 +181,17 @@ internal const val SHADER_ARRAY = "an array uniform"
 
 internal const val EVERY_FRAME = "every frame"
 
+/** `source x = broadcast("…")`, named like this in [SINCE]; `broadcast` alone is the action that sends one. */
+internal const val BROADCAST_SOURCE = "source … = broadcast(…)"
+
+/** `source x = external`, named like this in [SINCE]. */
+internal const val EXTERNAL = "external"
 internal const val STRINGS_DECL = "strings { }"
 
 internal const val ANIMATE_OFFSET = "animate offset"
 
+/** media("seek", seconds), named like this in [SINCE]. */
+internal const val MEDIA_SEEK = "media(\"seek\")"
 internal const val VOLUME_STREAM = "volume(…, stream)"
 
 internal const val TORCH_LEVEL = "torch(level)"
@@ -251,6 +275,8 @@ internal val HANDLER_PARAMS =
         "onRelease" to emptyList(),
         "onDrag" to listOf("dx", "dy", "x", "y"),
         "onDragEnd" to listOf("vx", "vy"),
+        // Sideways, as the finger lifts: `left` from right to left, `right` back.
+        "onSwipe" to listOf("value"),
         "onTouch" to listOf("touches"),
         "onPull" to emptyList(),
         "onChange" to listOf("value"),
@@ -283,7 +309,14 @@ val SPEECH_ANYWHERE = setOf("stop", "cancel")
 /** Asked for only from a tap, never a press or a trigger: the compiler and WidgetInstance both check. */
 val ASKS = setOf("location", "calendar", "airpods", "volume", "calls", "sms", "steps")
 
-internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "acceleration", "environment", "compass", "steps")
+internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "steps", "usage", "focus", "airpods", "calendar", "ssh", "motion", "strip", "calls", "sms", "acceleration", "environment", "compass")
+
+/**
+ * permission(...)'s words, each an Android permission a source needs: what android.location and android.steps read stays
+ * unavailable until the user allows it, from a tap on a widget that explains why. location("request") asks for the same
+ * one as permission("location"), and steps("request") as permission("steps").
+ */
+val PERMISSIONS = setOf("location", "steps")
 
 internal class Words(
     val words: Set<String>,
@@ -302,12 +335,17 @@ internal val SMS_HANDLERS = setOf("onTap", "onLongPress", "onSubmit")
 
 internal val DELETE_HANDLERS = setOf("onTap", "onLongPress", "onDragEnd")
 
+/** ssh(...)'s words that open the server, which only a tap may: off works anywhere. */
+val SSH_OPENS = setOf("on", "toggle")
+
 internal val AIRPODS_MODES = setOf("off", "anc", "transparency", "adaptive")
 
-internal val SETTINGS_PAGES = setOf("internet", "wifi", "bluetooth", "airplane", "data", "location", "cast", "nfc", "volume", "output", "sound", "dnd", "display", "dark", "battery", "notifications")
+internal val SETTINGS_PAGES = setOf("internet", "wifi", "bluetooth", "airplane", "data", "location", "cast", "nfc", "volume", "output", "sound", "dnd", "display", "dark", "battery", "notifications", "usage")
 
 internal val ACTION_WORDS =
     mapOf(
+        // seek takes where to go, in seconds from the start, speed how fast, action which of the app's buttons (seek since owl 17, speed and action since owl 23);
+        // the others take nothing more.
         "media" to
             setOf("toggle", "play", "pause", "next", "previous", "open").let { plain ->
                 Words(
@@ -322,6 +360,8 @@ internal val ACTION_WORDS =
                             ),
                 )
             },
+        // Asked for from a tap, the system's dialog over the widget; after two refusals, the app's settings instead.
+        "permission" to PERMISSIONS.let { Words(it, "permission takes ${it.joinToString()}") },
         "volume" to setOf("up", "down", "mute", "unmute", "toggle", "request").let { Words(it, "volume takes a level in percent, or ${it.joinToString()}", numbers = true) },
         "torch" to setOf("on", "off", "toggle").let { Words(it, "torch takes a brightness in percent, true, false, ${it.joinToString()}", numbers = true) },
         // Also what android.modes' dndAllows says, so dnd(m.dndAllows) sets back what it read.
@@ -347,10 +387,11 @@ internal val ACTION_WORDS =
         "haptic" to setOf("light", "medium", "strong").let { Words(it, "haptic takes ${it.joinToString()}, or nothing for medium") },
         // Android's panel (a sheet over home) where it has one, else its settings screen.
         "settings" to SETTINGS_PAGES.let { Words(it, "settings takes ${it.joinToString()}") },
-        "appAction" to setOf("pin", "info", "uninstall", "remove", "edit", "voice", "share").let { Words(it, "appAction takes ${it.joinToString()} and an app's key") },
+        "appAction" to setOf("pin", "info", "uninstall", "remove", "edit", "voice", "share", "widgets", "timer").let { Words(it, "appAction takes ${it.joinToString()} and an app's key") },
         "workApps" to setOf("pause", "resume", "toggle").let { Words(it, "workApps takes ${it.joinToString()}") },
         "speech" to setOf("start", "stop", "toggle", "cancel").let { Words(it, "speech takes ${it.joinToString()}; what's heard is in source x = android.speech") },
         "latch" to KeyNames.latches.toSet().let { Words(it, "latch takes ${it.joinToString()}, and optionally once, locked or off") },
+        "privateSpace" to setOf("lock", "unlock", "toggle", "settings", "install", "hide", "show").let { Words(it, "privateSpace takes ${it.joinToString()}") },
         "location" to setOf("request").let { Words(it, "location takes request; where the phone is is in source x = android.location") },
         "steps" to setOf("request").let { Words(it, "steps takes request; the steps are in source x = android.steps") },
         "calendar" to
@@ -385,6 +426,8 @@ internal val ACTION_WORDS =
                     ),
             ),
         "web" to setOf("back", "forward", "reload", "stop").let { Words(it, "web takes ${it.joinToString()}") },
+        // The launcher's SSH server, as its switch in settings › linux › ssh.
+        "ssh" to setOf("on", "off", "toggle").let { Words(it, "ssh takes ${it.joinToString()}; the server's state is in source x = android.ssh") },
         "airpods" to
             Words(
                 AIRPODS_MODES + setOf("next", "request", "connect", "conversation", "oneBud", "earDetection", "adaptiveLevel"),

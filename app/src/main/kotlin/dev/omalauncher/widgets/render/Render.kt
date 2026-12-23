@@ -174,6 +174,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import dev.omalauncher.widgets.lang.textOrNull
@@ -1102,6 +1103,31 @@ private fun handlers(
                 }
             }
     }
+    // Sideways only, so a list inside still scrolls up and down (owl 14): once, as the finger lifts after going far or
+    // fast enough, with "left" for a swipe from right to left, as one turns to the next page.
+    el.handlers["onSwipe"]?.let { a ->
+        m =
+            m.pointerInput(el, p.env) {
+                val tracker = VelocityTracker()
+                var dx = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = {
+                        dx = 0f
+                        tracker.resetTracking()
+                    },
+                    onDragEnd = {
+                        val v = tracker.calculateVelocity().x
+                        val far = abs(dx) > SwipeDistance.toPx()
+                        val fast = abs(v) > SwipeVelocity.toPx() && (v < 0) == (dx < 0)
+                        if (far || fast) a.run(p.env, listOf(Str(if (dx < 0) "left" else "right")))
+                    },
+                ) { change, amount ->
+                    change.consume()
+                    dx += amount
+                    tracker.addPosition(change.uptimeMillis, change.position)
+                }
+            }
+    }
     el.handlers["onTouch"]?.let { a ->
         m =
             m.pointerInput(el, p.env) {
@@ -1168,6 +1194,9 @@ private fun handlers(
     return m
 }
 
+/** How far an onSwipe has to go, or how fast (per second, at the lift), to count. */
+private val SwipeDistance = 56.dp
+private val SwipeVelocity = 400.dp
 private suspend fun PressGestureScope.press(
     presses: MutableInteractionSource,
     at: Offset,

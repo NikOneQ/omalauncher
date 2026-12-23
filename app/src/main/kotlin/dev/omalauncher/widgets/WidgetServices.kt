@@ -4,6 +4,10 @@ import dev.omalauncher.system.clipboardText
 import dev.omalauncher.system.copyText
 import dev.omalauncher.system.registerNotExported
 import dev.omalauncher.system.shareText
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -26,6 +30,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.ImageBitmap
+import dev.omalauncher.AppTweakStore
 import dev.omalauncher.BuildConfig
 import android.os.Process
 import android.net.TrafficStats
@@ -34,6 +39,7 @@ import android.os.UserHandle
 import android.os.UserManager
 import android.util.Log
 import android.widget.Toast
+import dev.omalauncher.MainActivity
 import dev.omalauncher.R
 import dev.omalauncher.system.postNotification
 import dev.omalauncher.Runtime
@@ -67,12 +73,11 @@ import dev.omalauncher.widgets.lang.MAX_TEXT
 import dev.omalauncher.widgets.lang.Lst
 import dev.omalauncher.widgets.lang.Null
 import dev.omalauncher.widgets.lang.Num
-import dev.omalauncher.widgets.lang.Col
-import androidx.compose.ui.graphics.toArgb
 import dev.omalauncher.widgets.lang.Obj
 import dev.omalauncher.widgets.lang.Pins
 import dev.omalauncher.widgets.lang.Str
 import dev.omalauncher.widgets.lang.Value
+import dev.omalauncher.widgets.lang.IntentSpec
 import dev.omalauncher.widgets.lang.WidgetError
 import dev.omalauncher.widgets.lang.bool
 import dev.omalauncher.apps.androidAppKey
@@ -97,12 +102,20 @@ import dev.omalauncher.apps.open
 import dev.omalauncher.apps.recentApps
 import dev.omalauncher.widgets.runtime.battery
 import dev.omalauncher.widgets.runtime.AirPods
+import dev.omalauncher.apps.profileWord
+import dev.omalauncher.theme.drawerLabels
+import dev.omalauncher.theme.iconScale
+import dev.omalauncher.focus.act
+import dev.omalauncher.focus.focusValue
+import dev.omalauncher.focus.usageUpdates
+import dev.omalauncher.focus.usageValue
 import dev.omalauncher.widgets.runtime.Acceleration
 import dev.omalauncher.widgets.runtime.Alarm
+import dev.omalauncher.widgets.runtime.AppIntents
+import dev.omalauncher.widgets.runtime.Location
 import dev.omalauncher.widgets.runtime.Compass
 import dev.omalauncher.widgets.runtime.Media
 import dev.omalauncher.widgets.runtime.Modes
-import dev.omalauncher.widgets.runtime.Motion
 import dev.omalauncher.widgets.runtime.Notifications
 import dev.omalauncher.widgets.runtime.PhoneCalls
 import dev.omalauncher.widgets.runtime.PhoneSms
@@ -112,11 +125,17 @@ import dev.omalauncher.PickActivity
 import dev.omalauncher.graphics.PixelIcons
 import dev.omalauncher.widgets.runtime.Services
 import dev.omalauncher.widgets.runtime.Sim
+import dev.omalauncher.widgets.runtime.SshSource
+import dev.omalauncher.widgets.runtime.Steps
 import dev.omalauncher.widgets.runtime.Streams
 import dev.omalauncher.widgets.runtime.Surroundings
 import dev.omalauncher.widgets.runtime.SystemPanels
 import dev.omalauncher.widgets.runtime.Volume
+import dev.omalauncher.widgets.runtime.WidgetPermissions
 import dev.omalauncher.widgets.runtime.watchFile
+import dev.omalauncher.widgets.runtime.Motion
+import dev.omalauncher.widgets.lang.Col
+import androidx.compose.ui.graphics.toArgb
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -126,6 +145,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -193,6 +213,10 @@ class WidgetServices(
     val calls = PhoneCalls(context, media)
     val sms = PhoneSms(context)
     private val panels = SystemPanels(context)
+    private val location = Location(context)
+    private val steps = Steps(context)
+    /** Lazy: the runtime makes its widget engine before its SSH server, so runtime.ssh is still null while this is built. */
+    private val sshSource by lazy { SshSource(context, runtime.ssh) }
 
     var launcherAction: ((String) -> Unit)? = null
 
@@ -242,6 +266,11 @@ class WidgetServices(
             "drawer" -> drawer()
             "strip" -> strip()
             "modifiers" -> modifiers()
+            "location" -> location.value()
+            "steps" -> steps.value()
+            "usage" -> runtime.focus.usageValue()
+            "focus" -> runtime.focus.focusValue()
+            "ssh" -> sshSource.value()
             else -> throw WidgetError("unknown android source $name")
         }
 
@@ -259,11 +288,11 @@ class WidgetServices(
             "modes" -> modes.updates()
             "sim" -> sim.updates()
             "motion" -> motion.updates()
+            "location" -> location.updates()
+            "steps" -> steps.updates()
             "acceleration" -> acceleration.updates()
             "environment" -> surroundings.updates()
             "compass" -> compass.updates()
-            "steps" -> runtime.steps.updates()
-            "location" -> runtime.location.updates()
             "calendar" -> runtime.calendar.updates()
             "calls" -> calls.updates()
             "sms" -> sms.updates()
@@ -273,6 +302,9 @@ class WidgetServices(
             "recent" -> snapshotFlow { recent() }
             "strip" -> snapshotFlow { strip() }.flowOn(Dispatchers.Default)
             "modifiers" -> snapshotFlow { modifiers() }
+            "usage" -> runtime.focus.usageUpdates()
+            "focus" -> snapshotFlow { runtime.focus.focusValue() }
+            "ssh" -> sshSource.updates()
             "drawer" -> runtime.bootstrap.state.map(::linuxWord).distinctUntilChanged().flatMapLatest { snapshotFlow { drawer() } }
                 .conflate()
                 .transform {
@@ -280,6 +312,8 @@ class WidgetServices(
                     delay(DRAWER_EVERY_MS)
                 }
                 .flowOn(Dispatchers.Default)
+                // What the bar finds besides apps, ranked against them as the bar's text changes.
+                .let { apps -> combine(apps, runtime.search.found(), runtime.search::into) }
             "battery" ->
                 callbackFlow {
                     // The broadcast is sticky: registering delivers the current state at once.
@@ -290,6 +324,20 @@ class WidgetServices(
         }
 
     override fun androidImage(src: String) = media.art(src)
+
+    private val intents = AppIntents(context)
+
+    override fun intent(
+        spec: IntentSpec,
+        failed: (String) -> Unit,
+    ) {
+        intents.send(spec)?.let(failed)
+    }
+
+    /** One receiver per set of actions, however many widgets hear it. */
+    private val heard = HashMap<List<String>, Flow<Value>>()
+
+    override fun broadcasts(actions: List<String>): Flow<Value> = heard.getOrPut(actions) { intents.broadcasts(actions).shareIn(scope, SharingStarted.WhileSubscribed(0, 0)) }
 
     override fun speechUpdates(owner: Any) = runtime.dictation.updates(owner)
 
@@ -303,7 +351,10 @@ class WidgetServices(
     private fun profileKind(user: UserHandle): String? =
         if (user == Process.myUserHandle()) null else profileKind(context.getSystemService(UserManager::class.java).getSerialNumberForUser(user))
 
-    private fun profileKind(profile: Long?): String? = profile?.let { if (runtime.androidApps.cloned(it)) "clone" else "work" }
+    private fun profileKind(profile: Long?): String? {
+        val apps = runtime.androidApps
+        return profile?.let { profileWord(it, apps.cloned(it), apps.isPrivate(it)) }
+    }
 
     private val appsByPackage by derivedStateOf { runtime.androidApps.apps.groupBy { it.component.packageName } }
 
@@ -314,7 +365,8 @@ class WidgetServices(
             when (pkg.substringAfter('@', "")) {
                 "work" -> copies.firstOrNull { it.work }
                 "clone" -> copies.firstOrNull { it.clone }
-                "" -> copies.firstOrNull { it.profile == null } ?: copies.first()
+                "private" -> copies.firstOrNull { it.privateSpace }
+                "" -> copies.firstOrNull { it.profile == null } ?: copies.firstOrNull { !it.privateSpace }
                 else -> null
             } ?: return null
         val key = androidAppKey(app.component, app.profile)
@@ -411,7 +463,7 @@ class WidgetServices(
             hardware +
                 mapOf(
                     "theme" to (runtime.themes.current?.title?.let(::Str) ?: Null),
-                    "apps" to Num(runtime.androidApps.apps.size.toDouble()),
+                    "apps" to Num(runtime.androidApps.apps.count { !it.privateSpace }.toDouble()),
                 ),
         )
     }
@@ -459,13 +511,14 @@ class WidgetServices(
 
     private fun apps(): Value =
         Lst(
-            runtime.androidApps.apps.take(Builtins.MAX_LIST).map { app ->
+            runtime.androidApps.apps.asSequence().filter { !it.privateSpace }.map { AppHit.Android(it) }.filterNot { it.hidden }.take(Builtins.MAX_LIST).map { hit ->
+                val app = hit.app
                 val kind = profileKind(app.profile)
-                val usage = "a:" + app.key
+                val usage = hit.key
                 Obj(
                     mapOf(
                         "key" to Str(app.key),
-                        "name" to Str(app.label),
+                        "name" to Str(hit.label),
                         "package" to Str(app.component.packageName),
                         "component" to Str(app.component.flattenToShortString()),
                         "profile" to (kind?.let(::Str) ?: Null),
@@ -475,7 +528,7 @@ class WidgetServices(
                         "last" to (runtime.usage.last(usage)?.let { Num((it / 1000).toDouble()) } ?: Null),
                     ),
                 )
-            },
+            }.toList(),
         )
 
     private fun agents(): Value {
@@ -494,7 +547,14 @@ class WidgetServices(
             )
         }
         val store = runtime.agents
-        return Obj(mapOf("default" to (store.default?.let(::agent) ?: Null), "installed" to Lst(store.installed.map(::agent))))
+        return Obj(
+            mapOf(
+                "default" to (store.default?.let(::agent) ?: Null),
+                "installed" to Lst(store.installed.map(::agent)),
+                // Their sessions in terminals, as their hooks report them (AgentStatus).
+                "sessions" to runtime.agentStatus.value(),
+            ),
+        )
     }
 
     private fun recent(): Value =
@@ -525,6 +585,7 @@ class WidgetServices(
                 "key" to Str(hit.key),
                 "kind" to Str(hit.kind),
                 "name" to Str(hit.label),
+                "own" to Str(hit.own),
                 "label" to Str(if (dot) context.getString(R.string.home_app_has_notifications, hit.spoken) else hit.spoken),
                 "dot" to bool(dot),
                 "icon" to Str("icon:" + hit.key),
@@ -560,14 +621,32 @@ class WidgetServices(
 
     private fun drawer(): Value {
         val apps = runtime.androidApps
+        val personal = { p: Long? -> p == null || apps.cloned(p) }
         val hits =
             runtime.widgets.apps().sortedBy { it.name.lowercase() }.map { AppHit.Owl(it) } + linuxHits(runtime) +
-                apps.shortcuts.filter { !it.work }.map { AppHit.Shortcut(it) } + apps.apps.filter { !it.work }.map { AppHit.Android(it) } +
-                apps.shortcuts.filter { it.work }.map { AppHit.Shortcut(it) } + apps.apps.filter { it.work }.map { AppHit.Android(it) }
+                apps.shortcuts.filter { personal(it.profile) }.map { AppHit.Shortcut(it) } + apps.apps.filter { personal(it.profile) }.map { AppHit.Android(it, runtime.appWidgets.offers(it)) } +
+                apps.shortcuts.filter { it.work }.map { AppHit.Shortcut(it) } + apps.apps.filter { it.work }.map { AppHit.Android(it, runtime.appWidgets.offers(it)) } +
+                apps.shortcuts.filter { it.privateSpace }.map { AppHit.Shortcut(it) } + apps.apps.filter { it.privateSpace }.map { AppHit.Android(it, runtime.appWidgets.offers(it)) }
+        // Focus mode hides the apps the profile on leaves out, from the drawer and its search alike, hidden ones too.
+        val focus = runtime.focus.active?.profile
+        val (hidden, shown) = hits.filter { runtime.focus.allows(it, focus) }.partition { it.hidden }
         val voice = runtime.voice.canTalk
-        val list = hits.take(Builtins.MAX_LIST).map { appValue(it, voice) }
         val work = if (apps.workProfiles.isEmpty()) Null else Obj(mapOf("paused" to bool(apps.workProfiles.any { apps.paused(it) })))
-        return Obj(mapOf("apps" to Lst(list), "linux" to Str(linuxWord(runtime.bootstrap.state.value)), "monochrome" to bool(LauncherStyle.monochromeIcons), "work" to work, "updates" to Num((runtime.updates.pending?.count ?: 0).toDouble())))
+        val space = apps.privateSpace?.let { Obj(mapOf("locked" to bool(it.locked), "hidden" to bool(it.hidden), "settings" to bool(apps.privateSettings))) } ?: Null
+        return Obj(
+            mapOf(
+                "apps" to Lst(shown.take(Builtins.MAX_LIST).map { appValue(it, voice) }),
+                "hidden" to Lst(hidden.take(Builtins.MAX_LIST).map { appValue(it, voice) }),
+                "findHidden" to bool(AppTweakStore.current.findHidden),
+                "linux" to Str(linuxWord(runtime.bootstrap.state.value)),
+                "monochrome" to bool(LauncherStyle.monochromeIcons),
+                "work" to work,
+                "private" to space,
+                "updates" to Num((runtime.updates.pending?.count ?: 0).toDouble()),
+                "labels" to bool(LauncherStyle.drawerLabels),
+                "iconSize" to Num(LauncherStyle.iconScale.toDouble()),
+            ),
+        )
     }
 
     /** Android sends no broadcast when the battery's current changes, and phones disagree on its units and sign. */
@@ -620,8 +699,8 @@ class WidgetServices(
             "typeText" -> return runtime.keyboard.run { flush(); type(arg) }
             "latch" -> return runtime.keyboard.latch(arg, args.getOrNull(1).textOrNull())
             "pickImages" -> return runtime.keyboard.pickImages()
-            "location" -> return runtime.location.request()
-            "steps" -> return runtime.steps.request()
+            "location" -> return WidgetPermissions.request(context, "location")
+            "steps" -> return WidgetPermissions.request(context, "steps")
             "calendar" ->
                 return when {
                     arg == "request" -> runtime.calendar.request()
@@ -688,6 +767,11 @@ class WidgetServices(
             "ask" -> ask(arg, args.getOrNull(1).textOrNull())
             "appAction" -> args.getOrNull(1).textOrNull()?.let { appAction(arg, it) }
             "workApps" -> workApps(arg)
+            "privateSpace" -> privateSpace(arg)
+            "permission" -> WidgetPermissions.request(context, arg)
+            "focus" -> runtime.focus.act(arg, args.getOrNull(1))
+            // The server settings › linux › ssh switches; turning it on without Linux up opens settings › linux.
+            "ssh" -> sshSource.act(arg) { launcherAction?.invoke("linux") ?: runtime.openSettings(SettingsPage.Linux) }
         }
         scope.launch {
             delay(500)
@@ -935,7 +1019,7 @@ class WidgetServices(
         val apps = runtime.androidApps
         val app = apps.apps.firstOrNull { it.key == arg } ?: apps.apps.firstOrNull { it.component.packageName == arg && it.profile == null }
         if (app != null) {
-            runtime.usage.record("a:" + app.key)
+            if (!app.privateSpace) runtime.usage.record("a:" + app.key)
             apps.open(app)
             return
         }
@@ -943,7 +1027,9 @@ class WidgetServices(
     }
 
     private fun openApp(key: String) {
+        if (runtime.search.open(key)) return
         offered[key]?.let { (menu, s) -> return menu.open(s) }
+        if (runtime.agentStatus.open(key)) return
         val hit = hitOf(key) ?: return
         appHandlers?.launch?.invoke(hit) ?: hit.open(runtime)
     }
@@ -964,6 +1050,7 @@ class WidgetServices(
         when (state) {
             LinuxState.Installed -> "installed"
             is LinuxState.Installing -> "installing"
+            LinuxState.Off -> "off"
             else -> "missing"
         }
 
@@ -985,6 +1072,24 @@ class WidgetServices(
         )
     }
 
+    /**
+     * privateSpace("lock"), "unlock" or "toggle": the drawer's lock for the private space (unlocking asks for its PIN);
+     * "settings" Android's private space settings (16 on), "install" the app store installing into it while it's
+     * unlocked, "hide" and "show" whether the drawer hides it while it's locked (before 16).
+     */
+    private fun privateSpace(word: String) {
+        val apps = runtime.androidApps
+        val space = apps.privateSpace ?: return
+        when (word) {
+            "lock" -> apps.lockPrivate(true)
+            "unlock" -> apps.lockPrivate(false)
+            "toggle" -> apps.lockPrivate(!space.locked)
+            "settings" -> apps.openPrivateSettings()
+            "install" -> apps.installPrivate()
+            "hide" -> apps.hidePrivate(true)
+            "show" -> apps.hidePrivate(false)
+        }
+    }
     private fun ask(
         prompt: String,
         bin: String?,

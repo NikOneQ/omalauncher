@@ -35,6 +35,7 @@ import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.TextSize
+import dev.omalauncher.theme.iconScale
 import dev.omalauncher.apps.ShortcutMenu
 import dev.omalauncher.apps.initials
 
@@ -90,7 +91,7 @@ internal fun ShortcutRows(
 
 @Composable
 private fun ShortcutIcon(s: OfferedShortcut) {
-    val size = 24.dp
+    val size = 24.dp * LauncherStyle.iconScale
     val mono = LauncherStyle.monochromeIcons
     val bmp = if (mono) s.mask else s.icon
     when {

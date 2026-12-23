@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_page_backgrounds">پس‌زمینه صفحه‌ها</string>
+    <string name="style_page_backgrounds_fade">محو</string>
+    <string name="style_page_backgrounds_slide">لغزش</string>
+    <string name="page_background_title">پس‌زمینهٔ صفحه</string>
+    <string name="page_background_like_all">مثل همهٔ صفحه‌ها</string>
+    <string name="pages_background">پس‌زمینه</string>
+</resources>

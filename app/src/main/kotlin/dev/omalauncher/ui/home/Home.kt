@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableIntStateOf
 import android.app.WallpaperManager
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -19,13 +20,14 @@ import dev.omalauncher.ScreenAgent
 import dev.omalauncher.widgets.FACE_PAGE
 import dev.omalauncher.widgets.isFacePage
 import dev.omalauncher.widgets.lang.OwlKind
+import dev.omalauncher.widgets.AndroidWidget
 import dev.omalauncher.widgets.Folder
 import dev.omalauncher.widgets.HomeItem
-import dev.omalauncher.widgets.Screen
 import dev.omalauncher.widgets.Shortcut
 import dev.omalauncher.widgets.WidgetItem
 import dev.omalauncher.widgets.WidgetSpec
 import dev.omalauncher.widgets.app
+import dev.omalauncher.widgets.Screen
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -49,6 +51,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.layout.padding
@@ -89,6 +92,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.res.stringResource
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
+import dev.omalauncher.theme.GestureAction
 import dev.omalauncher.linux.LinuxState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.text.BasicText
@@ -116,6 +120,13 @@ import dev.omalauncher.ui.frame
 import dev.omalauncher.ui.passesKeys
 import dev.omalauncher.SettingsPage
 import dev.omalauncher.ui.keyActivated
+import dev.omalauncher.ui.AppWidgetTile
+import dev.omalauncher.ui.WidgetPick
+import dev.omalauncher.ui.appHitOf
+import dev.omalauncher.ui.homeGestures
+import dev.omalauncher.ui.perform
+import dev.omalauncher.ui.performOnHome
+import dev.omalauncher.ui.restoreAndroidWidget
 import dev.omalauncher.apps.shortcutMenu
 
 @Composable
@@ -181,12 +192,15 @@ fun HomeScreen(
                 // "themes" from before the screen was style; widgets still send it.
                 "style", "themes" -> state.show(SettingsPage.Style)
                 "agents" -> state.show(SettingsPage.Agents)
+                "jobs" -> state.show(SettingsPage.Jobs)
                 "store" -> state.show(SettingsPage.Store)
                 "store:apps" -> state.show(SettingsPage.AppStore)
                 "linux" -> state.show(SettingsPage.Linux)
+                "ssh" -> state.show(SettingsPage.Ssh)
+                "focus" -> state.show(SettingsPage.Focus)
                 "drawer" -> state.open()
                 "settings" -> state.show()
-                "lock" -> if (runtime.gestures.canLock && !ScreenAgent.lock()) state.show(SettingsPage.Permissions)
+                "lock" -> runtime.perform(GestureAction.Lock, state)
                 else ->
                     action.removePrefix("page:").takeIf { it != action }?.toIntOrNull()?.let {
                         state.close()
@@ -253,6 +267,7 @@ fun HomeScreen(
         state.barShift = { barShift(fullSlots, pager.currentPage + pager.currentPageOffsetFraction) }
         onDispose {}
     }
+    PublishPageBackgrounds(runtime, state, screen, slots, pager)
     // Android passes the wallpaper offsets on to our live wallpaper.
     val view = LocalView.current
     DisposableEffect(engine, view) {
@@ -293,6 +308,7 @@ fun HomeScreen(
         when (item) {
             is WidgetItem -> engine.removeWidget(item.spec)
             is Shortcut, is Folder -> engine.shortcuts.remove(item.key)
+            is AndroidWidget -> engine.androidWidgets.remove(item.key)
         }
         engine.layout.remove(item.key)
     }
@@ -352,6 +368,7 @@ fun HomeScreen(
     Column(
         Modifier
             .fillMaxSize()
+            .homeGestures(runtime, state, enabled = !terminals.typing && state.editing == null && arrange.folder == null && !terminals.locked)
             .homeSwipe(runtime, state, enabled = !terminals.typing && state.editing == null && arrange.folder == null && !terminals.locked)
             .graphicsLayer {
                 val keys = if (extraKeys) terminals.extraKeysHeight.takeIf { it > 0f } ?: ExtraKeysHeight.toPx() else 0f
@@ -393,8 +410,6 @@ fun HomeScreen(
                 )
             }
         val recognizer = rememberRecognizer()
-        val doubleTapChoice = runtime.gestures.doubleTap
-        val doubleTap = remember(runtime, state, doubleTapChoice) { runtime.doubleTapAction(state) { state.show(SettingsPage.Gestures) } }
         LeftToRight {
         HomeGrid(
             pager = pager,
@@ -404,6 +419,7 @@ fun HomeScreen(
             itemsOn = engine::itemsOn,
             layout = engine.layout,
             arrange = arrange,
+            backdropOf = rememberPageBackdrops(runtime, state),
             modifier =
                 Modifier
                     .weight(1f)
@@ -447,6 +463,31 @@ fun HomeScreen(
                     EditBar {
                         val spec = if (item is WidgetItem) item.spec else (item as? Shortcut)?.owl?.let(engine.specs::app)
                         if (spec != null) EditAction(stringResource(R.string.home_edit)) { edit(spec) }
+                        // A pinned app's name, as its menu in the drawer renames it: everywhere.
+                        appHitOf(runtime, item)?.let { hit ->
+                            EditAction(stringResource(R.string.app_tweaks_rename)) {
+                                state.editing = null
+                                state.renaming = hit
+                            }
+                        }
+                        // A pinned app's own widgets, as its menu in the drawer offers them.
+                        if (app != null && runtime.appWidgets.offers(app)) {
+                            EditAction(stringResource(R.string.fork_home_widgets)) {
+                                state.editing = null
+                                state.pickingWidget = WidgetPick(app.component.packageName)
+                            }
+                        }
+                        // An Android widget whose app lets its settings be changed after it's on home.
+                        if (item is AndroidWidget) {
+                            val activity = LocalActivity.current
+                            val info = remember(item.id) { runtime.appWidgets.info(item.id) }
+                            if (activity != null && info != null && runtime.appWidgets.reconfigurable(info)) {
+                                EditAction(stringResource(R.string.fork_home_widget_settings)) {
+                                    state.editing = null
+                                    runtime.appWidgets.configure(activity, item.id, requestCode = 0)
+                                }
+                            }
+                        }
                         if (spec != null && recognizer.value && runtime.voice.voiceAgents.isNotEmpty()) VoiceEditAction { editByVoice(spec) }
                         if (spec != null && !engine.isAgentWidget(spec)) {
                             EditAction(stringResource(R.string.home_share)) {
@@ -464,8 +505,11 @@ fun HomeScreen(
             turned = turned,
             side = side,
             per = per,
-            onLongPressEmpty = { state.homeMenuOpen = true },
-            onDoubleTap = doubleTap,
+            onLongPressEmpty = { page ->
+                state.homeMenuPage = page
+                state.homeMenuOpen = true
+            },
+            onDoubleTap = { runtime.performOnHome(HomeGesture.DoubleTap, state) }.takeIf { runtime.gestures[HomeGesture.DoubleTap] != GestureAction.None },
             feed = { page ->
                 val agent = runtime.agents.default?.name
                 LauncherDirection {
@@ -646,9 +690,12 @@ private fun HomeTile(
     turned: Boolean,
     linuxState: LinuxPhase,
 ) {
+    // An app focus mode leaves out leaves its cell empty while the profile is on.
+    if (item is Shortcut && !runtime.focus.allows(item)) return
     val engine = runtime.widgets
     val terminals = runtime.terminals
     val density = LocalDensity.current
+    val context = LocalContext.current
     val open: () -> Unit =
         when (item) {
             is WidgetItem -> { -> engine.tap(item.spec) }
@@ -657,6 +704,9 @@ private fun HomeTile(
                 runtime.open(item)
             }
             is Folder -> { -> arrange.folder = item.key }
+            // The widget's app takes its touches itself; there's nothing for the tile to open. One restored from a
+            // backup and not bound here yet is added again, in its cell.
+            is AndroidWidget -> { -> restoreAndroidWidget(context, runtime, item) }
         }
     var keyed by remember(item.key) { mutableStateOf(false) }
     val dot by remember(item, runtime) {
@@ -664,7 +714,7 @@ private fun HomeTile(
             when (item) {
                 is Shortcut -> runtime.hasDot(item)
                 is Folder -> item.apps.any(runtime::hasDot)
-                is WidgetItem -> false
+                is WidgetItem, is AndroidWidget -> false
             }
         }
     }
@@ -682,6 +732,7 @@ private fun HomeTile(
                 cells = (if (item.isFace) engine.layout.grid else engine.layout.cell(item.key)?.let { it.w to it.h })?.let { (w, h) -> if (turned) h to w else w to h },
                 focused = highlighted || (typing && !item.isFace),
                 keyboard = if (typing && item.isFace) terminals.cut else 0f,
+                look = engine.home.look(item.key),
                 modifier =
                     if (typing && item.isFace) {
                         tile.onGloballyPositioned { terminals.tile = it.boundsInWindow().translate(0f, terminals.lift) }
@@ -713,6 +764,7 @@ private fun HomeTile(
                 clone = runtime.androidApps.cloned(item.profile),
                 dot = dot,
             )
+        is AndroidWidget -> AppWidgetTile(item, runtime.appWidgets, highlighted, tile, onRestore = open)
         is Folder ->
             FolderTile(
                 folder = item,
@@ -731,7 +783,8 @@ enum class LinuxPhase {
     Installing,
     Installed,
 
-    Stopped,
+    /** Installed and shut down ([LinuxState.Off]). */
+    Off,
 
     Absent,
 }
@@ -741,10 +794,8 @@ fun linuxPhase(runtime: Runtime): LinuxPhase {
     val bootstrap = runtime.bootstrap
     val phases = remember(bootstrap) { bootstrap.state.phases() }
     val initial = remember(bootstrap) { linuxPhase(bootstrap.state.value) }
-    return phases.collectAsState(initial).value.stopped(runtime.linuxStopped)
+    return phases.collectAsState(initial).value
 }
-
-internal fun LinuxPhase.stopped(stopped: Boolean) = if (stopped && this == LinuxPhase.Installed) LinuxPhase.Stopped else this
 
 internal fun Flow<LinuxState>.phases(): Flow<LinuxPhase> = map(::linuxPhase).distinctUntilChanged()
 
@@ -753,5 +804,6 @@ private fun linuxPhase(state: LinuxState) =
         LinuxState.Checking -> LinuxPhase.Checking
         is LinuxState.Installing -> LinuxPhase.Installing
         LinuxState.Installed -> LinuxPhase.Installed
+        LinuxState.Off -> LinuxPhase.Off
         LinuxState.NotInstalled, is LinuxState.Failed, LinuxState.Removing -> LinuxPhase.Absent
     }

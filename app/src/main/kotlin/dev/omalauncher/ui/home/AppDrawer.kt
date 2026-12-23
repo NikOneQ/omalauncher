@@ -59,14 +59,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.ColorFilter
 import dev.omalauncher.apps.AndroidApp
 import dev.omalauncher.apps.AndroidShortcut
+import dev.omalauncher.AppTweakStore
 import dev.omalauncher.Runtime
+import dev.omalauncher.apps.spokenLabel
 import dev.omalauncher.linux.LinuxApp
 import dev.omalauncher.widgets.lang.STORE_APP
 import dev.omalauncher.widgets.WidgetSpec
 import dev.omalauncher.widgets.runtime.NotificationDots
 import dev.omalauncher.ui.ClearTextButton
 import dev.omalauncher.ui.EdgeGap
-import dev.omalauncher.ui.HomeGap
 import dev.omalauncher.ui.Icons
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.Mono
@@ -74,6 +75,8 @@ import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.linux.AppRemoval
 import dev.omalauncher.ui.leavesUpDown
+import dev.omalauncher.theme.iconScale
+import dev.omalauncher.ui.HomeGap
 
 val RecentStripHeight = 56.dp
 

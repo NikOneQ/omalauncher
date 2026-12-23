@@ -17,6 +17,10 @@ class Proot(
     private val context: Context,
 ) {
     private val nativeDir = File(context.applicationInfo.nativeLibraryDir)
+
+    /** proot's loader: the executable every guest process runs as, as /proc/<pid>/exe tells. */
+    val loader: String = File(nativeDir, "libproot-loader.so").path
+
     val filesDir: File = context.filesDir
     val rootfs = File(filesDir, "arch")
     val tmpDir = File(filesDir, "tmp")
@@ -69,6 +73,9 @@ class Proot(
             "$GUEST_HOME/.config/omalauncher/widgets" to LauncherData.widgetsDir(context),
             "$GUEST_HOME/.config/omalauncher/style" to LauncherData.styleDir(context),
             "$GUEST_HOME/.config/omalauncher/home" to LauncherData.homeDir(context),
+            "$GUEST_HOME/.config/omalauncher/apps" to LauncherData.appsDir(context),
+            "$GUEST_HOME/.config/omalauncher/focus" to LauncherData.focusDir(context),
+            "$GUEST_HOME/.config/omalauncher/jobs" to LauncherData.jobsDir(context),
             "$GUEST_HOME/.config/omarchy/themes" to LauncherData.userThemesDir(context),
             "$GUEST_HOME/.config/omarchy/backgrounds" to LauncherData.userBackgroundsDir(context),
         )
@@ -183,8 +190,8 @@ class Proot(
     private fun command(
         script: String,
         keepChildren: Boolean,
-    ): List<String> {
-        return listOf(File(nativeDir, "libproot.so").path) +
+    ): List<String> =
+        listOf(File(nativeDir, "libproot.so").path) +
             (if (keepChildren) emptyList() else listOf("--kill-on-exit")) +
             listOf("--link2symlink", "-0", "-r", rootfs.path) +
             procShim.binds.flatMap { (guest, host) -> listOf("-b", "${host.path}:$guest") } +
@@ -195,9 +202,14 @@ class Proot(
                 "-b", "/sys/devices/system/cpu",
             ) + (if (cjkFont.isFile) listOf("-b", "${cjkFont.path}:$GUEST_CJK_FONT") else emptyList()) +
             binds.flatMap { (guest, host) -> listOf("-b", "${host.path}:$guest") } +
+            listOf("-w", GUEST_HOME, "/usr/bin/env", "-i") + guestEnvironment() + listOf("/bin/sh", "-c", script)
+
+    /**
+     * Every guest command's environment, as NAME=value. sshd hands it on to SSH sessions ([sshdConfig]), which
+     * otherwise start with sshd's own few variables.
+     */
+    fun guestEnvironment(): List<String> =
             listOf(
-                "-w", GUEST_HOME,
-                "/usr/bin/env", "-i",
                 "HOME=$GUEST_HOME",
                 "USER=root",
                 "LANG=C.UTF-8",
@@ -215,7 +227,8 @@ class Proot(
                 "EDITOR=$EDIT_COMMAND",
                 "VISUAL=$EDIT_COMMAND",
                 "XDG_RUNTIME_DIR=$GUEST_RUNTIME_DIR",
-                "DBUS_SESSION_BUS_ADDRESS=${SessionBus.ADDRESS}",
+                // The session bus NotificationServer runs; apps reach the launcher's notifications through it.
+                "DBUS_SESSION_BUS_ADDRESS=unix:path=$GUEST_RUNTIME_DIR/bus",
                 "WAYLAND_DISPLAY=${waylandSocket.name}",
                 "XDG_SESSION_TYPE=wayland",
                 "GDK_BACKEND=wayland",
@@ -224,9 +237,7 @@ class Proot(
                 "SDL_VIDEODRIVER=wayland",
             ) + graphicsEnv +
             // Only once the library is there: the dynamic linker complains on every start about one it can't find.
-            (if (cpuPinning && fastLane.isFile) listOf("LD_PRELOAD=$FAST_LANE") else emptyList()) +
-            listOf("/bin/sh", "-c", script)
-    }
+            (if (cpuPinning && fastLane.isFile) listOf("LD_PRELOAD=$FAST_LANE") else emptyList())
 
     /**
      * Kills every proot we started and every guest process: before the rootfs
@@ -237,7 +248,6 @@ class Proot(
      */
     fun killAll() {
         val proot = File(nativeDir, "libproot.so").path
-        val loader = File(nativeDir, "libproot-loader.so").path
         for (dir in File("/proc").listFiles().orEmpty()) {
             val pid = dir.name.toIntOrNull() ?: continue
             val argv0 = runCatching { File(dir, "cmdline").readBytes().takeWhile { it != 0.toByte() }.toByteArray().decodeToString() }.getOrNull()
@@ -262,7 +272,7 @@ class Proot(
         return ProcessBuilder(command(script, keepChildren)).apply {
             environment().apply {
                 clear()
-                put("PROOT_LOADER", File(nativeDir, "libproot-loader.so").path)
+                put("PROOT_LOADER", loader)
                 put("PROOT_TMP_DIR", tmpDir.path)
                 put("LD_LIBRARY_PATH", nativeDir.path)
                 // The real path: proot compares it with the ones it resolved, and /data/user/0 is a symlink.

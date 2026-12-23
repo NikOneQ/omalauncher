@@ -1,13 +1,16 @@
 package dev.omalauncher.apps
 
 import dev.omalauncher.anim.LaunchAnimations
+import android.app.ActivityOptions
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.IntentSender
 import android.content.pm.ApplicationInfo
 import android.content.pm.LauncherApps
 import android.content.pm.LauncherApps.ShortcutQuery
+import android.content.pm.LauncherUserInfo
 import android.content.pm.ShortcutInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -17,6 +20,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Process
@@ -37,8 +41,12 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
+import dev.omalauncher.graphics.IconLook
+import dev.omalauncher.graphics.IconPackStore
 import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.graphics.finishIcon
 import dev.omalauncher.graphics.iconMask
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -57,13 +65,15 @@ data class AndroidApp(
     /** Android can't uninstall a preinstalled app that wasn't updated in place, only disable it. */
     val system: Boolean = false,
     val clone: Boolean = false,
+    /** [user] is the private space: listed only while it's unlocked, on the drawer's private tab, and never on home or in usage. */
+    val privateSpace: Boolean = false,
 ) {
     /** Stable across restarts and unique across profiles; icons, usage and pinned apps go by it. */
     val key get() = androidAppKey(component, profile)
 
-    val spoken get() = spokenLabel(label, profile, clone)
+    val spoken get() = spokenLabel(label, profile, clone, privateSpace)
 
-    val work get() = profile != null && !clone
+    val work get() = profile != null && !clone && !privateSpace
 }
 
 /** Worded as Android's own badged labels. */
@@ -71,9 +81,11 @@ fun spokenLabel(
     label: String,
     profile: Long?,
     clone: Boolean = false,
+    privateSpace: Boolean = false,
 ) = when {
     profile == null -> label
     clone -> "Clone $label"
+    privateSpace -> "Private $label"
     else -> "Work $label"
 }
 
@@ -95,12 +107,14 @@ data class AndroidShortcut(
     val user: UserHandle,
     val profile: Long? = null,
     val clone: Boolean = false,
+    /** As in [AndroidApp.privateSpace]. */
+    val privateSpace: Boolean = false,
 ) {
     val key get() = androidShortcutKey(ref, profile)
 
-    val spoken get() = spokenLabel(label, profile, clone)
+    val spoken get() = spokenLabel(label, profile, clone, privateSpace)
 
-    val work get() = profile != null && !clone
+    val work get() = profile != null && !clone && !privateSpace
 }
 
 /**
@@ -156,9 +170,38 @@ fun pinnedIds(
     id: String,
 ) = (pinned + id).distinct()
 
-/** Private space stays hidden: listing it takes ACCESS_HIDDEN_PROFILES. */
+/**
+ * The private space (Android 15 on), a profile Android shows only to the default home app holding
+ * ACCESS_HIDDEN_PROFILES. [locked] while Android keeps it shut: then none of its apps are listed, so nothing finds
+ * them, search included, as Android asks of launchers. [hidden] while the user chose to hide it as it locks, here
+ * (Android 15) or in Android's private space settings (16 on): the drawer then shows no tab for it, and only typing
+ * "private" offers to unlock it.
+ */
+data class PrivateSpace(
+    /** As in [AndroidApp.profile]. */
+    val profile: Long,
+    val locked: Boolean,
+    val hidden: Boolean,
+)
+
+/** Android lets a launcher read its own setting for this only from 16 on. */
+fun hidesWhileLocked(
+    sdk: Int,
+    own: Boolean,
+    android: Boolean?,
+) = if (sdk >= 36) android == true else own
+
+/**
+ * The phone's launchable apps, loaded once per process and kept current through
+ * LauncherApps callbacks, so the drawer never waits on PackageManager.
+ * Labels arrive first; icons fill in behind them. Apps in a work profile are listed beside the
+ * owner's with a briefcase on their icons, apps in a clone profile with the clone mark stock
+ * launchers use, and apps in the private space with a lock, only while it's unlocked.
+ */
 class AndroidAppCatalog(
     private val context: Context,
+    /** The icons an icon pack draws in place of the apps' own; see [IconPackStore]. */
+    private val iconPacks: IconPackStore,
 ) {
     val apps = mutableStateListOf<AndroidApp>()
 
@@ -174,6 +217,12 @@ class AndroidAppCatalog(
     val labels by derivedStateOf { apps.associate { it.key to it.label } + shortcuts.associate { it.key to it.label } }
 
     internal val byKey by derivedStateOf { apps.associateBy { it.key } }
+
+    /**
+     * Asked before an app or shortcut opens, with its package and what opens it: true when it handled the launch
+     * itself, as focus mode and app timers do with their time's-up screen ([dev.omalauncher.focus.Focus]).
+     */
+    var gate: ((pkg: String, open: () -> Unit) -> Boolean)? = null
 
     /**
      * Apps that let you pick another icon (Duolingo, X) do it by switching to another launcher activity, and an update
@@ -200,8 +249,21 @@ class AndroidAppCatalog(
     var workProfiles by mutableStateOf(emptySet<Long>())
         private set
 
+    /** The private space, while there's one and Android lets this launcher see it (the default home app, Android 15 on); else null. */
+    var privateSpace by mutableStateOf<PrivateSpace?>(null)
+        private set
+
+    /** Whether [profile] (as in [AndroidApp.profile]) is the private space's, locked or not. */
+    fun isPrivate(profile: Long?) = profile != null && profile == privateSpace?.profile
+
+    /** Whether [user] is the private space. */
+    fun isPrivate(user: UserHandle) = user != Process.myUserHandle() && isPrivate(userManager.getSerialNumberForUser(user))
+
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
     private val userManager = context.getSystemService(UserManager::class.java)
+
+    /** The launcher's own choice to hide the private space while it's locked, for Android 15, where it can't read Android's. */
+    private val privatePrefs = context.getSharedPreferences("private_space", Context.MODE_PRIVATE)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -216,23 +278,24 @@ class AndroidAppCatalog(
     var listed by mutableStateOf(false)
         private set
 
-    var iconPack: String? = null
-        set(value) {
-            if (field == value) return
-            field = value
-            if (started) reload()
-        }
+    /** How icons are drawn (style.toml's [icons]): set before [start], and through [restyle] after. */
+    @Volatile
+    var look = IconLook(px = (52 * context.resources.displayMetrics.density).toInt().coerceAtLeast(48))
 
-    private var pack: IconPack? = null
-    private var packRead: String? = null
-    private var started = false
+    /** Icons drawn in an earlier [look], drawn again by the next [reload] and kept on show until then. */
+    private val stale = HashSet<String>()
 
-    private val drawnWith = HashMap<String, String?>()
+    /** Draws every icon again in [look], an icon pack or tint picked in style.toml among them. */
+    fun restyle(look: IconLook) {
+        if (look == this.look) return
+        this.look = look
+        stale += icons.keys
+        reload()
+    }
 
     private class Landed(
         val icon: ImageBitmap,
         val mask: ImageBitmap,
-        val drawn: () -> Unit,
     )
 
     private val landing =
@@ -243,18 +306,14 @@ class AndroidAppCatalog(
                     masks[key] = l.mask
                 }
             }
-            batch.values.forEach { it.drawn() }
         }
 
-    private val iconPx = (52 * context.resources.displayMetrics.density).toInt().coerceAtLeast(48)
-
     fun start() {
-        started = true
         launcherApps.registerCallback(
             object : LauncherApps.Callback() {
-                override fun onPackageAdded(packageName: String, user: UserHandle) = reload(evict = packageName)
+                override fun onPackageAdded(packageName: String, user: UserHandle) = reload()
 
-                override fun onPackageRemoved(packageName: String, user: UserHandle) = reload(evict = packageName)
+                override fun onPackageRemoved(packageName: String, user: UserHandle) = reload()
 
                 override fun onPackageChanged(packageName: String, user: UserHandle) = reload(evict = packageName)
 
@@ -270,9 +329,13 @@ class AndroidAppCatalog(
                 ) {
                     if (shortcuts.any { it.isPinned } || this@AndroidAppCatalog.shortcuts.any { it.ref.packageName == packageName && it.user == user }) reloadShortcuts(packageName, user)
                 }
+
+                // Android 16 on: hiding the private space while it's locked was turned on or off in its settings.
+                override fun onUserConfigChanged(info: LauncherUserInfo) = reload()
             },
         )
-        // The package callback doesn't tell of a work profile added, removed, paused or resumed, or the phone's language changing.
+        // The package callback doesn't tell of a work profile or the private space added, removed, paused or locked,
+        // resumed or unlocked, or the phone's language changing.
         val changed =
             IntentFilter().apply {
                 addAction(Intent.ACTION_LOCALE_CHANGED)
@@ -311,6 +374,14 @@ class AndroidAppCatalog(
         user: UserHandle,
     ) {
         if (resume(user)) return
+        if (gate?.invoke(component.packageName) { start(component, user) } == true) return
+        start(component, user)
+    }
+
+    private fun start(
+        component: ComponentName,
+        user: UserHandle,
+    ) {
         runCatching {
             if (user == Process.myUserHandle()) {
                 // As Launcher3 does for its own profile. Omalauncher+: opened with animations.style's animation
@@ -351,6 +422,14 @@ class AndroidAppCatalog(
         user: UserHandle,
     ) {
         if (resume(user)) return
+        if (gate?.invoke(ref.packageName) { start(ref, user) } == true) return
+        start(ref, user)
+    }
+
+    private fun start(
+        ref: ShortcutRef,
+        user: UserHandle,
+    ) {
         val options = openAnimation.options(LauncherStyle.appAnimation)
         runCatching { launcherApps.startShortcut(ref.packageName, ref.id, null, options, user) }
             .onFailure { Log.w(TAG, "cannot open shortcut $ref in $user", it) }
@@ -366,13 +445,15 @@ class AndroidAppCatalog(
 
     fun accept(request: LauncherApps.PinItemRequest): AndroidShortcut? {
         val info = request.shortcutInfo ?: return null
+        // Home shows whatever's on it while the private space is locked: its apps' shortcuts stay off it.
+        if (isPrivate(info.userHandle)) return null
         // Throws if it was accepted already.
         val pinned = runCatching { request.isValid && request.accept() }.onFailure { Log.w(TAG, "cannot pin ${info.id} of ${info.`package`}", it) }.getOrDefault(false)
         if (!pinned) return null
         reload()
         val user = info.userHandle
         val profile = serialOf(user)
-        return AndroidShortcut(shortcutLabel(info), ShortcutRef(info.`package`, info.id), user, profile, cloned(profile))
+        return AndroidShortcut(shortcutLabel(info), ShortcutRef(info.`package`, info.id), user, profile, cloned(profile), isPrivate(profile))
     }
 
     @WorkerThread
@@ -392,7 +473,7 @@ class AndroidAppCatalog(
         val density = context.resources.displayMetrics.densityDpi
         return offeredOrder(infos, { it.isDynamic }, { it.rank }).map { info ->
             val icon =
-                runCatching { launcherApps.getShortcutIconDrawable(info, density)?.let { render(it, app.profile, app.clone) } }
+                runCatching { launcherApps.getShortcutIconDrawable(info, density)?.let { render(it, markOf(app.profile)) } }
                     .onFailure { Log.w(TAG, "cannot load the icon of ${info.id}", it) }
                     .getOrNull()
             OfferedShortcut(shortcutLabel(info), ShortcutRef(info.`package`, info.id), app.user, icon?.first, icon?.second)
@@ -405,6 +486,7 @@ class AndroidAppCatalog(
         shortcut: OfferedShortcut,
         onPinned: (AndroidShortcut) -> Unit,
     ) {
+        if (isPrivate(shortcut.user)) return
         scope.launch {
             val pinned =
                 withContext(Dispatchers.IO) {
@@ -417,7 +499,7 @@ class AndroidAppCatalog(
                 }
             if (pinned.isFailure) return@launch
             val profile = serialOf(shortcut.user)
-            onPinned(AndroidShortcut(shortcut.label, shortcut.ref, shortcut.user, profile, cloned(profile)))
+            onPinned(AndroidShortcut(shortcut.label, shortcut.ref, shortcut.user, profile, cloned(profile), isPrivate(profile)))
         }
     }
 
@@ -439,7 +521,7 @@ class AndroidAppCatalog(
     fun iconOf(info: ShortcutInfo): ImageBitmap? =
         runCatching {
             val profile = serialOf(info.userHandle)
-            launcherApps.getShortcutIconDrawable(info, context.resources.displayMetrics.densityDpi)?.let { render(it, profile, cloned(profile)).first }
+            launcherApps.getShortcutIconDrawable(info, context.resources.displayMetrics.densityDpi)?.let { render(it, markOf(profile)).first }
         }.onFailure { Log.w(TAG, "cannot load the icon of ${info.id}", it) }
             .getOrNull()
 
@@ -461,6 +543,49 @@ class AndroidAppCatalog(
             runCatching { userManager.requestQuietModeEnabled(pause, user) }
                 .onFailure { Log.w(TAG, "cannot ${if (pause) "pause" else "resume"} profile $profile", it) }
         }
+    }
+
+    /**
+     * Locks the private space or unlocks it, as stock launchers' lock button does; unlocking asks for its PIN or
+     * fingerprint. The system only lets the default launcher. Locking stops its apps, and they leave the list.
+     */
+    fun lockPrivate(lock: Boolean) {
+        val user = privateSpace?.let { userManager.getUserForSerialNumber(it.profile) } ?: return
+        runCatching { userManager.requestQuietModeEnabled(lock, user) }
+            .onFailure { Log.w(TAG, "cannot ${if (lock) "lock" else "unlock"} the private space", it) }
+    }
+
+    /** Hides the private space while it's locked, or shows it then too; from Android 16 on its own setting decides instead. */
+    fun hidePrivate(hide: Boolean) {
+        privatePrefs.edit().putBoolean(HIDE_PRIVATE, hide).apply()
+        reload()
+    }
+
+    /** Whether Android's private space settings can be opened from here: from Android 16 on. */
+    val privateSettings get() = Build.VERSION.SDK_INT >= 36
+
+    /** Android's private space settings: its lock, hiding it while locked, deleting it. */
+    fun openPrivateSettings() {
+        if (Build.VERSION.SDK_INT < 36 || privateSpace == null) return
+        runCatching { launcherApps.privateSpaceSettingsIntent?.let(::start) }
+            .onFailure { Log.w(TAG, "cannot open the private space settings", it) }
+    }
+
+    /** The phone's app store, installing into the private space, as its install button on stock launchers does; while it's unlocked. */
+    fun installPrivate() {
+        val space = privateSpace?.takeIf { !it.locked } ?: return
+        if (Build.VERSION.SDK_INT < 35) return
+        val user = userManager.getUserForSerialNumber(space.profile) ?: return
+        runCatching { launcherApps.getAppMarketActivityIntent(null, user)?.let(::start) }
+            .onFailure { Log.w(TAG, "cannot open the app store in the private space", it) }
+    }
+
+    /** Starts what the system handed over to open, from home in front, as Launcher3 does. */
+    private fun start(sender: IntentSender) {
+        @Suppress("DEPRECATION")
+        val mode = if (Build.VERSION.SDK_INT >= 36) ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS else ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+        val options = if (Build.VERSION.SDK_INT >= 34) ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(mode).toBundle() else null
+        context.startIntentSender(sender, null, Intent.FLAG_ACTIVITY_NEW_TASK, Intent.FLAG_ACTIVITY_NEW_TASK, 0, options)
     }
 
     fun openInfo(app: AndroidApp) {
@@ -487,17 +612,10 @@ class AndroidAppCatalog(
                     icons.keys.removeAll { it.startsWith("$evict/") }
                     masks.keys.removeAll { it.startsWith("$evict/") }
                 }
-                val wanted = iconPack
-                if (wanted != packRead || (wanted != null && evict == wanted)) {
-                    pack = wanted?.let { withContext(Dispatchers.IO) { IconPack.load(context, it) } }
-                    packRead = wanted
-                    drawnWith.clear()
-                }
-                val iconPack = pack
-                val dpi = context.resources.displayMetrics.densityDpi
                 var paused = emptySet<Long>()
                 var clones = emptySet<Long>()
                 var works = emptySet<Long>()
+                var space: PrivateSpace? = null
                 var canList = false
                 var made = emptyList<Pair<ShortcutInfo?, AndroidShortcut>>()
                 val listed = shortcuts.toList()
@@ -517,18 +635,26 @@ class AndroidAppCatalog(
                             profiles
                                 .flatMap { user ->
                                     val profile = if (user == me) null else userManager.getSerialNumberForUser(user)
-                                    val clone = profile != null && isClone(user)
-                                    if (profile != null && userManager.isQuietModeEnabled(user)) paused += profile
+                                    val type = if (profile == null) null else userType(user)
+                                    val clone = type == UserManager.USER_TYPE_PROFILE_CLONE
+                                    val secret = type == UserManager.USER_TYPE_PROFILE_PRIVATE
+                                    val quiet = profile != null && userManager.isQuietModeEnabled(user)
+                                    if (profile != null && secret) {
+                                        space = PrivateSpace(profile, quiet, hiddenWhileLocked(user))
+                                        // Locked: none of its apps or shortcuts are listed, so neither the drawer nor search nor widgets find them.
+                                        if (quiet) return@flatMap emptyList()
+                                    }
+                                    if (profile != null && quiet) paused += profile
                                     if (profile != null && clone) clones += profile
-                                    if (profile != null && !clone) works += profile
+                                    if (profile != null && !clone && !secret) works += profile
                                     // Android can't list a paused profile's shortcuts.
-                                    if (canList) made += if (profile != null && profile in paused) listed.filter { it.profile == profile }.map { null to it } else pinnedShortcuts(user, profile, clone)
+                                    if (canList) made += if (profile != null && profile in paused) listed.filter { it.profile == profile }.map { null to it } else pinnedShortcuts(user, profile, clone, secret)
                                     runCatching { launcherApps.getActivityList(null, user) }
                                         .onFailure { Log.w(TAG, "cannot list apps in $user", it) }
                                         .getOrDefault(emptyList())
                                         .filter { it.componentName.packageName != context.packageName }
                                         .also { if (user == me) check(it.isNotEmpty()) { "Android listed no apps" } }
-                                        .map { it to AndroidApp(it.label.toString(), it.componentName, user, profile, it.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM != 0, clone = clone) }
+                                        .map { it to AndroidApp(it.label.toString(), it.componentName, user, profile, it.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM != 0, clone = clone, privateSpace = secret) }
                                 }
                                 .sortedWith(compareBy({ it.second.label.lowercase() }, { it.second.profile != null }))
                         }
@@ -537,6 +663,7 @@ class AndroidAppCatalog(
                 pausedProfiles = paused
                 cloneProfiles = clones
                 workProfiles = works
+                privateSpace = space
                 val list = infos.map { it.second }
                 if (list != apps.toList()) {
                     apps.clear()
@@ -552,16 +679,13 @@ class AndroidAppCatalog(
                 val present = (list.map { it.key } + pinned.map { it.key }).toHashSet()
                 icons.keys.retainAll(present)
                 masks.keys.retainAll(present)
-                drawnWith.keys.retainAll(present)
                 val first = iconsFirst()
                 for ((info, app) in infos.sortedBy { it.second.key !in first }) {
-                    if (app.key !in icons || drawnWith[app.key] != wanted || app.key !in drawnWith) {
-                        loadIcon(app.key, app.profile, app.clone, now = app.key in first, drawn = { drawnWith[app.key] = wanted }) { iconPack?.drawable(app.component, dpi) ?: info.getIcon(0) }
-                    }
+                    if (app.key !in icons || app.key in stale) loadIcon(app.key, markOf(app.profile), now = app.key in first) { iconPacks.iconFor(look, app.component) ?: info.getIcon(0) }
                 }
                 // Apps change a shortcut's icon without an update.
                 for ((info, shortcut) in made) {
-                    if (info != null) loadIcon(shortcut.key, shortcut.profile, shortcut.clone) { launcherApps.getShortcutIconDrawable(info, context.resources.displayMetrics.densityDpi) }
+                    if (info != null) loadIcon(shortcut.key, markOf(shortcut.profile)) { launcherApps.getShortcutIconDrawable(info, context.resources.displayMetrics.densityDpi) }
                 }
             }
     }
@@ -573,8 +697,9 @@ class AndroidAppCatalog(
         if (loading?.isActive == true || !listsShortcuts) return reload()
         scope.launch {
             val profile = serialOf(user)
-            val clone = cloned(profile)
-            val made = withContext(Dispatchers.IO) { pinnedShortcuts(user, profile, clone, packageName) }
+            // The private space's shortcuts aren't listed while it's locked; one it changes then waits for it to unlock.
+            if (privateSpace?.let { it.profile == profile && it.locked } == true) return@launch
+            val made = withContext(Dispatchers.IO) { pinnedShortcuts(user, profile, cloned(profile), isPrivate(profile), packageName) }
             if (loading?.isActive == true) return@launch
             val others = shortcuts.filterNot { it.ref.packageName == packageName && it.user == user }
             val pinned = (others + made.map { it.second }).sortedWith(shortcutOrder)
@@ -587,7 +712,7 @@ class AndroidAppCatalog(
             val gone = icons.keys.filterTo(HashSet()) { it.startsWith("$packageName/#") && it !in present }
             icons.keys.removeAll(gone)
             masks.keys.removeAll(gone)
-            for ((info, shortcut) in made) loadIcon(shortcut.key, shortcut.profile, shortcut.clone) { launcherApps.getShortcutIconDrawable(info, context.resources.displayMetrics.densityDpi) }
+            for ((info, shortcut) in made) loadIcon(shortcut.key, markOf(shortcut.profile)) { launcherApps.getShortcutIconDrawable(info, context.resources.displayMetrics.densityDpi) }
         }
     }
 
@@ -596,6 +721,7 @@ class AndroidAppCatalog(
         user: UserHandle,
         profile: Long?,
         clone: Boolean,
+        secret: Boolean,
         packageName: String? = null,
     ): List<Pair<ShortcutInfo, AndroidShortcut>> =
         runCatching { launcherApps.getShortcuts(ShortcutQuery().setPackage(packageName).setQueryFlags(ShortcutQuery.FLAG_MATCH_PINNED), user) }
@@ -603,37 +729,66 @@ class AndroidAppCatalog(
             .getOrNull()
             .orEmpty()
             .filter { it.isEnabled }
-            .map { it to AndroidShortcut(shortcutLabel(it), ShortcutRef(it.`package`, it.id), user, profile, clone) }
+            .map { it to AndroidShortcut(shortcutLabel(it), ShortcutRef(it.`package`, it.id), user, profile, clone, secret) }
 
     private fun CoroutineScope.loadIcon(
         key: String,
-        profile: Long?,
-        clone: Boolean,
+        mark: Path?,
         now: Boolean = false,
-        drawn: () -> Unit = {},
         drawable: () -> Drawable?,
     ) = launch {
-        val rendered = withContext(iconDispatcher) { runCatching { drawable()?.let { render(it, profile, clone) } }.getOrNull() }
-        if (rendered != null) landing.put(key, Landed(rendered.first, rendered.second, drawn), now)
+        val drawn = look
+        val rendered = withContext(iconDispatcher) { runCatching { drawable()?.let { render(it, mark, drawn) } }.getOrNull() }
+        // One drawn in a look that changed meanwhile waits for the next reload, which draws it in the new one.
+        if (drawn != look) return@launch
+        stale -= key
+        if (rendered != null) landing.put(key, Landed(rendered.first, rendered.second), now)
     }
 
     private fun render(
         d: Drawable,
-        profile: Long?,
-        clone: Boolean,
+        mark: Path?,
+        look: IconLook = this.look,
     ): Pair<ImageBitmap, ImageBitmap> {
-        val bmp = createBitmap(iconPx, iconPx)
-        d.setBounds(0, 0, iconPx, iconPx)
-        d.draw(Canvas(bmp))
-        var mask = iconMask(d, iconPx)
-        if (profile != null) mask = addBadge(bmp, mask, if (clone) cloneMark else briefcase)
+        val px = look.px
+        // Without its backdrop, an adaptive icon's logo, scaled as iconMask scales it so its safe zone fills the icon.
+        val drawn = if (!look.backdrop) (d as? AdaptiveIconDrawable)?.foreground ?: d else d
+        val inset = if (drawn !== d) px / 4 else 0
+        var bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
+        drawn.setBounds(-inset, -inset, px + inset, px + inset)
+        drawn.draw(Canvas(bmp))
+        var mask = iconMask(d, px)
+        // Shaped, drained and tinted before the badge, which keeps its own colors and isn't cut off by a circle.
+        bmp = finishIcon(bmp, look)
+        if (mark != null) mask = addBadge(bmp, mask, mark)
         return bmp.asImageBitmap() to mask.asImageBitmap()
     }
 
-    /** Only Android 15 on tells a launcher a profile's kind. */
-    private fun isClone(user: UserHandle) =
-        Build.VERSION.SDK_INT >= 35 &&
-            runCatching { launcherApps.getLauncherUserInfo(user)?.userType }.getOrNull() == UserManager.USER_TYPE_PROFILE_CLONE
+    /** What marks an icon from [profile] (as in [AndroidApp.profile]): a lock in the private space, the clone mark in a clone, else a briefcase; nothing in ours. */
+    private fun markOf(profile: Long?): Path? =
+        when {
+            profile == null -> null
+            isPrivate(profile) -> lock
+            cloned(profile) -> cloneMark
+            else -> briefcase
+        }
+
+    /**
+     * [user]'s kind, as UserManager.USER_TYPE_PROFILE_CLONE or USER_TYPE_PROFILE_PRIVATE. Only Android 15 on tells a
+     * launcher; before, every profile beside ours counts as work (and the private space doesn't exist).
+     */
+    private fun userType(user: UserHandle): String? =
+        if (Build.VERSION.SDK_INT >= 35) runCatching { launcherApps.getLauncherUserInfo(user)?.userType }.getOrNull() else null
+
+    private fun hiddenWhileLocked(user: UserHandle): Boolean {
+        val android =
+            if (Build.VERSION.SDK_INT >= 36) {
+                runCatching { launcherApps.getLauncherUserInfo(user)?.userConfig?.getBoolean(LauncherUserInfo.PRIVATE_SPACE_ENTRYPOINT_HIDDEN) }.getOrNull()
+            } else {
+                null
+            }
+        return hidesWhileLocked(Build.VERSION.SDK_INT, privatePrefs.getBoolean(HIDE_PRIVATE, false), android)
+    }
 
     /** PackageManager.getUserBadgedIcon leaves some work profiles unbadged. */
     private fun addBadge(
@@ -642,9 +797,9 @@ class AndroidAppCatalog(
         mark: Path,
     ): Bitmap {
         val mask = if (silhouette.isMutable) silhouette else silhouette.copy(Bitmap.Config.ALPHA_8, true)
-        val r = iconPx * 0.2f
-        val cx = iconPx - r
-        val cy = iconPx - r
+        val r = icon.width * 0.2f
+        val cx = icon.width - r
+        val cy = icon.width - r
         val glyph = Path(mark)
         val scale = r * 1.2f / 24f
         glyph.transform(Matrix().apply { setScale(scale, scale); postTranslate(cx - 12 * scale, cy - 12 * scale) })
@@ -665,6 +820,7 @@ class AndroidAppCatalog(
         private const val ICONS_EVERY_MS = 16L
         private val LIST_AGAIN_MS = listOf(1_000L, 2_000L, 5_000L, 15_000L, 60_000L)
 
+        private const val HIDE_PRIVATE = "hide_while_locked"
         private val shortcutOrder = compareBy<AndroidShortcut>({ it.label.lowercase() }, { it.profile != null })
 
         /** Material's "work" glyph, 24 units square. */
@@ -695,6 +851,17 @@ class AndroidAppCatalog(
                     .apply { fillType = Path.FillType.EVEN_ODD }
             // Two paths in Launcher3, one here: the ring's even-odd fill must not cut into the disc.
             disc.apply { op(ring, Path.Op.UNION) }
+        }
+
+        /** Material's "lock" glyph, 24 units square, for the private space as stock launchers mark it. */
+        private val lock by lazy {
+            PathParser()
+                .parsePathString(
+                    "M18,8h-1V6c0,-2.76 -2.24,-5 -5,-5S7,3.24 7,6v2H6c-1.1,0 -2,0.9 -2,2v10c0,1.1 0.9,2 2,2h12c1.1,0 2,-0.9 2,-2V10" +
+                        "c0,-1.1 -0.9,-2 -2,-2zM12,17c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2 2,0.9 2,2 -0.9,2 -2,2zM15.1,8H8.9V6" +
+                        "c0,-1.71 1.39,-3.1 3.1,-3.1 1.71,0 3.1,1.39 3.1,3.1v2z",
+                ).toPath()
+                .asAndroidPath()
         }
 
         private const val BADGE_BACKGROUND = 0xFF3C4043.toInt()

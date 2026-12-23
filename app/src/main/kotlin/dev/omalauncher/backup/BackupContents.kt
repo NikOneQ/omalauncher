@@ -10,7 +10,7 @@ enum class BackupPart(
     Home("home", listOf("home", "widgets", "widget-state", "widget-picked"), listOf("launcher-managed.json")),
     Keys("keys"),
     Style("style", listOf("style", "themes", "backgrounds")),
-    Settings("settings", singleFiles = listOf("voice/settings.json")),
+    Settings("settings", listOf("apps", "focus", "jobs"), listOf("voice/settings.json")),
     LinuxApps("linux-apps", singleFiles = listOf(LinuxAppList.FILE)),
     ;
 
@@ -32,6 +32,7 @@ object BackupContents {
             "arch", "tmp", "tmp-discarded", "xdg", "sys", "proc", "keymap.xkb", "bwrap-shim", "launcher-font",
             "rootfs-steps.json", "setup-agents", "updates.json", "managed.json",
             "omarchy", "link", "voice", "voip-calls.json", "shader-guard.json", "announcements.json", "halloffame.txt",
+            "snapshots", "arch.restore", "arch.old", "linux-off", "steps.json",
         )
 
     class Prefs(
@@ -60,7 +61,7 @@ object BackupContents {
                             "language" to BackupPart.Settings,
                             "proot_cpu_pinning" to BackupPart.Settings,
                         ),
-                    leftOut = setOf("setup_done", "linux_stopped", "home_role_asked", "gpu_wanted", "gpu_checked_build", "gpu_needs_retry_env", "gpu_device", "strip_height_px", "strip_width_px"),
+                    leftOut = setOf("setup_done", "linux_stopped", "home_role_asked", "gpu_wanted", "gpu_checked_build", "gpu_needs_retry_env", "gpu_device", "strip_height_px", "strip_width_px", "gpu_driver_sha256", "widget_values_from_apps"),
                 ),
             "shortcuts" to Prefs(BackupPart.Home),
             "widget_grid" to Prefs(BackupPart.Home, leftOutPrefix = "portrait_rows_"),
@@ -69,9 +70,10 @@ object BackupContents {
             "editor" to Prefs(keys = mapOf("wrap" to BackupPart.Settings), leftOut = setOf("recent")),
             "speech" to Prefs(BackupPart.Settings),
             "announcements" to Prefs(BackupPart.Settings),
+            "private_space" to Prefs(BackupPart.Settings),
         )
 
-    val leftOutPrefs = setOf("app_usage", "github", "link", "calls", "steps", "screen_agent", "permissions_refused", "outside_widgets")
+    val leftOutPrefs = setOf("app_usage", "github", "link", "calls", "steps", "screen_agent", "permissions_refused", "outside_widgets", "app_widgets", "focus", "jobs")
 
     fun savesFile(path: String): Boolean {
         if (BackupPart.entries.any { path in it.singleFiles }) return true
@@ -82,6 +84,7 @@ object BackupContents {
             "widgets" -> name !in widgetCaches && !name.endsWith(".tmp")
             "widget-state" -> parts.size == 2 && name.endsWith(".json")
             "style", "home" -> name != "errors.txt" && !name.startsWith(".")
+            "apps", "focus", "jobs" -> !name.startsWith(".") && !name.endsWith(".tmp")
             "themes", "backgrounds", "widget-picked" -> !name.endsWith(".part")
             else -> false
         }

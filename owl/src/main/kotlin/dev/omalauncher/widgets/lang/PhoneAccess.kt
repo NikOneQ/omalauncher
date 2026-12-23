@@ -30,6 +30,10 @@ internal enum class PhoneAccess(
     AppAction("act on an app from the drawer's menu: "),
     AskAgent("ask the agent: "),
     AskAgentBuilt("ask the agent something built from widget values"),
+    Usage("read how long you used each app today"),
+    SshRead("read the launcher's SSH server: whether it's on, its port, the phone's addresses and the keys that may log in"),
+    SshSwitch("turn the launcher's SSH server into Linux on and off"),
+    Focus("switch focus mode, which hides apps: "),
     ;
 
     companion object {

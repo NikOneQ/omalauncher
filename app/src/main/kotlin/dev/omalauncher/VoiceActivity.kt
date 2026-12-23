@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.omalauncher.ui.voice.VoiceScreen
+import dev.omalauncher.SettingsPage
 import dev.omalauncher.voice.VoiceSession
 import dev.omalauncher.widgets.editByVoicePrompt
 
@@ -22,7 +23,7 @@ class VoiceActivity : InstantActivity() {
             finishAndRemoveTask()
             return
         }
-        if (runtime.linuxStopped) {
+        if (runtime.bootstrap.isOff) {
             runtime.openSettings(SettingsPage.Linux)
             finishAndRemoveTask()
             return

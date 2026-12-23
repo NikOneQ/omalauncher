@@ -6,21 +6,34 @@ A panel is a file of its own that a swipe on home opens: swiping up opens the ap
 swiping down brings one from the top. The app drawer is a panel too, `drawer.owl`: edit it to change the drawer, or
 read it to see how a whole drawer is put together. The launcher ships one more, `controls.owl`, for swiping down (off until it's picked): the
 phone's switches, the volume, what's playing, the next alarm and the notifications. Which panel each swipe opens
-is picked in settings › gestures, or in style.toml as the panel's file name (see `defaults.toml`):
+is picked in settings › gestures, or in style.toml as `panel:` and the panel's file name (see `defaults.toml`; a bare
+file name, as older files have it, works too):
 
 ```toml
 [gestures]
-swipe-up = "my-drawer.owl"     # drawer.owl by default; "none" leaves the swipe to tapping the bar
-swipe-down = "controls.owl"    # "none" by default: nothing until one is picked
-double-tap = "voice.owl"       # "none" by default; "lock" locks the screen (GitHub and F-Droid builds)
+swipe-up = "panel:my-drawer.owl"     # panel:drawer.owl by default; "none" leaves the drawer to tapping the bar
+swipe-down = "panel:controls.owl"    # "none" by default
+double-tap = "lock"                  # where no tile takes the taps
+two-finger-up = "app:org.mozilla.firefox"
+two-finger-down = "quick-settings"
+pinch-in = "pages"
+pinch-out = "agent:what's on my calendar today?"
 ```
+
+Every gesture takes the same actions: `none`; `drawer`; `notification-shade`; `quick-settings`; `pages` (settings ›
+pages); `lock` and `recents` (the screen off, and Android's recent apps: both need the launcher's accessibility
+service, which settings › gestures explains and turns on); `panel:<file>.owl`; `app:<package>` or
+`app:<package>/<activity>` for an Android app (`app:com.android.settings/.Settings`); `linux-app:<desktop id>` for a
+Linux app (`linux-app:firefox`, from firefox.desktop); `linux:<command>`, run in Linux without a window; `terminal:<command>`,
+in a terminal of its own; and `agent:<prompt>`, sent to the default coding agent as the bar sends one. A panel opened by
+any gesture but swiping up comes down from the top, as swiping down brings one; a value that's none of these is
+reported in errors.txt and leaves the gesture as it was. A double tap counts where no tile takes the taps: empty space,
+or a face whose touch handlers don't take them. Two-finger swipes and pinches count anywhere on home's pages, and once
+two fingers land together the gesture is home's, not the widgets' under them.
 
 The store has a section of panels too (settings › gestures › more panels in the store): installing one asks which
 gesture opens it. A store panel is `market-panel-<author>-<name>.owl`; docs/sharing.md says how to submit one.
 An app drawer goes in the store with `category: "drawer"` in its `meta`.
-
-A double tap counts where no tile takes the taps: empty space, or a face whose touch handlers don't take them.
-
 The drawer is the panel picked for swiping up, else `drawer.owl`, else `.stock-drawer.owl`: the drawer as this
 launcher ships it, which it keeps that way. So a drawer that's removed or stops compiling never locks anyone out of
 their apps (a panel picked for swiping down that's broken opens nothing). Home's banner says which, and settings list it
@@ -91,3 +104,50 @@ highlight (drawer.owl keeps a `pick`). Up and Down come only while what's typed 
 between its lines. Without `onKey`, the keys stay with the bar and do what they do in any text field. `open(...)` and `appAction(...)` leave the
 panel as opening an app from the drawer does, and `close()` slides it away. Besides `enter`, `opacity`, `keyboard`, `bar` and
 `fps`, a panel has no properties, title or icon; like an app's, its nodes are the screen's. Give a long list `lazy: true`.
+A node's `onSwipe` (owl 14) takes swipes sideways, so the drawer turns its tabs with them: right to left from
+personal to work to private, left to right back.
+
+## Private space
+
+Android 15 and newer can keep apps in a private space, a profile of its own behind its own lock. Android shows
+it only to the default home app, so the drawer lists it once Omalauncher+ is your home app, the way it lists a work
+profile: on a private tab, after the personal and work tabs, with a lock on each app's icon. Screen readers say
+"Private WhatsApp", and search finds it by "WhatsApp private" too.
+
+While the space is locked, none of its apps are listed: not on the tab, in search, `android.drawer` or anywhere
+else. Its tab then only offers to unlock it (`[unlock]`, which asks for its PIN or fingerprint). Unlocked, the tab
+lists its apps and shortcuts, with `[install]` to install apps into it from the app store, `[settings]` for
+Android's private space settings (Android 16 on), and `[lock]`. Locking it stops its apps, and they leave the list
+at once.
+
+The space can hide while it's locked: then there's no private tab at all, and only typing "private" offers to unlock
+it. Turn that on in Android's private space settings (Android 16 on, "hide when locked"), or, before Android 16,
+with the drawer's own "hide while locked" switch on the unlocked tab (`privateSpace("hide")`).
+
+To keep it private, the private space's apps never go on home (no "add to home" in their menu, and `layout.toml`
+can't place them), opening them isn't counted (they never show among recent apps or in `android.recent`), and
+`android.apps` leaves them out. `d.private` is `{locked, hidden, settings}` while there's a private space: `hidden`
+while it hides as it locks, `settings` while `privateSpace("settings")` can open Android's settings for it. A drawer
+of your own should keep them in a container of their own too, with a way to lock it. Until it declares `owl: 13`,
+`android.drawer` leaves the private space out for it (no private apps, `d.private` null), so a drawer written before
+can't mix them in with the personal ones:
+
+```owl
+panel "private" {
+  meta { owl: 13 }
+  source d = android.drawer
+  Column {
+    visible: d.private != null
+    Row {
+      Text { text: d.private.locked ? "private space locked" : "private space"; weight: 1 }
+      Text { text: d.private.locked ? "[unlock]" : "[lock]"; onTap: privateSpace("toggle") }
+    }
+    Grid {
+      columns: 5
+      for a in d.apps.filter(a => a.profile == "private") key a.key {
+        Column { align: center; onTap: open(a.key); Image { src: a.icon; size: 52; label: a.label }; Text { text: a.name; style: small } }
+      }
+    }
+  }
+}
+```

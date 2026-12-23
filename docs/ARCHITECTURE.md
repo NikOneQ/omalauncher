@@ -1,6 +1,6 @@
 # Architecture
 
-How Omalauncher is put together, for anyone working on it.
+How Omalauncher+ (and Omalauncher, which it forks) is put together, for anyone working on it.
 
 An Android home-screen launcher that runs Arch Linux ARM under proot and acts
 as its Wayland compositor. The home screen (widgets, pinned apps, the bar
@@ -69,9 +69,10 @@ a module folder; the OWL language is under
   `store/` the widget store and sharing; `voice/` the Voice screen
 - `voice/`: what Voice runs on: its session with an agent, the agents' links,
   speech to text (the phone's recognizer or Parakeet) and text to speech
-- `apps/`: the phone's Android apps, their shortcuts, usage and icon packs,
-  and `AppHit`, one entry of the launcher's app list (Android, Linux, OWL,
-  shortcut or the store) with how it opens and its menu's actions
+- `apps/`: the phone's Android apps, their shortcuts and usage (icon packs
+  are `ui/IconPacks.kt`), and `AppHit`, one entry of the launcher's app list
+  (Android, Linux, OWL, shortcut or the store) with how it opens and its menu's
+  actions
 - `net/`: HTTPS with pinning, WebSocket, the local network
 - `storage/`: the launcher's own data directories (`LauncherData`), the
   phone's folders and shared storage that Files and Linux reach, and file
@@ -94,6 +95,9 @@ a module folder; the OWL language is under
 - Only `ui/`, `widgets/render/` and the package root use `ui/`
   (`UiImportTest`): what other packages share with it goes in `theme/`,
   `graphics/`, `storage/`, `apps/` or `system/`
+- `mcp/`: the MCP server coding agents in the guest reach the launcher through
+  (`omalauncher-mcp`, over FIFOs named on xdg-open's), with tools that check
+  a change to home, widgets, the theme or the style before applying it
 - `upgrade/`: how installs follow app updates (see below)
 - `backup/`: export and import of the launcher's own data (see Export and import)
 
@@ -211,8 +215,8 @@ keyboard. A field in the page keeps the WebView's own IME connection.
 
 ## GPU acceleration
 
-Opt-in, in settings › linux. The device node picks the driver. Mali (v10+:
-Pixel 7 and newer, recent MediaTek) uses the pinned PanVK-kbase driver on
+Opt-in, in settings › linux. The device node picks the driver. Mali (v9+:
+Pixel 6 and newer, recent MediaTek) uses the pinned PanVK-kbase driver on
 `/dev/mali0`, from zenithblue-oss/panvk-kbase-android. Adreno 6xx and newer
 use the pinned Turnip KGSL driver on `/dev/kgsl-3d0`, the Arch
 `vulkan-freedreno` package from lfdevs/mesa-for-android-container
@@ -287,14 +291,33 @@ untouched, plus `mise outdated`. When updates are pending, a dot shows on the
 app list's settings gear. "update all" in settings runs `pacman -Syyu` and then
 `mise upgrade` as one job. Nothing updates automatically.
 
-**The launcher itself** updates through whatever installed it. The `play`
-build flavor asks Google Play when settings opens (`LauncherUpdates.kt` in
-`app/src/play`) and lists a newer version in the same updates box; its
-"update" opens Play's own update screen. The `foss` flavor (GitHub releases,
-F-Droid) has a twin of that class without Play's closed-source library: it
-asks GitHub's releases API instead (at most hourly) and "update" opens the
-release page. Installs made by an F-Droid client never ask; F-Droid updates
-them.
+**Snapshots** (`linux/Snapshots.kt`) roll Linux back: one is taken before
+"update all" runs pacman (style.toml's `snapshots.before-update`, skipped when
+storage has no room for it plus the update), or from settings › linux ›
+snapshots, which keeps the newest `snapshots.keep`. Android forbids hard links
+in app storage and its ext4 and f2fs have no reflinks, so a `cp -al` copy isn't
+possible; it wouldn't be safe either, since pacman's database, its log and files
+edited in /etc are written in place. A snapshot is instead a manifest of the
+rootfs plus file contents in a store shared by all snapshots, kept once by
+sha256 and deflated. A file with the inode, ctime and mtime the last snapshot
+saw isn't read again, so one after an update costs only what changed. It lives in
+`files/snapshots`, outside the rootfs and proot's binds and not in backups.
+Restoring shuts Linux down, unpacks to `files/arch.restore`, then renames
+`arch` → `arch.old` and `arch.restore` → `arch`; /root and /home move over from
+the old rootfs unless the user rolls them back too. A marker file lets the next
+start finish or drop a restore the app was killed during (`restoreSteps`), and
+the launcher's records of the rootfs (`rootfs-steps.json`, `managed.json`) go
+back with it, so setup steps newer than the snapshot run again.
+
+**The launcher itself** updates through whatever installed it. Omalauncher+
+ships the `foss` flavor on its GitHub releases; the `play` flavor is kept to
+stay close to upstream. The `play` build flavor asks Google Play when settings
+opens (`LauncherUpdates.kt` in `app/src/play`) and lists a newer version in the
+same updates box; its "update" opens Play's own update screen. The `foss`
+flavor (GitHub releases, F-Droid) has a twin of that class without Play's
+closed-source library: it asks GitHub's releases API instead, Omalauncher+'s
+own repo at most hourly, and "update" opens the release page. Installs made by
+an F-Droid client never ask; F-Droid updates them.
 
 Pinned versions: `ThemeStore.OMARCHY_REF` (the Omarchy commit) with
 `ThemeStore.BACKGROUNDS_REF` (the omarchy-themes-backgrounds commit, where the
@@ -313,11 +336,14 @@ guest environment carry no state across an update. A guest command's leftover
 children die when it exits (`--kill-on-exit`), except an app's, whose command
 may only start it (`Proot.process`, `Runtime.launchApp`).
 
-Settings › Linux can stop an installed Linux (`Runtime.stopLinux`): every
-guest process is killed, the foreground service goes, and `Proot.process`
-refuses to start another until it's started again. The `linux_stopped`
-preference keeps it stopped across restarts; meanwhile the Wayland server and
-the bridges stay up, and whatever needs Linux opens its settings.
+Settings › Linux (and the quick settings tile) can shut an installed Linux
+down (`Runtime.shutDownLinux`): once pacman is done, every guest process is
+killed and the foreground service goes, and `Bootstrap` reports
+`LinuxState.Off` until `Runtime.startLinux`. The `linux-off` file in the app's
+files keeps it down across restarts; meanwhile the Wayland server and the
+bridges stay up, and whatever needs Linux offers to start it. (Omalauncher's
+own stop, the `linux_stopped` preference with `Proot.stop`, isn't used in
+Omalauncher+.)
 
 ## Export and import
 
@@ -369,8 +395,9 @@ already open, and stays loaded while Voice is in sight.
 
 The app has two build flavors. `foss` (GitHub releases, F-Droid, the default)
 may do what Google Play doesn't allow: it asks for permissions Play restricts,
-like the call log. `play` is what goes on the Play Store. Apart from the
-updater (see Updates), both builds run the same code:
+like the call log. `play` is what upstream puts on the Play Store;
+Omalauncher+ ships `foss` only and keeps `play` to stay close to upstream.
+Apart from the updater (see Updates), both builds run the same code:
 
 - **The manifest decides.** A permission only the foss build has goes in
   `app/src/foss/AndroidManifest.xml`, which Gradle merges over the main one.

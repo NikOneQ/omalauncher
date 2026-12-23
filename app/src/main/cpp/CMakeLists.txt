@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 project(wlbridge C)
 add_link_options($<$<NOT:$<CONFIG:Debug>>:-Wl,--strip-all>)
-add_library(wlbridge SHARED wlbridge.c)
+add_library(wlbridge SHARED wlbridge.c netports.c)
 # Pixel copies and compositing run per frame; debug builds would otherwise use -O0.
 target_compile_options(wlbridge PRIVATE -O3 -Wall)
 target_link_libraries(wlbridge android log)

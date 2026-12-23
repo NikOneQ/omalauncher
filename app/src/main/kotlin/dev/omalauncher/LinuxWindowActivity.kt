@@ -51,7 +51,6 @@ import dev.omalauncher.ui.KeyboardSink
 import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.LeftToRight
-import dev.omalauncher.ui.WidgetAsks
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.Mark
@@ -63,6 +62,7 @@ import dev.omalauncher.ui.terminal.TerminalColors
 import dev.omalauncher.ui.terminal.TerminalWindows
 import dev.omalauncher.wayland.WindowRenderer
 import dev.omalauncher.wayland.XdgToplevel
+import dev.omalauncher.ui.WidgetAsks
 import kotlinx.coroutines.flow.first
 
 class LinuxWindowActivity : InstantActivity() {
@@ -94,7 +94,8 @@ class LinuxWindowActivity : InstantActivity() {
             }
             val label = runtime.displayName(window.appId, window.title)
             val appIcon = runtime.iconNamed(runtime.agentOf(window.appId, label)?.name ?: label)
-            LaunchedEffect(label, appIcon, Palette.accent) { describeTask(label, appIcon?.asAndroidBitmap()) }
+            val task = runtime.taskLabel(window.appId, label)
+            LaunchedEffect(task, appIcon, Palette.accent) { describeTask(task, appIcon?.asAndroidBitmap()) }
         }
     }
 

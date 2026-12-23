@@ -215,4 +215,6 @@
     <string name="store_install_all">nainstalovat vše (%1$d)</string>
     <string name="store_panel_will_open">otevírá se gestem: %1$s</string>
     <string name="store_wallpaper_needs_android_13">tady se může zobrazit jen jako jedna barva: tapety kreslené shaderem vyžadují Android 13</string>
+    <string name="store_tab_official">oficiální</string>
+    <string name="store_official">oficiální %1$s, které jsou součástí Omalauncher+, instalované z aplikace</string>
 </resources>

@@ -14,8 +14,6 @@
     <string name="style_icons">ikon</string>
     <string name="style_monochrome">monokrom</string>
     <string name="style_colored">berwarna</string>
-    <string name="style_icon_pack">paket ikon</string>
-    <string name="style_icon_pack_none">tidak ada</string>
     <string name="style_home_apps">aplikasi layar utama</string>
     <string name="style_boxed">dalam kotak</string>
     <string name="style_icon_only">ikon saja</string>
@@ -136,7 +134,6 @@
     <string name="gestures_swipe_up">geser ke atas</string>
     <string name="gestures_swipe_down">geser ke bawah</string>
     <string name="gestures_double_tap">ketuk dua kali</string>
-    <string name="gestures_lock">kunci layar</string>
     <string name="gestures_nothing">tidak ada</string>
     <string name="gestures_has_errors">%1$s (ada error)</string>
     <string name="gestures_missing">%1$s (hilang)</string>
@@ -151,7 +148,6 @@
     <string name="gestures_stock_drawer">laci aplikasi bawaan</string>
     <string name="gestures_drawer_shows">laci aplikasi: %1$s</string>
     <string name="gestures_swipe_down_nothing">geser ke bawah tidak membuka apa pun</string>
-    <string name="gestures_double_tap_nothing">ketuk dua kali tidak melakukan apa-apa</string>
     <string name="gestures_until_fixed">%1$s sampai diperbaiki: %2$s</string>
     <string name="gestures_keybar_until_fixed">keybar terminal memakai bawaan sampai diperbaiki: %1$s</string>
     <string name="gestures_strip_until_fixed">bilah aplikasi memakai bawaan sampai diperbaiki: %1$s</string>

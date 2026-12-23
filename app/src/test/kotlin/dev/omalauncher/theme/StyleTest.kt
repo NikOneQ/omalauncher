@@ -127,11 +127,11 @@ class StyleTest {
     }
 
     @Test fun doubleTapDoesNothingUntilPicked() {
-        assertEquals("none", Style()[Style.DOUBLE_TAP])
-        for (choice in listOf("lock", "voice.owl")) {
+        assertEquals("none", Style()[GestureStyle.DOUBLE_TAP])
+        for ((choice, kept) in listOf("lock" to "lock", "voice.owl" to "panel:voice.owl")) {
             val decoded = StyleFile.decode(mapOf("gestures.double-tap" to choice))
             assertEquals(emptyList<String>(), decoded.problems)
-            assertEquals(choice, decoded.style[Style.DOUBLE_TAP])
+            assertEquals(kept, decoded.style[GestureStyle.DOUBLE_TAP])
         }
     }
 

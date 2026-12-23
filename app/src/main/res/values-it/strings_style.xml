@@ -14,8 +14,6 @@
     <string name="style_icons">icone</string>
     <string name="style_monochrome">monocromatiche</string>
     <string name="style_colored">a colori</string>
-    <string name="style_icon_pack">pack icone</string>
-    <string name="style_icon_pack_none">nessuno</string>
     <string name="style_home_apps">app in home</string>
     <string name="style_boxed">riquadrate</string>
     <string name="style_icon_only">solo icona</string>
@@ -140,7 +138,6 @@
     <string name="gestures_swipe_up">scorri verso l’alto</string>
     <string name="gestures_swipe_down">scorri verso il basso</string>
     <string name="gestures_double_tap">doppio tocco</string>
-    <string name="gestures_lock">blocca schermo</string>
     <string name="gestures_nothing">niente</string>
     <string name="gestures_has_errors">%1$s (ha errori)</string>
     <string name="gestures_missing">%1$s (manca)</string>
@@ -155,7 +152,6 @@
     <string name="gestures_stock_drawer">l’elenco app originale</string>
     <string name="gestures_drawer_shows">l’elenco app mostra: %1$s</string>
     <string name="gestures_swipe_down_nothing">scorrere verso il basso non apre niente</string>
-    <string name="gestures_double_tap_nothing">il doppio tocco non fa nulla</string>
     <string name="gestures_until_fixed">%1$s finché non viene corretto: %2$s</string>
     <string name="gestures_keybar_until_fixed">la barra dei tasti del terminale resta quella originale finché non viene corretta: %1$s</string>
     <string name="gestures_strip_until_fixed">la barra app recenti resta quella originale finché non viene corretta: %1$s</string>

@@ -256,7 +256,6 @@ class Style(
         val KEYBAR_BORDER_WIDTH = Setting.Number("keybar.border-width", 2.0, 0.0..8.0, "How thick the terminal key bar's frame is, in dp. 0 draws none.")
 
         val MONOCHROME_ICONS = Setting.Flag("icons.monochrome", false, "App icons as silhouettes in the accent color, as on Omarchy, rather than in their own colors.")
-        val ICON_PACK = Setting.Name("icons.pack", "An installed icon pack's package name (Arcticons: \"com.donnnno.arcticons\") whose icons Android apps take; apps it doesn't cover keep their own. Unset: apps' own icons. Works with icons.monochrome.")
 
         const val SMOOTH_ICONS = "smooth"
         const val PIXEL_ICONS = "pixel"
@@ -307,22 +306,16 @@ class Style(
             )
 
         val SWIPE_UP =
-            Setting.Text(
+            GestureSetting(
                 "gestures.swipe-up",
-                "drawer.owl",
-                "The app drawer, which swiping up opens: a panel's file name in ~/.config/omalauncher/widgets, by default drawer.owl; \"none\" leaves only tapping the bar to open drawer.owl. One that's gone or doesn't compile falls back to drawer.owl, then to .stock-drawer.owl, the drawer as it ships.",
+                GestureAction.OpenPanel("drawer.owl"),
+                "What swiping up on home does: by default the app drawer, drawer.owl. Every gesture takes one of these: \"none\"; \"drawer\"; \"notification-shade\"; \"quick-settings\"; \"pages\" (settings › pages); \"lock\" and \"recents\" (they need the launcher's accessibility service, which settings › gestures turns on); \"panel:<file>.owl\", a panel in ~/.config/omalauncher/widgets (a bare file name works too); \"app:<package>\" or \"app:<package>/<activity>\", an Android app; \"linux-app:<desktop id>\", a Linux app (\"linux-app:firefox\"); \"linux:<command>\", run in Linux without a window; \"terminal:<command>\", in a terminal; \"agent:<prompt>\", sent to the default coding agent. Swiping up, a panel is what the drawer shows: one that's gone or doesn't compile falls back to drawer.owl, then to .stock-drawer.owl, the drawer as it ships; with anything but a panel or \"drawer\", tapping the bar still opens drawer.owl.",
             )
         val SWIPE_DOWN =
-            Setting.Text(
+            GestureSetting(
                 "gestures.swipe-down",
-                "none",
-                "What swiping down on home opens: \"none\" nothing, or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\"); one that's gone or doesn't compile opens nothing.",
-            )
-        val DOUBLE_TAP =
-            Setting.Text(
-                "gestures.double-tap",
-                "none",
-                "What a double tap on home does where no tile or face takes the taps: \"none\" nothing, \"lock\" locks the screen (the launcher from GitHub and F-Droid, once its accessibility service is on in settings › gestures), or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\") opens it; one that's gone or doesn't compile does nothing.",
+                GestureAction.None,
+                "What swiping down on home does, nothing by default: an action as gestures.swipe-up takes. A panel comes down from the top under the finger; one that's gone or doesn't compile opens nothing.",
             )
     }
 
@@ -358,9 +351,10 @@ object StyleFile {
 
     val ALL: List<Setting<*>> =
         with(Style) {
-            listOf(THEME, BACKGROUND, WALLPAPER, LOCK_WALLPAPER, FONT, APP_TILES, RECENT_APPS, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_LIQUID, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
-                listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, SCREEN_WRAP, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, MONOCHROME_ICONS, ICON_PACK, ICON_STYLE, CORNER_SCALE, WALLPAPER_SYNC, ANIMATION_STYLE, ANIMATION_SPEED, ANIMATION_CORNERS, ANIMATION_BLUR, ANIMATION_BACK_PREVIEW, ANIMATION_BACK_STYLE, ANIMATION_BACK_STRENGTH) +
-                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP)
+            listOf(THEME, BACKGROUND, WALLPAPER, LOCK_WALLPAPER, FONT, APP_TILES, RECENT_APPS, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, ForkStyle.PAGE_BACKGROUNDS, HOME_PAGE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_LIQUID, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
+                listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, SCREEN_WRAP, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, MONOCHROME_ICONS) + ForkStyle.ICONS + listOf(ICON_STYLE, CORNER_SCALE, WALLPAPER_SYNC, ANIMATION_STYLE, ANIMATION_SPEED, ANIMATION_CORNERS, ANIMATION_BLUR, ANIMATION_BACK_PREVIEW, ANIMATION_BACK_STYLE, ANIMATION_BACK_STRENGTH) +
+                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN) + GestureStyle.MORE +
+                SearchStyle.ALL + AgentStatusStyle.ALL + TileStyle.ALL + SnapshotStyle.ALL
         }
 
     private val byKey = ALL.associateBy { it.key }

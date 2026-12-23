@@ -9,5 +9,5 @@
     <string name="activity_files">File</string>
     <string name="activity_voice">Suara</string>
     <string name="activity_settings">Setelan</string>
-    <string name="notification_listener">Widget Omalauncher</string>
+    <string name="notification_listener">Widget Omalauncher+</string>
 </resources>

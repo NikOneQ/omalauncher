@@ -12,8 +12,6 @@
     <string name="style_icons">pictograme</string>
     <string name="style_monochrome">monocrome</string>
     <string name="style_colored">colorate</string>
-    <string name="style_icon_pack">pachet de pictograme</string>
-    <string name="style_icon_pack_none">niciunul</string>
     <string name="style_home_apps">aplicații pe ecran</string>
     <string name="style_boxed">în casetă</string>
     <string name="style_icon_only">doar pictograma</string>
@@ -132,7 +130,6 @@
     <string name="gestures_swipe_up">glisare în sus</string>
     <string name="gestures_swipe_down">glisare în jos</string>
     <string name="gestures_double_tap">atingere dublă</string>
-    <string name="gestures_lock">blochează ecranul</string>
     <string name="gestures_nothing">nimic</string>
     <string name="gestures_has_errors">%1$s (are erori)</string>
     <string name="gestures_missing">%1$s (lipsește)</string>
@@ -147,7 +144,6 @@
     <string name="gestures_stock_drawer">sertarul standard</string>
     <string name="gestures_drawer_shows">sertar: %1$s</string>
     <string name="gestures_swipe_down_nothing">glisarea în jos nu deschide nimic</string>
-    <string name="gestures_double_tap_nothing">atingerea dublă nu face nimic</string>
     <string name="gestures_until_fixed">%1$s până la remediere: %2$s</string>
     <string name="gestures_keybar_until_fixed">bara de taste a terminalului e cea standard până la remediere: %1$s</string>
     <string name="gestures_strip_until_fixed">banda cu aplicații recente e cea standard până la remediere: %1$s</string>

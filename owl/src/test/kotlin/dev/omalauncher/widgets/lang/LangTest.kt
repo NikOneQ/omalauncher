@@ -120,7 +120,9 @@ class LangTest {
         fun url(name: String) = (p.globals[slot(name)] as Global.Source).arg!!(Env.root(h)).toString()
         val hours = (0 until 72).joinToString(",")
         h.slots[slot("now")] = Num(1795900000.0)
-        h.slots[slot("here")] = Json.parse("""{"granted": true, "available": true, "lat": 52.5163, "lon": 13.3777}""")
+        // "use my location" on, and the phone's place.
+        h.slots[slot("here")] = bool(true)
+        h.slots[slot("loc")] = Json.parse("""{"granted": true, "available": true, "lat": 52.5163, "lon": 13.3777}""")
         h.slots[slot("meteo")] =
             Json.parse(
                 """{"timezone": "Europe/Berlin",
@@ -167,7 +169,9 @@ class LangTest {
         assertEquals("31 inHg", read("pressure"))
         assertEquals("22 mi", read("visibility"))
 
+        // Submitting it turns "use my location" off, whose place would win otherwise.
         h.slots[slot("city")] = Str("New York, US")
+        h.slots[slot("here")] = bool(false)
         assertTrue(url("found"), url("found").startsWith("https://geocoding-api.open-meteo.com/v1/search?name=New%20York&count=1&"))
         assertEquals("null", url("meteo"))
         h.slots[slot("found")] = Json.parse("""{"results": [{"name": "New York", "latitude": 40.71427, "longitude": -74.00597, "country": "United States"}]}""")
@@ -1209,6 +1213,37 @@ class LangTest {
         assertTrue(compileError("widget {\n meta { owl: 14 }\n source p = android.power every 2s\n Text { text: 1 } }").contains("android.power needs owl 15"))
     }
 
+    @Test fun androidLocationAndStepsAskFromATap() {
+        val src = "widget {\n meta { owl: 17 }\n source l = android.location\n source s = android.steps\n Text { text: \"\${l.place} \${s.today}\"; onTap: { permission(\"location\"); permission(\"steps\") } } }"
+        val p = Compiler.compile(src)
+        assertEquals(listOf("android.location", "android.steps"), p.globals.map { (it as Global.Source).kind })
+        assertTrue(!p.needsLinux)
+        // The store shows what a widget reads before anyone installs it.
+        assertEquals(listOf("read the phone's approximate location, once you allow it", "read how many steps you walked today, once you allow it"), p.commands)
+        val host = TestHost(p)
+        (p.root.single() as WNode.Element).handlers["onTap"]!!.run(Env.root(host), listOf(Num(0.0), Num(0.0)))
+        assertEquals(listOf("permission location", "permission steps"), host.actions)
+        assertTrue(compileError(src.replace("owl: 17", "owl: 16")).contains("needs owl 17"))
+        assertTrue(compileError(src.replace("\"steps\") }", "\"camera\") }")).contains("permission takes location, steps"))
+        // Android's dialog only for a tap: not as the finger goes down, nor from a timer or a fetched value.
+        for (h in listOf("onPress", "onRelease")) assertTrue(compileError(src.replace("onTap", h)).contains("put it in onTap"))
+        assertTrue(compileError(src.replace("Text {", "every 1m { permission(\"location\") }\n Text {")).contains("not in a trigger"))
+    }
+
+    @Test fun mediaSeeks() {
+        val src = "widget {\n meta { owl: 17 }\n source m = android.media\n Slider { value: m.position; max: m.duration; onChange: media(\"seek\", value) } }"
+        val p = Compiler.compile(src)
+        val host = TestHost(p)
+        (p.root.single() as WNode.Element).handlers["onChange"]!!.run(Env.root(host), listOf(Num(42.0)))
+        assertEquals(listOf("media seek, 42"), host.actions)
+        assertTrue(compileError(src.replace("owl: 17", "owl: 16")).contains("needs owl 17"))
+        // Seek takes where to; the others take nothing more.
+        assertTrue(compileError(src.replace("media(\"seek\", value)", "media(\"seek\")")).contains("media(\"seek\", seconds)"))
+        assertTrue(compileError(src.replace("media(\"seek\", value)", "media(\"next\", value)")).contains("media(\"next\")"))
+        // Still owl 4 without it.
+        Compiler.compile("widget {\n meta { owl: 4 }\n source m = android.media\n Text { text: m.title; onTap: media(\"toggle\") } }")
+    }
+
     @Test fun androidAlarmModesAndPhoneActions() {
         val p = Compiler.compile("widget {\n meta { owl: 7 }\n source a = android.alarm\n source m = android.modes\n Text { text: a.time; onTap: { torch(\"toggle\"); torch(!m.torch); share(\"hi\"); haptic() } } }")
         assertEquals(listOf("android.alarm", "android.modes"), p.globals.map { (it as Global.Source).kind })
@@ -1302,6 +1337,16 @@ class LangTest {
         assertTrue(compileError(voice.replace("owl: 26", "owl: 25")).contains("owl 26"))
     }
 
+    @Test fun privateSpaceLocksFromTheDrawer() {
+        Compiler.compile(
+            "widget {\n meta { owl: 13 }\n source d = android.drawer\n" +
+                " Text { text: d.private.locked ? \"[unlock]\" : \"[lock]\"; onTap: privateSpace(\"toggle\") }\n" +
+                " Text { text: 1; onTap: privateSpace(\"install\") } }",
+        )
+        assertTrue(compileError("widget {\n meta { owl: 13 }\n Text { text: 1; onTap: privateSpace(\"open\") } }").contains("privateSpace takes lock, unlock, toggle"))
+        assertTrue(compileError("widget {\n meta { owl: 12 }\n Text { text: 1; onTap: privateSpace(\"lock\") } }").contains("needs owl 13"))
+    }
+
     @Test fun theAppStoresMenuNeedsOwl32() {
         val pin = "widget {\n meta { owl: 32 }\n Text { text: 1; onTap: appAction(\"pin\", \"launcher:store\") } }"
         Compiler.compile(pin)
@@ -1314,7 +1359,6 @@ class LangTest {
         assertTrue(compileError(lock.replace("owl: 30", "owl: 29")).contains("owl 30"))
         Compiler.compile("widget {\n meta { owl: 15 }\n Text { text: 1; onTap: launcher(\"page:2\") } }")
     }
-
     @Test fun chunkMakesRows() {
         val owl = "meta { owl: 11 }"
         assertEquals("[[1, 2], [3, 4], [5]]", text("chunk([1, 2, 3, 4, 5], 2)", owl))
@@ -1515,6 +1559,19 @@ class LangTest {
             assertTrue(compileError("widget {\n meta { owl: 11 }\n $old }").contains("needs owl 12"))
             Compiler.compile("widget {\n meta { owl: 12 }\n $old }")
         }
+    }
+
+    @Test fun swipesSidewaysOffHome() {
+        val p = Compiler.compile("panel {\n meta { owl: 14 }\n state tab = \"\"\n Column { onSwipe: tab = value; Text { text: tab } } }")
+        val host = TestHost(p)
+        (p.screen!!.single() as WNode.Element).handlers["onSwipe"]!!.run(Env.root(host), listOf(Str("left")))
+        assertTrue(host.slots.contains(Str("left")))
+        for (kind in listOf("app", "keybar")) Compiler.compile("$kind {\n meta { owl: 14 }\n Text { text: 1; onSwipe: haptic() } }")
+        Compiler.compile("widget {\n meta { owl: 14 }\n Text { text: 1 }\n screen { Text { text: 1; onSwipe: haptic() } } }")
+        // On home, sideways swipes turn pages: not on a tile, nor on a face's page.
+        assertTrue(compileError("widget {\n meta { owl: 14 }\n Text { text: 1; onSwipe: haptic() } }").contains("turn its pages"))
+        assertTrue(compileError("face {\n meta { owl: 14 }\n Text { text: 1; onSwipe: haptic() } }").contains("turn its pages"))
+        assertTrue(compileError("panel {\n meta { owl: 13 }\n Text { text: 1; onSwipe: haptic() } }").contains("needs owl 14"))
     }
 
     @Test fun photosPickedPasteIntoTheWindow() {
@@ -2016,7 +2073,7 @@ class LangTest {
 
     @Test fun mediaSeek() {
         Compiler.compile("widget {\n meta { owl: 23 }\n source m = android.media\n Text { text: 1; onTap: { media(\"seek\", 90); media(\"seek\", m.position + 10); media(\"toggle\") } } }")
-        compileError("widget {\n meta { owl: 22 }\n Text { text: 1; onTap: media(\"seek\", 90) } }").let { assertTrue(it, it.contains("needs owl 23")) }
+        compileError("widget {\n meta { owl: 16 }\n Text { text: 1; onTap: media(\"seek\", 90) } }").let { assertTrue(it, it.contains("needs owl 17")) }
         compileError("widget {\n meta { owl: 23 }\n Text { text: 1; onTap: media(\"seek\") } }").let { assertTrue(it, it.contains("media(\"seek\", seconds)")) }
         compileError("widget {\n meta { owl: 23 }\n Text { text: 1; onTap: media(\"next\", 3) } }").let { assertTrue(it, it.contains("media(\"next\")")) }
         compileError("widget {\n meta { owl: 23 }\n Text { text: 1; onTap: media(\"rewind\") } }").let { assertTrue(it, it.contains("media takes")) }

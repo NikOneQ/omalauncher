@@ -12,8 +12,6 @@
     <string name="style_icons">ikonok</string>
     <string name="style_monochrome">egyszínű</string>
     <string name="style_colored">színes</string>
-    <string name="style_icon_pack">ikoncsomag</string>
-    <string name="style_icon_pack_none">nincs</string>
     <string name="style_home_apps">kitűzött appok</string>
     <string name="style_boxed">keretes</string>
     <string name="style_icon_only">csak ikon</string>
@@ -130,7 +128,6 @@
     <string name="gestures_swipe_up">csúsztatás felfelé</string>
     <string name="gestures_swipe_down">csúsztatás lefelé</string>
     <string name="gestures_double_tap">dupla koppintás</string>
-    <string name="gestures_lock">képernyő lezárása</string>
     <string name="gestures_nothing">semmi</string>
     <string name="gestures_has_errors">%1$s (hibás)</string>
     <string name="gestures_missing">%1$s (hiányzik)</string>
@@ -145,7 +142,6 @@
     <string name="gestures_stock_drawer">a gyári fiók</string>
     <string name="gestures_drawer_shows">a fiók helyén ez látható: %1$s</string>
     <string name="gestures_swipe_down_nothing">a lefelé csúsztatás semmit sem nyit meg</string>
-    <string name="gestures_double_tap_nothing">a dupla koppintás nem csinál semmit</string>
     <string name="gestures_until_fixed">%1$s, amíg nincs kijavítva: %2$s</string>
     <string name="gestures_keybar_until_fixed">a terminál billentyűsávja a gyári, amíg nincs kijavítva: %1$s</string>
     <string name="gestures_strip_until_fixed">a legutóbbi alkalmazások sávja a gyári, amíg nincs kijavítva: %1$s</string>

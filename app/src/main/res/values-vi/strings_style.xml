@@ -18,8 +18,6 @@
     <string name="style_icons">biểu tượng</string>
     <string name="style_monochrome">đơn sắc</string>
     <string name="style_colored">có màu</string>
-    <string name="style_icon_pack">gói biểu tượng</string>
-    <string name="style_icon_pack_none">không</string>
     <string name="style_home_apps">ứng dụng màn hình chính</string>
     <string name="style_boxed">có khung</string>
     <string name="style_icon_only">chỉ biểu tượng</string>
@@ -165,7 +163,6 @@
     <string name="gestures_swipe_up">vuốt lên</string>
     <string name="gestures_swipe_down">vuốt xuống</string>
     <string name="gestures_double_tap">chạm hai lần</string>
-    <string name="gestures_lock">khóa màn hình</string>
     <!-- What a swipe opens when it opens no panel. -->
     <string name="gestures_nothing">không có gì</string>
     <!-- %1$s is a panel's name. -->
@@ -185,7 +182,6 @@
     <!-- %1$s is a panel's name, "the stock drawer" or "nothing". -->
     <string name="gestures_drawer_shows">danh sách ứng dụng hiện %1$s</string>
     <string name="gestures_swipe_down_nothing">vuốt xuống không mở gì</string>
-    <string name="gestures_double_tap_nothing">chạm hai lần không làm gì</string>
     <!-- %1$s is what happens meanwhile, like "the drawer shows the stock drawer"; %2$s the widget language's error, in English. -->
     <string name="gestures_until_fixed">%1$s cho đến khi sửa xong: %2$s</string>
     <!-- %1$s is the widget language's error, in English. -->

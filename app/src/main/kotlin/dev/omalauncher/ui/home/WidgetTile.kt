@@ -34,6 +34,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import dev.omalauncher.R
+import dev.omalauncher.linux.LinuxState
+import dev.omalauncher.widgets.TileLook
 import dev.omalauncher.widgets.WidgetSpec
 import dev.omalauncher.widgets.lang.text
 import dev.omalauncher.widgets.render.WidgetContent
@@ -70,13 +72,15 @@ internal fun WidgetTile(
     keyboard: Float = 0f,
     /** Home's tile frame around it; off in another launcher, which shows widgets in its own way. */
     framed: Boolean = true,
+    /** Its own opacity and outline, from layout.toml. */
+    look: TileLook = TileLook.DEFAULT,
 ) {
     val bare = spec.isFace && waitsForLinux == null && instance != null && needs.isEmpty()
     Box(
         modifier
             .then(
                 when {
-                    !bare && framed -> Modifier.tile(focused)
+                    !bare && framed -> Modifier.tile(focused, look)
                     focused -> Modifier.screenBorder(LauncherStyle.focusWidth, LauncherStyle.focusBorder, LocalScreenShape.current)
                     else -> Modifier
                 },
@@ -124,10 +128,10 @@ internal fun WidgetTile(
 @Composable
 private fun LinuxPlaceholder(
     name: String,
-    phase: LinuxPhase,
+    linux: LinuxPhase,
     onInstall: () -> Unit,
 ) {
-    val stopped = phase == LinuxPhase.Stopped
+    val stopped = linux == LinuxPhase.Off
     LauncherDirection {
     Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         BasicText(name, style = Mono.copy(color = Palette.muted), maxLines = 1)
@@ -139,13 +143,17 @@ private fun LinuxPlaceholder(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        val button =
-            when (phase) {
-                LinuxPhase.Stopped -> R.string.home_start_linux
-                LinuxPhase.Installing -> R.string.home_installing
-                else -> R.string.home_install
-            }
-        TileButton(stringResource(button), Palette.accent, onInstall)
+        TileButton(
+            stringResource(
+                when (linux) {
+                    LinuxPhase.Installing -> R.string.home_installing
+                    LinuxPhase.Off -> R.string.fork_home_start
+                    else -> R.string.home_install
+                },
+            ),
+            Palette.accent,
+            onInstall,
+        )
     }
     }
 }

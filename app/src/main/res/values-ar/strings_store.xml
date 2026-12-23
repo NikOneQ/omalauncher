@@ -35,6 +35,7 @@
     <!-- The store's tabs; the others are categories the store names. -->
     <string name="store_tab_all">الكل</string>
     <string name="store_tab_new">جديدة</string>
+    <string name="store_tab_official">رسمية</string>
     <string name="store_tab_installed">مثبتة</string>
     <!-- The category of one the store gives none: a tab, and on its card. -->
     <string name="store_category_other">أخرى</string>
@@ -54,6 +55,7 @@
 
     <!-- %1$s is what they are, like "widgets"; %2$s the store's repo, like "SimonSchubert/omarchy-widgets". -->
     <string name="store_reviewed">\u200f%1$s تمت مراجعتها، من ⁨github.com/%2$s⁩</string>
+    <string name="store_official">\u200f%1$s رسمية تأتي مع Omalauncher+، مثبتة من التطبيق</string>
     <string name="store_loading">جارٍ التحميل…</string>
     <!-- %1$s is what they are, like "widgets". -->
     <string name="store_empty">لا توجد %1$s بعد</string>

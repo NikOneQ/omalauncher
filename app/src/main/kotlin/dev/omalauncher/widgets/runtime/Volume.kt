@@ -1,8 +1,8 @@
 package dev.omalauncher.widgets.runtime
 
 import dev.omalauncher.system.changeObserver
-import dev.omalauncher.system.hasPermission
 import dev.omalauncher.system.registerNotExported
+import dev.omalauncher.system.hasPermission
 import android.Manifest
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice

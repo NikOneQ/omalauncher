@@ -150,6 +150,7 @@ fun placeWallpaper(
 fun DrawScope.drawWallpaper(
     image: ImageBitmap,
     offset: Float,
+    alpha: Float = 1f,
 ) {
     val at = placeWallpaper(image.width, image.height, size.width.toInt(), size.height.toInt(), offset)
     withTransform({
@@ -157,6 +158,6 @@ fun DrawScope.drawWallpaper(
         translate(at.x, at.y)
         scale(at.scale, at.scale, Offset.Zero)
     }) {
-        drawImage(image, filterQuality = FilterQuality.Medium)
+        drawImage(image, alpha = alpha, filterQuality = FilterQuality.Medium)
     }
 }

@@ -18,8 +18,6 @@
     <string name="style_icons">icons</string>
     <string name="style_monochrome">monochrome</string>
     <string name="style_colored">colored</string>
-    <string name="style_icon_pack">icon pack</string>
-    <string name="style_icon_pack_none">none</string>
     <string name="style_home_apps">home apps</string>
     <string name="style_boxed">boxed</string>
     <string name="style_icon_only">icon only</string>
@@ -170,7 +168,6 @@
     <string name="gestures_swipe_up">swipe up</string>
     <string name="gestures_swipe_down">swipe down</string>
     <string name="gestures_double_tap">double tap</string>
-    <string name="gestures_lock">lock screen</string>
     <!-- What a swipe opens when it opens no panel. -->
     <string name="gestures_nothing">nothing</string>
     <!-- %1$s is a panel's name. -->
@@ -190,7 +187,6 @@
     <!-- %1$s is a panel's name, "the stock drawer" or "nothing". -->
     <string name="gestures_drawer_shows">the drawer shows %1$s</string>
     <string name="gestures_swipe_down_nothing">swiping down opens nothing</string>
-    <string name="gestures_double_tap_nothing">double tap does nothing</string>
     <!-- %1$s is what happens meanwhile, like "the drawer shows the stock drawer"; %2$s the widget language's error, in English. -->
     <string name="gestures_until_fixed">%1$s until it\'s fixed: %2$s</string>
     <!-- %1$s is the widget language's error, in English. -->

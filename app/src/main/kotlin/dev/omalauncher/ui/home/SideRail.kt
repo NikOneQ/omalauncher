@@ -55,6 +55,7 @@ import dev.omalauncher.ui.Mono
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.tile
+import dev.omalauncher.linux.LinuxState
 import dev.omalauncher.apps.AppHandlers
 import dev.omalauncher.apps.recentApps
 import dev.omalauncher.ui.Mark

@@ -1,5 +1,6 @@
 package dev.omalauncher.ui
 
+import dev.omalauncher.widgets.TileLook
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,11 +50,21 @@ val ReadingWidth = 640.dp
 val LocalTileOpacity = compositionLocalOf<Double?> { null }
 
 @Composable
-fun Modifier.tile(focused: Boolean = false): Modifier =
+fun Modifier.tile(
+    focused: Boolean = false,
+    /** A widget's own look (layout.toml), over the style's opacity and outline. */
+    look: TileLook = TileLook.DEFAULT,
+): Modifier =
     frost(if (LauncherStyle.style[Style.TILE_FROST] || LauncherStyle.style[Style.TILE_LIQUID]) Style.TILE_FROST_DP else 0.0) { 16f * LauncherStyle.cornerScale }.frame(
-        if (focused) LauncherStyle.focusWidth else LauncherStyle.borderWidth,
+        when {
+            focused -> LauncherStyle.focusWidth
+            look.border -> LauncherStyle.borderWidth
+            else -> 0.dp
+        },
         if (focused) LauncherStyle.focusBorder else LauncherStyle.tileBorder,
-        LocalTileOpacity.current?.let { Palette.background.copy(alpha = it.toFloat()) } ?: Palette.glass,
+        look.opacity?.let { Palette.background.copy(alpha = it.toFloat()) }
+            ?: LocalTileOpacity.current?.let { Palette.background.copy(alpha = it.toFloat()) }
+            ?: Palette.glass,
     )
 
 /**

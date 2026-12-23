@@ -27,7 +27,7 @@
     <string name="settings_packages">パッケージ</string>
     <string name="settings_packages_subtitle">pacman と AUR で Linux のアプリやツールを追加</string>
     <string name="settings_home_app">デフォルトのホームアプリ</string>
-    <string name="settings_home_app_subtitle">Omalauncher をホーム画面にする</string>
+    <string name="settings_home_app_subtitle">Omalauncher+ をホーム画面にする · アプリのショートカットに必要です</string>
     <string name="settings_local_network">ローカルネットワーク</string>
     <string name="settings_local_network_subtitle">ウィジェットと linux からプリンタや home assistant などに接続</string>
     <string name="settings_permissions">権限</string>
@@ -54,6 +54,7 @@
     <string name="permissions_call_log_uses">通話（スワイプで削除も） · 電話アプリ</string>
     <string name="permissions_sms">SMS</string>
     <string name="permissions_sms_uses">SMS（書いたものの送信も） · メッセージアプリとウィジェット</string>
+    <string name="screen_lock_description">ホームをダブルタップしたときやウィジェットが求めたときに、Omalauncher が画面をロックできるようにします。イベントを受け取らず、画面の内容も読みません。</string>
     <string name="permissions_restricted_settings">⋮ › 制限付き設定を許可 をタップして、もう一度お試しください</string>
     <string name="permissions_contacts">連絡先</string>
     <string name="permissions_contacts_uses">名前と番号（読み取りのみ） · 電話アプリ</string>
@@ -71,7 +72,7 @@
     <string name="settings_android">android の設定</string>
     <string name="settings_android_subtitle">スマートフォンのシステム設定</string>
     <string name="settings_licenses">ライセンス</string>
-    <string name="settings_licenses_subtitle">Omalauncher に含まれるオープンソースソフトウェア</string>
+    <string name="settings_licenses_subtitle">Omalauncher+ に含まれるオープンソースソフトウェア</string>
     <string name="settings_hall_of_fame">殿堂</string>
     <string name="hall_of_fame_empty">まだ投稿はありません</string>
     <string name="hall_of_fame_offline">X から投稿を読み込めませんでした</string>

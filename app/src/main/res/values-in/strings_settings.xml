@@ -27,7 +27,7 @@
     <string name="settings_packages">paket</string>
     <string name="settings_packages_subtitle">instal aplikasi dan alat Linux dengan pacman dan AUR</string>
     <string name="settings_home_app">aplikasi layar utama default</string>
-    <string name="settings_home_app_subtitle">jadikan Omalauncher layar utama kamu</string>
+    <string name="settings_home_app_subtitle">jadikan Omalauncher+ layar utama kamu · pintasan aplikasi memerlukannya</string>
     <string name="settings_local_network">jaringan lokal</string>
     <string name="settings_local_network_subtitle">izinkan widget dan linux mengakses printer, home assistant, …</string>
     <string name="settings_permissions">izin</string>
@@ -54,6 +54,7 @@
     <string name="permissions_call_log_uses">panggilanmu, dan menghapus yang kamu geser · aplikasi telepon</string>
     <string name="permissions_sms">SMS</string>
     <string name="permissions_sms_uses">SMS-mu, dan mengirim yang kamu tulis · aplikasi dan widget pesan</string>
+    <string name="screen_lock_description">Membuat Omalauncher mengunci layar saat kamu mengetuk beranda dua kali atau widget memintanya. Tidak menerima peristiwa dan tidak membaca apa pun di layar.</string>
     <string name="permissions_restricted_settings">ketuk ⋮ › izinkan setelan terbatas, lalu coba lagi</string>
     <string name="permissions_contacts">kontak</string>
     <string name="permissions_contacts_uses">nama dan nomor, hanya dibaca · aplikasi telepon</string>
@@ -71,7 +72,7 @@
     <string name="settings_android">setelan android</string>
     <string name="settings_android_subtitle">setelan sistem ponsel</string>
     <string name="settings_licenses">lisensi</string>
-    <string name="settings_licenses_subtitle">perangkat lunak open source di Omalauncher</string>
+    <string name="settings_licenses_subtitle">perangkat lunak open source di Omalauncher+</string>
     <string name="settings_hall_of_fame">hall of fame</string>
     <string name="hall_of_fame_empty">belum ada postingan</string>
     <string name="hall_of_fame_offline">tidak dapat memuat postingan dari X</string>

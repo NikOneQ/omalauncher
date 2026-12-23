@@ -35,22 +35,32 @@ import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.card
 import dev.omalauncher.ui.passesKeys
 import dev.omalauncher.ui.takesPassedKeys
+import dev.omalauncher.ui.AgentStatusSetting
 
 @Composable
 fun AgentsScreen(
     runtime: Runtime,
     onDismiss: () -> Unit,
     onOpen: (Agent) -> Unit,
+    /** Opens the scheduled jobs, which run these agents. */
+    onJobs: () -> Unit = {},
 ) {
     val store = runtime.agents
     val scope = rememberCoroutineScope()
-    OverlayPanel(stringResource(R.string.agents_title), onDismiss, contentWidth = ReadingWidth, scrollsUnderBars = true) {
+    OverlayPanel(
+        stringResource(R.string.agents_title),
+        onDismiss,
+        actions = { BracketAction(stringResource(R.string.jobs_open), Palette.accent, onClick = onJobs) },
+        contentWidth = ReadingWidth,
+        scrollsUnderBars = true,
+    ) {
         BasicText(
             stringResource(R.string.agents_intro),
             Modifier.padding(vertical = 8.dp),
             style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
         )
-        LazyColumn(contentPadding = LocalPanelScrollEnd.current, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        AgentStatusSetting(runtime)
+        LazyColumn(Modifier.padding(top = 8.dp), contentPadding = LocalPanelScrollEnd.current, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(AGENTS, key = { it.bin }) { agent ->
                 AgentRow(
                     agent = agent,
