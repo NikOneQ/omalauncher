@@ -7,7 +7,7 @@
 # Uses the commits the app pins (ThemeStore.OMARCHY_REF and BACKGROUNDS_REF): the names must match their files.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-store=app/src/main/kotlin/dev/omalauncher/pp/theme/ThemeStore.kt
+store=app/src/main/kotlin/dev/omalauncher/theme/ThemeStore.kt
 ref=$(sed -n 's/.*const val OMARCHY_REF = "\([0-9a-f]*\)".*/\1/p' "$store")
 bgref=$(sed -n 's/.*const val BACKGROUNDS_REF = "\([0-9a-f]*\)".*/\1/p' "$store")
 [ -n "$ref" ] && [ -n "$bgref" ] || { echo "OMARCHY_REF or BACKGROUNDS_REF not found" >&2; exit 1; }

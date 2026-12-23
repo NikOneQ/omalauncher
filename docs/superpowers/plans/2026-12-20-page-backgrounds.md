@@ -35,8 +35,8 @@
 ### Task 1: `background` on pages in layout.toml
 
 **Files:**
-- Modify: `app/src/main/kotlin/dev/omalauncher/pp/widgets/HomeFile.kt`
-- Test: `app/src/test/kotlin/dev/omalauncher/pp/widgets/HomeFileTest.kt`
+- Modify: `app/src/main/kotlin/dev/omalauncher/widgets/HomeFile.kt`
+- Test: `app/src/test/kotlin/dev/omalauncher/widgets/HomeFileTest.kt`
 
 **Interfaces:**
 - Produces: `FacePage(file: String, background: String? = null)`, `TilePage(tiles: List<Tile>, background: String? = null)`, `sealed interface PageEntry { val background: String? }`; `HomeFile.backgrounds(pages: List<PageEntry>): Map<Int, String>` (page number, as `numbers()` gives it, → name; first entry with a background wins).
@@ -86,9 +86,9 @@ Expected: compile failure (no `background` parameter).
 ### Task 2: Backgrounds kept with their pages
 
 **Files:**
-- Create: `app/src/main/kotlin/dev/omalauncher/pp/widgets/PageBackgroundMap.kt`
-- Modify: `app/src/main/kotlin/dev/omalauncher/pp/widgets/HomeStore.kt`, `app/src/main/kotlin/dev/omalauncher/pp/widgets/WidgetEngine.kt` (`arrangePages`, `removePage`), `app/src/main/kotlin/dev/omalauncher/pp/theme/ThemeStore.kt` (`removeBackground`, `pageImage`), `app/src/main/kotlin/dev/omalauncher/pp/Runtime.kt` (wiring)
-- Test: `app/src/test/kotlin/dev/omalauncher/pp/widgets/PageBackgroundMapTest.kt`
+- Create: `app/src/main/kotlin/dev/omalauncher/widgets/PageBackgroundMap.kt`
+- Modify: `app/src/main/kotlin/dev/omalauncher/widgets/HomeStore.kt`, `app/src/main/kotlin/dev/omalauncher/widgets/WidgetEngine.kt` (`arrangePages`, `removePage`), `app/src/main/kotlin/dev/omalauncher/theme/ThemeStore.kt` (`removeBackground`, `pageImage`), `app/src/main/kotlin/dev/omalauncher/Runtime.kt` (wiring)
+- Test: `app/src/test/kotlin/dev/omalauncher/widgets/PageBackgroundMapTest.kt`
 
 **Interfaces:**
 - Consumes: Task 1's `PageEntry.background`, `HomeFile.backgrounds`.
@@ -157,7 +157,7 @@ Expected: PASS.
 ### Task 3: The fade/slide setting
 
 **Files:**
-- Modify: `app/src/main/kotlin/dev/omalauncher/pp/theme/ForkStyle.kt`, `app/src/main/kotlin/dev/omalauncher/pp/theme/Style.kt` (the `ALL` list only), `app/src/main/kotlin/dev/omalauncher/pp/ui/settings/StyleScreen.kt` (one `item`)
+- Modify: `app/src/main/kotlin/dev/omalauncher/theme/ForkStyle.kt`, `app/src/main/kotlin/dev/omalauncher/theme/Style.kt` (the `ALL` list only), `app/src/main/kotlin/dev/omalauncher/ui/settings/StyleScreen.kt` (one `item`)
 - Create (via script): `app/src/main/res/values*/strings_page_backgrounds.xml`
 
 **Interfaces:**
@@ -184,8 +184,8 @@ Expected: PASS, including `HardcodedTextTest`, `CommentPolicyTest` and any test 
 ### Task 4: Layers to draw
 
 **Files:**
-- Create: `app/src/main/kotlin/dev/omalauncher/pp/ui/home/PageBackgrounds.kt`
-- Test: `app/src/test/kotlin/dev/omalauncher/pp/ui/home/PageBackgroundsTest.kt`
+- Create: `app/src/main/kotlin/dev/omalauncher/ui/home/PageBackgrounds.kt`
+- Test: `app/src/test/kotlin/dev/omalauncher/ui/home/PageBackgroundsTest.kt`
 
 **Interfaces:**
 - Produces:
@@ -221,8 +221,8 @@ Expected: compile failure.
 ### Task 5: Drawing the pages' backgrounds
 
 **Files:**
-- Modify: `app/src/main/kotlin/dev/omalauncher/pp/ui/home/LauncherState.kt`, `app/src/main/kotlin/dev/omalauncher/pp/ui/home/Home.kt` (next to the `wallpaperOffset` `LaunchedEffect`), `app/src/main/kotlin/dev/omalauncher/pp/ui/home/Launcher.kt` (the wallpaper `Canvas` and `showOwnBackground`)
-- Create: `app/src/main/kotlin/dev/omalauncher/pp/ui/home/PageBackgroundImages.kt` (decode cache)
+- Modify: `app/src/main/kotlin/dev/omalauncher/ui/home/LauncherState.kt`, `app/src/main/kotlin/dev/omalauncher/ui/home/Home.kt` (next to the `wallpaperOffset` `LaunchedEffect`), `app/src/main/kotlin/dev/omalauncher/ui/home/Launcher.kt` (the wallpaper `Canvas` and `showOwnBackground`)
+- Create: `app/src/main/kotlin/dev/omalauncher/ui/home/PageBackgroundImages.kt` (decode cache)
 
 **Interfaces:**
 - Consumes: Task 2 `HomeStore.background`, `ThemeStore.pageImage`; Task 3 setting; Task 4 `backdropLayers`, `slotImage`.
@@ -248,7 +248,7 @@ Expected: BUILD SUCCESSFUL.
 ### Task 6: Frost follows its page
 
 **Files:**
-- Modify: `app/src/main/kotlin/dev/omalauncher/pp/widgets/render/Frost.kt` (`Backdrop`, `FrostCache`, `FrostNode.draw`), `app/src/main/kotlin/dev/omalauncher/pp/ui/home/HomeGrid.kt` (provide per slot inside the `HorizontalPager` content)
+- Modify: `app/src/main/kotlin/dev/omalauncher/widgets/render/Frost.kt` (`Backdrop`, `FrostCache`, `FrostNode.draw`), `app/src/main/kotlin/dev/omalauncher/ui/home/HomeGrid.kt` (provide per slot inside the `HorizontalPager` content)
 
 **Interfaces:**
 - Consumes: `LauncherState.slotBackgrounds`, `slotPosition` (pass into `HomeGrid` as lambdas from `Home.kt`).
@@ -270,8 +270,8 @@ Expected: BUILD SUCCESSFUL.
 ### Task 7: The strip, and the home menu
 
 **Files:**
-- Create: `app/src/main/kotlin/dev/omalauncher/pp/ui/home/PageBackgroundStrip.kt`
-- Modify: `app/src/main/kotlin/dev/omalauncher/pp/ui/home/HomeGrid.kt` (`onLongPressEmpty: (page: Int) -> Unit`, passing `shown[side]`), `app/src/main/kotlin/dev/omalauncher/pp/ui/home/Home.kt` (sets `state.homeMenuPage`), `app/src/main/kotlin/dev/omalauncher/pp/ui/home/LauncherState.kt` (`var homeMenuPage: Int?`), `app/src/main/kotlin/dev/omalauncher/pp/ui/home/HomeMenu.kt` (the section), `app/src/main/kotlin/dev/omalauncher/pp/ui/settings/StyleScreen.kt` (`Thumbnail` stays `internal`; reuse it)
+- Create: `app/src/main/kotlin/dev/omalauncher/ui/home/PageBackgroundStrip.kt`
+- Modify: `app/src/main/kotlin/dev/omalauncher/ui/home/HomeGrid.kt` (`onLongPressEmpty: (page: Int) -> Unit`, passing `shown[side]`), `app/src/main/kotlin/dev/omalauncher/ui/home/Home.kt` (sets `state.homeMenuPage`), `app/src/main/kotlin/dev/omalauncher/ui/home/LauncherState.kt` (`var homeMenuPage: Int?`), `app/src/main/kotlin/dev/omalauncher/ui/home/HomeMenu.kt` (the section), `app/src/main/kotlin/dev/omalauncher/ui/settings/StyleScreen.kt` (`Thumbnail` stays `internal`; reuse it)
 - Strings via `scripts/add-string.py page_backgrounds`
 
 **Interfaces:**
@@ -299,7 +299,7 @@ Expected: BUILD SUCCESSFUL, `HardcodedTextTest` passes.
 ### Task 8: Settings › pages
 
 **Files:**
-- Modify: `app/src/main/kotlin/dev/omalauncher/pp/ui/home/PagesScreen.kt` (`PageRow` gets a thumbnail and an action; a dialog or overlay holding `PageBackgroundStrip`)
+- Modify: `app/src/main/kotlin/dev/omalauncher/ui/home/PagesScreen.kt` (`PageRow` gets a thumbnail and an action; a dialog or overlay holding `PageBackgroundStrip`)
 - Strings via `scripts/add-string.py page_backgrounds`
 
 **Interfaces:**

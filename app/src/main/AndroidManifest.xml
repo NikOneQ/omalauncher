@@ -562,7 +562,7 @@
             android:enabled="false"
             android:exported="true">
             <intent-filter>
-                <action android:name="dev.omalauncher.pp.action.SET" />
+                <action android:name="dev.omalauncher.action.SET" />
             </intent-filter>
         </receiver>
 

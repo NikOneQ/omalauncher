@@ -12,7 +12,7 @@ val cli: SourceSet by sourceSets.creating {
 configurations[cli.implementationConfigurationName].extendsFrom(configurations.implementation.get())
 
 application {
-    mainClass = "dev.omalauncher.pp.widgets.cli.MainKt"
+    mainClass = "dev.omalauncher.widgets.cli.MainKt"
     applicationName = "owl"
 }
 
@@ -25,7 +25,7 @@ dependencies {
 tasks.register<Jar>("owlJar") {
     archiveFileName = "owl.jar"
     destinationDirectory = layout.buildDirectory.dir("cli")
-    manifest { attributes["Main-Class"] = "dev.omalauncher.pp.widgets.cli.MainKt" }
+    manifest { attributes["Main-Class"] = "dev.omalauncher.widgets.cli.MainKt" }
     from(sourceSets.main.get().output, cli.output)
     from(cli.runtimeClasspath.filter { it.name.endsWith(".jar") }.map { zipTree(it) })
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE

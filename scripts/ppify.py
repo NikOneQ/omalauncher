@@ -8,12 +8,12 @@ from pathlib import Path
 SKIP_CONTENT = ("docs/plans/", ".claude/", "AGENTS.md", "fastlane/", "scripts/play-crashes.sh", "scripts/ppify.py")
 
 RULES = [
-    (re.compile(r"^package dev\.omalauncher[ \t]*$", re.M), "package dev.omalauncher.pp"),
-    (re.compile(r"\bdev\.omalauncher\.(?!pp\b)(?=[A-Za-z_$])"), "dev.omalauncher.pp."),
+    (re.compile(r"^package dev\.omalauncher[ \t]*$", re.M), "package dev.omalauncher"),
+    (re.compile(r"\bdev\.omalauncher\.(?!pp\b)(?=[A-Za-z_$])"), "dev.omalauncher."),
     (re.compile(r"\bdev\\\.omalauncher\\\.(?!pp\b)(?=[A-Za-z_])"), r"dev\\.omalauncher\\.pp\\."),
-    (re.compile(r"\bdev/omalauncher/(?!pp\b)(?=[A-Za-z_])"), "dev/omalauncher/pp/"),
-    (re.compile(r"\bkotlin/dev/omalauncher(?=\")"), "kotlin/dev/omalauncher/pp"),
-    (re.compile(r"\bJava_dev_omalauncher_(?!pp_)"), "Java_dev_omalauncher_pp_"),
+    (re.compile(r"\bdev/omalauncher/(?!pp\b)(?=[A-Za-z_])"), "dev/omalauncher/"),
+    (re.compile(r"\bkotlin/dev/omalauncher(?=\")"), "kotlin/dev/omalauncher"),
+    (re.compile(r"\bJava_dev_omalauncher_(?!pp_)"), "Java_dev_omalauncher_"),
 ]
 
 
@@ -55,8 +55,8 @@ def rewrite(root):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Rewrite a checkout of upstream Omalauncher into OmaLauncher++'s dev.omalauncher.pp namespace, in place: "
-        "Kotlin sources move under dev/omalauncher/pp/, and package names, imports, paths and JNI symbols follow. "
+        description="Rewrite a checkout of upstream Omalauncher into OmaLauncher++'s dev.omalauncher namespace, in place: "
+        "Kotlin sources move under dev/omalauncher/, and package names, imports, paths and JNI symbols follow. "
         "The app id (a bare dev.omalauncher), URLs, the omalauncher command and ~/.config/omalauncher stay. "
         "See .claude/skills/merge-upstream.",
     )

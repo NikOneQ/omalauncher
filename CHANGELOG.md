@@ -448,7 +448,7 @@ The first stable release since 2.5.0: everything from the 2.6.0 betas below, and
 
 ## 1.0.0 (versionCode 27) – 2026-10-30
 
-- The fork is OmaLauncher++ now, an app of its own (`dev.omalauncher.pp`) that installs
+- The fork is OmaLauncher++ now, an app of its own (`dev.omalauncher`) that installs
   next to Omalauncher, on its own versions. Settings › backup carries home, the style,
   widgets, faces, owl apps and themes over from an Omalauncher fork build.
 - On top of Omalauncher 0.16.0: Android widgets on home, the private space on a drawer tab,

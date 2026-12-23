@@ -13,7 +13,7 @@ their name. Sending fork-only features upstream is for the user to decide.
 ## 1. Make it upstream's
 
 `scripts/pp-patch.sh to-upstream <commit>` prints one commit as a patch in
-upstream's namespace: `dev.omalauncher.pp` becomes `dev.omalauncher` in paths,
+upstream's namespace: `dev.omalauncher` becomes `dev.omalauncher` in paths,
 packages, imports, the app id and JNI symbols.
 
 ```sh

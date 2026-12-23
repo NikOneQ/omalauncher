@@ -1,13 +1,13 @@
 ---
 name: cherry-pick-upstream
-description: Use when OmaLauncher++ needs one specific Omalauncher (upstream) commit before the next full merge, such as a crash fix, a security fix or a small feature a user asked for, or when git cherry-pick of an upstream commit fails because upstream's files are under dev/omalauncher/ instead of dev/omalauncher/pp/.
+description: Use when OmaLauncher++ needs one specific Omalauncher (upstream) commit before the next full merge, such as a crash fix, a security fix or a small feature a user asked for, or when git cherry-pick of an upstream commit fails because upstream's files are under dev/omalauncher/ instead of dev/omalauncher/.
 argument-hint: "<upstream commit>"
 ---
 
 # Pick one upstream commit
 
 Upstream's paths and packages are `dev.omalauncher`, the fork's
-`dev.omalauncher.pp`, so `git cherry-pick` finds none of the files. Instead,
+`dev.omalauncher`, so `git cherry-pick` finds none of the files. Instead,
 `scripts/pp-patch.sh from-upstream <commit>` rewrites the commit with
 `scripts/ppify.py` and prints it as a patch with the original author and
 message, ready for `git am -3`.

@@ -6,7 +6,7 @@
 #include <string.h>
 #include <unistd.h>
 
-#define FN(name) Java_dev_omalauncher_pp_linux_ProcStatNative_##name
+#define FN(name) Java_dev_omalauncher_linux_ProcStatNative_##name
 
 // Kotlin's toLongOrNull ?: 0 of a field of digits, as /proc writes them.
 static int64_t number(const char *s, int n) {

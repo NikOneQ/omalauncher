@@ -4,7 +4,7 @@ set -euo pipefail
 usage() {
   echo "usage: scripts/pp-patch.sh from-upstream <upstream commit> | to-upstream <our commit>" >&2
   echo "Prints the commit as a patch for git am -3, rewritten into the other repo's namespace" >&2
-  echo "(dev.omalauncher.pp here, dev.omalauncher upstream), with its author and message." >&2
+  echo "(dev.omalauncher here, dev.omalauncher upstream), with its author and message." >&2
   exit 2
 }
 [ $# -eq 2 ] || usage
@@ -31,9 +31,9 @@ case "$1" in
     ;;
   to-upstream)
     git format-patch -1 --stdout --binary "$COMMIT" | sed -E \
-      -e 's#dev\.omalauncher\.pp\b#dev.omalauncher#g' \
-      -e 's#dev/omalauncher/pp\b#dev/omalauncher#g' \
-      -e 's#Java_dev_omalauncher_pp_#Java_dev_omalauncher_#g' \
+      -e 's#dev\.omalauncher\b#dev.omalauncher#g' \
+      -e 's#dev/omalauncher\b#dev/omalauncher#g' \
+      -e 's#Java_dev_omalauncher_#Java_dev_omalauncher_#g' \
       -e 's#dev\\\.omalauncher\\\.pp\\\.#dev\\.omalauncher\\.#g'
     ;;
   *) usage ;;

@@ -13,7 +13,7 @@ set -euo pipefail
 serial=${1:?usage: release-smoke.sh <adb serial> [apk] [starts per language]}
 apk=${2:-app/build/outputs/apk/foss/release/app-foss-release.apk}
 starts=${3:-10}
-pkg=dev.omalauncher.pp
+pkg=dev.omalauncher
 adb=(adb -s "$serial")
 
 before=$("${adb[@]}" shell cmd locale get-app-locales $pkg | sed -n 's/.*\[\(.*\)\].*/\1/p')

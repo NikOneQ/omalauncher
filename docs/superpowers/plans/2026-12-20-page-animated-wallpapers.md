@@ -33,8 +33,8 @@
 ### Task 1: The model and the pure functions
 
 **Files:**
-- Modify: `app/src/main/kotlin/dev/omalauncher/pp/ui/home/PageBackgrounds.kt`, its callers (`PageBackdrop.kt`, `Launcher.kt`, `LauncherState.kt`) mechanically
-- Test: `app/src/test/kotlin/dev/omalauncher/pp/ui/home/PageBackgroundsTest.kt`
+- Modify: `app/src/main/kotlin/dev/omalauncher/ui/home/PageBackgrounds.kt`, its callers (`PageBackdrop.kt`, `Launcher.kt`, `LauncherState.kt`) mechanically
+- Test: `app/src/test/kotlin/dev/omalauncher/ui/home/PageBackgroundsTest.kt`
 
 **Interfaces:**
 - Produces:
@@ -90,9 +90,9 @@ Expected: PASS / BUILD SUCCESSFUL.
 ### Task 2: Running and drawing animated page backgrounds
 
 **Files:**
-- Create: `app/src/main/kotlin/dev/omalauncher/pp/ui/home/PageWallpapers.kt` (holder)
-- Modify: `app/src/main/kotlin/dev/omalauncher/pp/ui/home/PageBackdrop.kt` (resolution, `showsPageBackdrop`, drawing)
-- Test: `app/src/test/kotlin/dev/omalauncher/pp/ui/home/PageWallpapersTest.kt`
+- Create: `app/src/main/kotlin/dev/omalauncher/ui/home/PageWallpapers.kt` (holder)
+- Modify: `app/src/main/kotlin/dev/omalauncher/ui/home/PageBackdrop.kt` (resolution, `showsPageBackdrop`, drawing)
+- Test: `app/src/test/kotlin/dev/omalauncher/ui/home/PageWallpapersTest.kt`
 
 **Interfaces:**
 - Consumes: Task 1's model and `resolvePageBackground`; `WidgetEngine.newWallpaper(name, current, shown): WidgetEngine.Wallpaper?`, `WidgetEngine.Wallpaper(file, stamp, instance)`, `engine.wallpapers(): List<WidgetSpec>`, `engine.wallpaperEdits()`, `engine.visible`, `WallpaperContent(inst)`, `instance.stop()()`.
@@ -133,8 +133,8 @@ Expected: BUILD SUCCESSFUL.
 ### Task 3: Pause the covered common animation
 
 **Files:**
-- Create: `app/src/main/kotlin/dev/omalauncher/pp/theme/HomeWallpaperCover.kt`
-- Modify: `app/src/main/kotlin/dev/omalauncher/pp/ui/home/PageBackdrop.kt` (publish), `app/src/main/kotlin/dev/omalauncher/pp/theme/OmarchyWallpaperService.kt` (one condition in the `shown` lambda passed to `newWallpaper`, around line 248)
+- Create: `app/src/main/kotlin/dev/omalauncher/theme/HomeWallpaperCover.kt`
+- Modify: `app/src/main/kotlin/dev/omalauncher/ui/home/PageBackdrop.kt` (publish), `app/src/main/kotlin/dev/omalauncher/theme/OmarchyWallpaperService.kt` (one condition in the `shown` lambda passed to `newWallpaper`, around line 248)
 
 **Interfaces:**
 - Consumes: Task 1 `commonCovered(layers)`.
@@ -156,7 +156,7 @@ Expected: BUILD SUCCESSFUL (the decision's logic is `commonCovered`, tested in T
 ### Task 4: Picking animated wallpapers for a page
 
 **Files:**
-- Modify: `app/src/main/kotlin/dev/omalauncher/pp/ui/home/PageBackgroundStrip.kt`, `app/src/main/kotlin/dev/omalauncher/pp/ui/home/PageBackgroundRow.kt`
+- Modify: `app/src/main/kotlin/dev/omalauncher/ui/home/PageBackgroundStrip.kt`, `app/src/main/kotlin/dev/omalauncher/ui/home/PageBackgroundRow.kt`
 - Remove: string `page_background_animated` from every `values*/strings_page_backgrounds.xml`
 
 **Interfaces:**
@@ -178,7 +178,7 @@ Expected: BUILD SUCCESSFUL, `HardcodedTextTest` passes.
 ### Task 5: Docs and the full check
 
 **Files:**
-- Modify: `app/src/main/kotlin/dev/omalauncher/pp/widgets/HomeFile.kt` (HEADER background line), `app/src/main/assets/widgets/docs/home.md`
+- Modify: `app/src/main/kotlin/dev/omalauncher/widgets/HomeFile.kt` (HEADER background line), `app/src/main/assets/widgets/docs/home.md`
 
 - [ ] **Step 1: Docs:** the HEADER line becomes `# A page may take background = "file.jpg", an image from the style's backgrounds, or "wallpaper-name.owl", an animated wallpaper, shown behind that page only.`; `home.md`'s background bullet says the same, drops "While home shows an animated wallpaper, pages' own images aren't drawn", and says an animated page background runs only while its page shows.
 

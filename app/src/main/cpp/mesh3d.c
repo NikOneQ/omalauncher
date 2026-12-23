@@ -7,7 +7,7 @@
 #include <string.h>
 #include <math.h>
 
-#define FN(name) Java_dev_omalauncher_pp_widgets_render_MeshNative_##name
+#define FN(name) Java_dev_omalauncher_widgets_render_MeshNative_##name
 
 typedef struct {
     int n, cap;

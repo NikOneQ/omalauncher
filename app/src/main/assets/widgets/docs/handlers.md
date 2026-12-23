@@ -319,7 +319,7 @@ widget "kde" {
 
 Another app can put a value into a widget, which reads it from `source ext = external` as `ext.name`: the
 battery as Tasker sees it, a Home Assistant sensor, a step counter. It sends the broadcast
-`dev.omalauncher.pp.action.SET` to the package `dev.omalauncher.pp`, with the extras `widget` (the widget's file
+`dev.omalauncher.action.SET` to the package `dev.omalauncher`, with the extras `widget` (the widget's file
 name, like `77-tasker.owl`; `.owl` may be left off), `key` (letters, digits and `_`) and `value`; one without a
 `value` removes the key. Text that reads as JSON is JSON, as `owl-send … set` takes it, so `"42"` is a number and
 `"[1, 2]"` a list. Values are kept across restarts, at most 64 per widget, and go with the widget's file.
@@ -332,14 +332,14 @@ In Tasker that's a Send Intent action:
 
 | field | value |
 |---|---|
-| Action | `dev.omalauncher.pp.action.SET` |
+| Action | `dev.omalauncher.action.SET` |
 | Extra | `widget:77-tasker.owl` |
 | Extra | `key:battery` |
 | Extra | `value:%BATT` |
-| Package | `dev.omalauncher.pp` |
+| Package | `dev.omalauncher` |
 | Target | Broadcast Receiver |
 
-and from a shell with adb, `am broadcast -a dev.omalauncher.pp.action.SET -p dev.omalauncher.pp --es widget 77-tasker.owl --es key battery --es value 80`.
+and from a shell with adb, `am broadcast -a dev.omalauncher.action.SET -p dev.omalauncher --es widget 77-tasker.owl --es key battery --es value 80`.
 `examples/77-tasker` is a whole widget that talks to Tasker all three ways.
 
 ## Sounds

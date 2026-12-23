@@ -1,6 +1,6 @@
 ---
 name: merge-upstream
-description: Use when merging a new Omalauncher (upstream, SimonSchubert/omalauncher) release or its main into OmaLauncher++, when asked to "pull upstream", "sync with Omalauncher" or "merge upstream changes", or when a plain git merge of upstream/main conflicts on nearly every file because of the dev.omalauncher.pp package rename.
+description: Use when merging a new Omalauncher (upstream, SimonSchubert/omalauncher) release or its main into OmaLauncher++, when asked to "pull upstream", "sync with Omalauncher" or "merge upstream changes", or when a plain git merge of upstream/main conflicts on nearly every file because of the dev.omalauncher package rename.
 argument-hint: "[upstream commit or release, default: upstream's latest release]"
 ---
 
@@ -9,7 +9,7 @@ argument-hint: "[upstream commit or release, default: upstream's latest release]
 Read AGENTS.md first: its rules hold for every line the merge changes.
 
 OmaLauncher++ moved upstream's Kotlin from `dev.omalauncher` to
-`dev.omalauncher.pp`, so a plain `git merge upstream/main` sees almost every
+`dev.omalauncher`, so a plain `git merge upstream/main` sees almost every
 file as moved and conflicts everywhere (247 conflicts for 1.20.0 to 2.1.0).
 Instead, rewrite upstream into the `pp` namespace with `scripts/ppify.py`,
 merge the rewritten trees, and commit the result with upstream's real commit
@@ -149,7 +149,7 @@ since the base, even where git merged it without a conflict:
 
 ```sh
 git diff $B $U -- app/src/main/kotlin/dev/omalauncher/linux/Bootstrap.kt app/src/main/assets/widgets/
-git diff $B main -- app/src/main/kotlin/dev/omalauncher/pp/linux/Bootstrap.kt app/src/main/assets/widgets/
+git diff $B main -- app/src/main/kotlin/dev/omalauncher/linux/Bootstrap.kt app/src/main/assets/widgets/
 ```
 
 Then:
@@ -168,7 +168,7 @@ strings), test fixtures with a package path, comments, and
 `scripts/play-crashes.sh`, which is upstream's Play tool. Anything that names
 a class or a package is a miss for ppify.py: fix it here, and fix the script
 too. A script's `PKG=dev.omalauncher` is a revert: it must say
-`dev.omalauncher.pp`.
+`dev.omalauncher`.
 
 The `join` lists files where the fork's own name or repo now shows less often
 than on `main`: upstream's change put its own back. Look at each one. The
@@ -271,7 +271,7 @@ In this order, each with `--continue` so you see every failure at once:
 Install over an existing OmaLauncher++ install with Linux set up and settings
 changed, not a fresh one: existing installs are what a merge breaks. Open the
 fork's screens whose code the merge touched, start every activity that moved
-(`adb shell am start -n dev.omalauncher.pp/.<Name>`), and for each feature both
+(`adb shell am start -n dev.omalauncher/.<Name>`), and for each feature both
 sides built, check that the fork's old widgets and data still work.
 
 ## 7. Finish

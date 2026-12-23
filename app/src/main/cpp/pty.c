@@ -20,7 +20,7 @@
 #include <android/api-level.h>
 #endif
 
-#define FN(name) Java_dev_omalauncher_pp_terminal_PtyNative_##name
+#define FN(name) Java_dev_omalauncher_terminal_PtyNative_##name
 
 // Whether the child may close its handles with close_range. Android 10 to 12 (and 13, some say) don't allow it to apps:
 // their seccomp kills the program (SIGSYS) rather than failing the call, before the loop could take over. Bionic has

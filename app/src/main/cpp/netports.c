@@ -25,7 +25,7 @@
 // pids[i] and fds[i] name one socket. Returns a line "i address port" per listening TCP
 // socket, or null when the kernel can't lend sockets (no pidfd_getfd, or every try denied).
 JNIEXPORT jstring JNICALL
-Java_dev_omalauncher_pp_linux_NetPorts_listening(JNIEnv *env, jclass cls, jintArray jpids, jintArray jfds) {
+Java_dev_omalauncher_linux_NetPorts_listening(JNIEnv *env, jclass cls, jintArray jpids, jintArray jfds) {
     (void) cls;
     jsize n = (*env)->GetArrayLength(env, jpids);
     if ((*env)->GetArrayLength(env, jfds) != n) return NULL;

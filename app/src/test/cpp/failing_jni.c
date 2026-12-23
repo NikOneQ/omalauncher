@@ -1,9 +1,9 @@
 #include <jni.h>
 #include <stdio.h>
 
-JNIEXPORT jobjectArray JNICALL Java_dev_omalauncher_pp_widgets_render_MeshNative_bsp(JNIEnv *, jclass, jfloatArray, jintArray, jfloatArray,
+JNIEXPORT jobjectArray JNICALL Java_dev_omalauncher_widgets_render_MeshNative_bsp(JNIEnv *, jclass, jfloatArray, jintArray, jfloatArray,
                                                                                   jfloatArray, jfloat, jint);
-JNIEXPORT jobjectArray JNICALL Java_dev_omalauncher_pp_widgets_render_MeshNative_scanObj(JNIEnv *, jclass, jstring);
+JNIEXPORT jobjectArray JNICALL Java_dev_omalauncher_widgets_render_MeshNative_scanObj(JNIEnv *, jclass, jstring);
 
 static JNIEnv *real;
 static struct JNINativeInterface_ table;
@@ -123,20 +123,20 @@ static JNIEnv *start(JNIEnv *env, jint at) {
     return (JNIEnv *)&failing;
 }
 
-JNIEXPORT jobjectArray JNICALL Java_dev_omalauncher_pp_widgets_render_FailingJni_bsp(JNIEnv *env, jclass cls, jint at, jfloatArray points,
+JNIEXPORT jobjectArray JNICALL Java_dev_omalauncher_widgets_render_FailingJni_bsp(JNIEnv *env, jclass cls, jint at, jfloatArray points,
                                                                                   jintArray tris, jfloatArray uvs, jfloatArray fn,
                                                                                   jfloat radius, jint limit) {
-    return Java_dev_omalauncher_pp_widgets_render_MeshNative_bsp(start(env, at), cls, points, tris, uvs, fn, radius, limit);
+    return Java_dev_omalauncher_widgets_render_MeshNative_bsp(start(env, at), cls, points, tris, uvs, fn, radius, limit);
 }
 
-JNIEXPORT jobjectArray JNICALL Java_dev_omalauncher_pp_widgets_render_FailingJni_scanObj(JNIEnv *env, jclass cls, jint at, jstring text) {
-    return Java_dev_omalauncher_pp_widgets_render_MeshNative_scanObj(start(env, at), cls, text);
+JNIEXPORT jobjectArray JNICALL Java_dev_omalauncher_widgets_render_FailingJni_scanObj(JNIEnv *env, jclass cls, jint at, jstring text) {
+    return Java_dev_omalauncher_widgets_render_MeshNative_scanObj(start(env, at), cls, text);
 }
 
-JNIEXPORT jint JNICALL Java_dev_omalauncher_pp_widgets_render_FailingJni_allocations(JNIEnv *env, jclass cls) {
+JNIEXPORT jint JNICALL Java_dev_omalauncher_widgets_render_FailingJni_allocations(JNIEnv *env, jclass cls) {
     return allocations;
 }
 
-JNIEXPORT jstring JNICALL Java_dev_omalauncher_pp_widgets_render_FailingJni_misuse(JNIEnv *env, jclass cls) {
+JNIEXPORT jstring JNICALL Java_dev_omalauncher_widgets_render_FailingJni_misuse(JNIEnv *env, jclass cls) {
     return misuse[0] ? (*env)->NewStringUTF(env, misuse) : NULL;
 }

@@ -5,9 +5,9 @@ widget "tasker" {
   // Talks to Tasker (or any automation app) both ways, from Android: no Linux needed.
   //
   // Tasker → this widget, a value: a Send Intent action with
-  //   Action  dev.omalauncher.pp.action.SET
+  //   Action  dev.omalauncher.action.SET
   //   Extra   widget:77-tasker.owl     Extra key:battery     Extra value:%BATT
-  //   Package dev.omalauncher.pp       Target  Broadcast Receiver
+  //   Package dev.omalauncher       Target  Broadcast Receiver
   // after settings › values from other apps is set to allow. ext.battery is then the value.
   //
   // Tasker → this widget, an event: a Send Intent with Action tasker.EVENT, an Extra what:%evtprm1 and Target

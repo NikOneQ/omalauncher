@@ -8,7 +8,7 @@ window opens as its own Android task, with its own card in Recents.
 OmaLauncher++ is an fork of
 [Omalauncher](https://github.com/SimonSchubert/omalauncher) by Simon Schubert,
 with the features [below](#what-omalauncher-adds) on top. It's its own app
-(`dev.omalauncher.pp`), so it installs next to Omalauncher rather than over it.
+(`dev.omalauncher`), so it installs next to Omalauncher rather than over it.
 Download the APK from the
 [releases](https://github.com/johannSo/omalauncher.pp/releases).
 
@@ -247,14 +247,14 @@ itself, so Omarchy's Super+Space and Super+Enter can't be used.
 JAVA_HOME=<JDK 17> ./scripts/fetch-sherpa.sh  # sherpa-onnx, voice's speech recognition -> app/libs (needs unzip)
 ./gradlew :app:installFossDebug
 # optional: skip the 830 MB download on the device
-adb push ArchLinuxARM-aarch64-latest.tar.gz /sdcard/Android/data/dev.omalauncher.pp/files/
+adb push ArchLinuxARM-aarch64-latest.tar.gz /sdcard/Android/data/dev.omalauncher/files/
 ```
 
 Tests: `./gradlew :owl:test :app:testFossDebugUnitTest`. `./gradlew :owl:owlJar`
 builds `owl/build/cli/owl.jar`, the checker the widget store's CI runs.
 
 In debug builds you can launch guest commands with
-`adb shell am start -n dev.omalauncher.pp/.MainActivity --es exec foot`.
+`adb shell am start -n dev.omalauncher/.MainActivity --es exec foot`.
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the compositor, rendering, GPU
   acceleration, and how updates reach existing installs

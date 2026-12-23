@@ -126,7 +126,7 @@ one:
 
   Use what the drawer and search already use, rather than filtering again.
 - **Every layout.** Check it right to left (debug builds have the `ar-XB`
-  pseudo-locale: `adb shell cmd locale set-app-locales dev.omalauncher.pp
+  pseudo-locale: `adb shell cmd locale set-app-locales dev.omalauncher
   --locales ar-XB`), in landscape, and on a tablet or unfolded screen if the
   feature has a screen of its own.
 
