@@ -942,6 +942,7 @@ class NativeTerminalView(
 
                 override fun onDoubleTap(e: MotionEvent): Boolean {
                     if (scaling) return false
+                    if (cells.text(cells.index(colAt(e.x), rowAt(e.y))).isBlank()) return true
                     performHapticFeedback(HapticFeedbackConstants.TEXT_HANDLE_MOVE)
                     selectFrom(e.x, e.y)
                     return true

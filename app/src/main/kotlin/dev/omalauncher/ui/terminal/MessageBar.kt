@@ -4,12 +4,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.view.HapticFeedbackConstants
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -164,11 +158,7 @@ internal fun MessageBar(
 ) {
     LaunchedEffect(message) { message.shown() }
     Column(modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp)) {
-        AnimatedVisibility(
-            message.focused,
-            enter = expandVertically(spring(dampingRatio = 0.8f, stiffness = 400f)) + fadeIn(),
-            exit = shrinkVertically(spring(stiffness = 400f)) + fadeOut(),
-        ) { Tools(message, terminal, onImages) }
+        Tools(message, terminal, onImages)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
             RoundKey(stringResource(R.string.home_news_close), Palette.foreground.copy(alpha = FACE), onClose) { Symbol(Glyph.ChevronDown, Palette.foreground, fontSize = TextSize.Title) }
             Field(message, terminal, Modifier.weight(1f))
