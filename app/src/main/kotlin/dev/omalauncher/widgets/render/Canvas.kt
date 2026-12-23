@@ -642,7 +642,7 @@ private class Painter(
                 return scale(sx, sy, Offset(v.opt(n, 2), v.opt(n, 3))) { inside(n.children!!, env) }
             }
             "text" -> {
-                val color = Builtins.argb(n.arg("color", env) ?: n.arg("fill", env) ?: Num(0.0), inst)?.let { androidx.compose.ui.graphics.Color(it) } ?: Palette.foreground
+                val color = Builtins.argb(n.arg("color", env) ?: n.arg("fill", env) ?: Num(0.0), inst)?.let { androidx.compose.ui.graphics.Color(it) } ?: Palette.tileForeground
                 val styled = inst.program.level >= 10
                 val layouts = textLayouts(n)
                 val style =
@@ -683,7 +683,7 @@ private class Painter(
                             dstSize = IntSize(v[3].toInt(), v[4].toInt()),
                             colorFilter =
                                 if (bitmap.config == ImageBitmapConfig.Alpha8) {
-                                    ColorFilter.tint(androidx.compose.ui.graphics.Color(color ?: Palette.foreground.toArgb()))
+                                    ColorFilter.tint(androidx.compose.ui.graphics.Color(color ?: Palette.tileForeground.toArgb()))
                                 } else {
                                     null
                                 },
@@ -692,7 +692,7 @@ private class Painter(
                     is WidgetImage.Pixels ->
                         translate(v[1], v[2]) {
                             with(PixelPainter(image.art)) {
-                                draw(Size(v[3], v[4]), colorFilter = ColorFilter.tint(androidx.compose.ui.graphics.Color(color ?: Palette.foreground.toArgb())))
+                                draw(Size(v[3], v[4]), colorFilter = ColorFilter.tint(androidx.compose.ui.graphics.Color(color ?: Palette.tileForeground.toArgb())))
                             }
                         }
                     is WidgetImage.Vector ->
@@ -747,7 +747,7 @@ private class Painter(
                 else -> StrokeCap.Butt
             }
         val stroke = brush(n.arg("stroke", env))
-        val fill = brush(n.arg("fill", env)) ?: if (stroke == null) brush(n.arg("color", env)) ?: solid(Palette.foreground.toArgb()) else null
+        val fill = brush(n.arg("fill", env)) ?: if (stroke == null) brush(n.arg("color", env)) ?: solid(Palette.tileForeground.toArgb()) else null
         val styles = styles(fill, stroke, width, cap)
 
         when (n.op) {
@@ -855,7 +855,7 @@ private class Painter(
         val s = scene ?: return
         val mesh = first as? Mesh ?: if (first == Null) return else throw WidgetError("model(...) takes a mesh, like cube() or parseObj(text), not ${first.text().take(40)}")
         val args = kept.modelArgs[n] ?: ModelArgs(n.named).also { kept.modelArgs[n] = it }
-        val color = args.color?.let { Builtins.argb(eval(it, env), inst) } ?: Palette.foreground.toArgb()
+        val color = args.color?.let { Builtins.argb(eval(it, env), inst) } ?: Palette.tileForeground.toArgb()
         val palette = if (mesh.palette.isEmpty()) null else meshPalette(mesh, color)
         var shader: android.graphics.Shader? = null
         var tw = 0f

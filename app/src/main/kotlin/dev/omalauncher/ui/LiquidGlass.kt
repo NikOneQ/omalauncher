@@ -41,6 +41,7 @@ import androidx.compose.ui.node.requireGraphicsContext
 import androidx.compose.ui.node.requireLayoutCoordinates
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import dev.omalauncher.theme.Palette
 import kotlin.math.ceil
 import kotlin.math.min
 
@@ -157,6 +158,7 @@ private class LiquidGlassNode(
         s.setFloatUniform("bevel", maxOf(min(short * BEVEL, MAX_BEVEL_DP * px), 2f))
         s.setFloatUniform("bend", BEND)
         s.setFloatUniform("px", px)
+        s.setFloatUniform("tone", if (Palette.isLight) -1f else 1f)
         val lens = RenderEffect.createRuntimeShaderEffect(s, "content")
         val soft = RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP)
         return RenderEffect.createChainEffect(lens, soft).asComposeRenderEffect()
@@ -175,6 +177,7 @@ uniform float radius;
 uniform float bevel;
 uniform float bend;
 uniform float px;
+uniform float tone;
 
 half3 face(half3 c) {
   half y = dot(c, half3(0.2126, 0.7152, 0.0722));
@@ -211,6 +214,7 @@ half4 main(float2 p) {
   col.b = content.eval(sp - n * disp).b;
   col = mix(col, face(col), half(0.35));
   col = mix(col, half3(1.0), half(0.04));
+  col = col * half(0.46) + half3(tone > 0.0 ? 0.09 : 0.47);
   float facing = clamp(dot(g, float2(-0.707, -0.707)) * 0.5 + 0.5, 0.0, 1.0);
   float rim = 1.0 - smoothstep(0.4 * px, 1.6 * px, d);
   col = mix(col, half3(1.0), half(rim * (0.18 + 0.52 * facing)));

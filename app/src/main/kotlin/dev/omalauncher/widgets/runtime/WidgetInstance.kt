@@ -366,9 +366,9 @@ class WidgetInstance(
     override fun theme(name: String): Int? =
         when (name) {
             "accent" -> Palette.accent
-            "foreground" -> Palette.foreground
+            "foreground" -> Palette.tileForeground
             "background" -> Palette.background
-            "muted" -> Palette.themeMuted
+            "muted" -> Palette.tileMuted
             "surface" -> Palette.surface
             "border" -> Palette.border
             "white" -> androidx.compose.ui.graphics.Color.White

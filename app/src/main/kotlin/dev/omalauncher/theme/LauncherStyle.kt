@@ -1,5 +1,6 @@
 package dev.omalauncher.theme
 
+import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Immutable
@@ -70,6 +71,9 @@ class ThemePalette(
             if (contrast(m, surface) < 1.2f) lerp(foreground, background, 0.5f) else m
         }
     val muted = readable(themeMuted, surface, foreground)
+    private val ink = if (isLight) Color.Black else Color.White
+    val glassForeground = lerp(foreground, ink, 0.7f)
+    val glassMuted = lerp(themeMuted, ink, 0.6f)
     val accent = color("accent", 0xFF7AA2F7)
     val border = color("muted", 0xFF414868)
     val red = color("red", 0xFFF7768E)
@@ -98,6 +102,9 @@ object Palette {
     val foreground get() = current.foreground
     val muted get() = current.muted
     val themeMuted get() = current.themeMuted
+    private val onGlass get() = LauncherStyle.style[Style.TILE_FROST] || LauncherStyle.style[Style.TILE_LIQUID] && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    val tileForeground get() = if (onGlass) current.glassForeground else foreground
+    val tileMuted get() = if (onGlass) current.glassMuted else themeMuted
     val accent get() = current.accent
     val border get() = current.border
     val red get() = current.red

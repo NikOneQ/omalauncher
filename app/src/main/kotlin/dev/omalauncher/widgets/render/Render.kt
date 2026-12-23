@@ -760,11 +760,11 @@ private fun Element(
             when (image) {
                 is WidgetImage.Raster -> {
                     val bitmap = image.bitmap
-                    val tint = p.observe("tint")?.let { p.color(it) } ?: Palette.foreground.takeIf { bitmap.config == ImageBitmapConfig.Alpha8 }
+                    val tint = p.observe("tint")?.let { p.color(it) } ?: Palette.tileForeground.takeIf { bitmap.config == ImageBitmapConfig.Alpha8 }
                     Image(bitmap, p.observe("label")?.toString(), mod, contentScale = scale, colorFilter = tint?.let { ColorFilter.tint(it) })
                 }
                 is WidgetImage.Pixels -> {
-                    val tint = p.observe("tint")?.let { p.color(it) } ?: Palette.foreground
+                    val tint = p.observe("tint")?.let { p.color(it) } ?: Palette.tileForeground
                     Image(remember(image.art) { PixelPainter(image.art) }, p.observe("label")?.toString(), mod, contentScale = scale, colorFilter = ColorFilter.tint(tint))
                 }
                 is WidgetImage.Vector -> {
@@ -1350,7 +1350,7 @@ private fun TextNode(
             "small", "label" -> 11.sp
             else -> WIDGET_TEXT_SIZE
         }
-    val defaultColor: () -> Color = if (style == "muted" || style == "label") ({ Palette.themeMuted }) else ({ Palette.foreground })
+    val defaultColor: () -> Color = if (style == "muted" || style == "label") ({ Palette.tileMuted }) else ({ Palette.tileForeground })
     val color = p.color("color", defaultColor)
     val rtl = p.inst.program.rtl
     val textStyle =

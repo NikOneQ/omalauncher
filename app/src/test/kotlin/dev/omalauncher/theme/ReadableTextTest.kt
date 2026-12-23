@@ -21,6 +21,15 @@ class ReadableTextTest {
     }
 
     @Test
+    fun textStandsOutFromTheBrightestGlass() {
+        val palette = ThemePalette(emptyMap())
+        val brightest = Color(0.5f, 0.5f, 0.5f)
+        assertTrue(contrast(palette.glassForeground, brightest) >= 3f)
+        assertTrue(contrast(palette.glassMuted, brightest) >= 2f)
+        assertTrue(contrast(palette.glassMuted, brightest) < contrast(palette.glassForeground, brightest))
+    }
+
+    @Test
     fun aThemeWithFaintTextKeepsTheTwoApart() {
         val muted = readable(Color(0xFF333333), Color(0xFF222222), Color(0xFF555555))
         assertTrue(muted != Color(0xFF555555))

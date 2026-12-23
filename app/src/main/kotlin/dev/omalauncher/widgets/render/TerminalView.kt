@@ -143,7 +143,7 @@ fun TerminalView(
                         .pointerInput(term) { detectTapGestures { term.start() } },
                     contentAlignment = Alignment.Center,
                 ) {
-                    BasicText(stringResource(if (term.running) R.string.home_terminal_starting else R.string.home_terminal_exited), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+                    BasicText(stringResource(if (term.running) R.string.home_terminal_starting else R.string.home_terminal_exited), style = Mono.copy(color = Palette.tileMuted, fontSize = TextSize.Small))
                 }
             active -> {
                 // Over the TextureView, which Compose's pointer input doesn't reach.
@@ -157,7 +157,7 @@ fun TerminalView(
                         .clickable { tiles.keyboard?.toggle() },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Mark("⌨", "keyboard", Palette.foreground)
+                    Mark("⌨", "keyboard", Palette.tileForeground)
                 }
             }
             interactive ->

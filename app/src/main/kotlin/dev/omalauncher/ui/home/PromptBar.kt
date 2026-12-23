@@ -547,7 +547,7 @@ private fun AgentsMenu(
                     onDismiss()
                     onManage()
                 }.padding(horizontal = 10.dp, vertical = 10.dp),
-        ) { BasicText(stringResource(R.string.prompt_manage_agents), style = Mono.copy(color = Palette.muted)) }
+        ) { BasicText(stringResource(R.string.prompt_manage_agents), style = Mono.copy(color = Palette.tileMuted)) }
     }
 }
 

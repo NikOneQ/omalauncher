@@ -188,7 +188,7 @@ internal fun InputNode(
     val password = p.observe("password")?.truthy == true
     val lines = if (password) 1 else p.observe("lines")?.num()?.toInt()?.coerceIn(1, 100) ?: 1
     val multiLine = lines > 1
-    val color = p.color("color") { Palette.foreground }
+    val color = p.color("color") { Palette.tileForeground }
     val style =
         WidgetMono.copy(fontFamily = fontFamily(p.observe("font"), p.inst)).let { mono ->
             p.observe("fontSize")?.num()?.let { mono.copy(fontSize = it.sp) } ?: mono
@@ -287,7 +287,7 @@ internal fun InputNode(
                 KeyboardActions(onAny = { submit() }),
             decorationBox = { inner ->
                 Box(Modifier.padding(vertical = 6.dp)) {
-                    if (field.text.isEmpty()) BasicText(placeholder, style = style, maxLines = lines, color = ColorProducer { Palette.themeMuted })
+                    if (field.text.isEmpty()) BasicText(placeholder, style = style, maxLines = lines, color = ColorProducer { Palette.tileMuted })
                     inner()
                 }
             },

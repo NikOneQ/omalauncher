@@ -65,7 +65,7 @@ internal fun LookPicker(
     ) {
         items(Look.entries, key = { it.name }) { look -> LookCard(look, look == worn, background) { style.update(look::dress) } }
     }
-    OptionHint(stringResource(R.string.look_hint), Modifier.padding(bottom = 4.dp))
+    BasicText(stringResource(R.string.look_hint), Modifier.padding(top = 4.dp, bottom = 4.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
 }
 
 @Composable
