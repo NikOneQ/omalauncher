@@ -5,4 +5,13 @@
     <string name="style_sans_font">la police d\'android</string>
     <string name="look_title">look</string>
     <string name="look_hint">forme, espacements, verre, icônes, police et animations en une touche ; ton thème et ton fond d\'écran restent</string>
+    <string name="colors_title">couleurs</string>
+    <string name="colors_source">source</string>
+    <string name="colors_phone">téléphone</string>
+    <string name="colors_custom">perso</string>
+    <string name="colors_phone_hint">la palette d\'android : la couleur de ton téléphone, claire ou sombre comme lui ; du thème, il ne reste que les fonds d\'écran</string>
+    <string name="colors_hue">teinte</string>
+    <string name="colors_saturation">saturation</string>
+    <string name="licenses_use_material_colors">palettes créées à partir d\'une couleur</string>
+    <string name="licenses_use_material_glass">le verre du look Material Glass</string>
 </resources>

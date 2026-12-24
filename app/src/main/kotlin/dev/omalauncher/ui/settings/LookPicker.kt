@@ -29,15 +29,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.omalauncher.R
+import dev.omalauncher.theme.ForkStyle
+import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.theme.Look
+import dev.omalauncher.theme.MaterialColors
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.theme.StyleStore
+import dev.omalauncher.theme.ThemePalette
 import dev.omalauncher.ui.GlassBackdropHost
 import dev.omalauncher.ui.LocalGlassBackdrop
 import dev.omalauncher.ui.Mono
@@ -45,7 +51,8 @@ import dev.omalauncher.ui.PanelPadding
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.bleed
 import dev.omalauncher.ui.liquidGlass
-import dev.omalauncher.ui.liquidGlassSupported
+import dev.omalauncher.theme.liquidGlassSupported
+import dev.omalauncher.ui.materialGlass
 import dev.omalauncher.ui.rememberGlassBackdrop
 import dev.omalauncher.ui.springPress
 import java.io.File
@@ -63,7 +70,7 @@ internal fun LookPicker(
         contentPadding = PaddingValues(horizontal = PanelPadding, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(Look.entries, key = { it.name }) { look -> LookCard(look, look == worn, background) { style.update(look::dress) } }
+        items(Look.entries, key = { it.name }) { look -> LookCard(look, look == worn, background) { style.update(look::putOn) } }
     }
     BasicText(stringResource(R.string.look_hint), Modifier.padding(top = 4.dp, bottom = 4.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
 }
@@ -131,15 +138,25 @@ private fun Pane(
 ) {
     val radius = (16 * look.corners * SCALE).toFloat()
     val shape = RoundedCornerShape(radius.dp)
-    val tint = Palette.background.copy(alpha = look.opacity.toFloat())
+    val material = look.glass == Look.Glass.Material
+    val tint = (if (material) phoneContainer() else Palette.background).copy(alpha = look.opacity.toFloat())
     val glass =
         when {
+            material && liquidGlassSupported -> Modifier.materialGlass(tint) { radius }
             look.glass == Look.Glass.Liquid && liquidGlassSupported -> Modifier.liquidGlass { radius }
             look.glass != Look.Glass.None -> Modifier.background(Palette.foreground.copy(alpha = 0.18f), shape)
             else -> Modifier
         }
     val line = if (look.borderColor == "accent") Palette.accent else Palette.border
-    Box(modifier.then(glass).background(tint, shape).then(if (look.border > 0) Modifier.border(1.dp, line, shape) else Modifier))
+    Box(modifier.then(glass).background(if (material && liquidGlassSupported) Color.Transparent else tint, shape).then(if (look.border > 0) Modifier.border(1.dp, line, shape) else Modifier))
+}
+
+@Composable
+private fun phoneContainer(): Color {
+    if (LauncherStyle.style[ForkStyle.COLORS] != ForkStyle.COLORS_THEME) return Palette.container
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    return remember(configuration) { MaterialColors.phone(context)?.let(::ThemePalette) }?.container ?: Palette.container
 }
 
 @Composable

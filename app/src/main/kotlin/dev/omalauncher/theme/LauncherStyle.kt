@@ -75,6 +75,9 @@ class ThemePalette(
     val glassForeground = lerp(foreground, ink, 0.7f)
     val glassMuted = lerp(themeMuted, ink, 0.6f)
     val accent = color("accent", 0xFF7AA2F7)
+    val container = named[MaterialColors.CONTAINER] ?: lerp(background, accent, 0.3f)
+    val onContainer = named[MaterialColors.ON_CONTAINER] ?: readable(foreground, container, ink)
+    val onContainerMuted = lerp(onContainer, container, 0.3f)
     val border = color("muted", 0xFF414868)
     val red = color("red", 0xFFF7768E)
     val green = color("green", 0xFF9ECE6A)
@@ -102,16 +105,20 @@ object Palette {
     val foreground get() = current.foreground
     val muted get() = current.muted
     val themeMuted get() = current.themeMuted
-    private val onGlass get() = LauncherStyle.style[Style.TILE_FROST] || LauncherStyle.style[Style.TILE_LIQUID] && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-    val tileForeground get() = if (onGlass) current.glassForeground else foreground
-    val tileMuted get() = if (onGlass) current.glassMuted else themeMuted
+    private val onGlass get() = LauncherStyle.style[Style.TILE_FROST] || LauncherStyle.style[Style.TILE_LIQUID] && liquidGlassSupported
+    val tileForeground get() = if (LauncherStyle.materialTiles) current.onContainer else if (onGlass) current.glassForeground else foreground
+    val tileMuted get() = if (LauncherStyle.materialTiles) current.onContainerMuted else if (onGlass) current.glassMuted else themeMuted
     val accent get() = current.accent
+    val container get() = current.container
+    val tile get() = if (LauncherStyle.materialTiles) container else background
     val border get() = current.border
     val red get() = current.red
     val green get() = current.green
 
-    val glass get() = background.copy(alpha = LauncherStyle.style[Style.TILE_OPACITY].toFloat())
+    val glass get() = tile.copy(alpha = LauncherStyle.style[Style.TILE_OPACITY].toFloat())
 }
+
+val liquidGlassSupported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
 object LauncherStyle {
     var style by mutableStateOf(Style())
@@ -121,6 +128,8 @@ object LauncherStyle {
     val monochromeIcons get() = style[Style.MONOCHROME_ICONS]
 
     val pixelIcons get() = style[Style.ICON_STYLE] == Style.PIXEL_ICONS
+
+    val materialTiles get() = style[Style.TILE_LIQUID] && style[ForkStyle.GLASS] == ForkStyle.GLASS_MATERIAL
 
     val bareAppIcons get() = !style[Style.APP_TILES]
 

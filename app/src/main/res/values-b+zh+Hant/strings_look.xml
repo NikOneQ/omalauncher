@@ -5,4 +5,13 @@
     <string name="style_sans_font">Android 的字型</string>
     <string name="look_title">外觀</string>
     <string name="look_hint">形狀、間距、玻璃、圖示、字型和動畫一鍵切換；主題和桌布不變</string>
+    <string name="colors_title">顏色</string>
+    <string name="colors_source">來源</string>
+    <string name="colors_phone">手機</string>
+    <string name="colors_custom">自訂</string>
+    <string name="colors_phone_hint">android 的調色盤：使用手機上設定的顏色，深淺色也跟隨手機；主題只保留桌布</string>
+    <string name="colors_hue">色相</string>
+    <string name="colors_saturation">飽和度</string>
+    <string name="licenses_use_material_colors">由一種顏色產生的調色盤</string>
+    <string name="licenses_use_material_glass">Material Glass 外觀的玻璃</string>
 </resources>

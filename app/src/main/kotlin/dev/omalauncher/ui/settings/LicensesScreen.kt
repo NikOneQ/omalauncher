@@ -146,6 +146,21 @@ private val COMPONENTS =
             "https://pictogrammers.com/library/mdi/",
         ),
         Component(
+            "Material Glass",
+            R.string.licenses_use_material_glass,
+            "mit",
+            "Copyright (c) 2026 Rikin Marfatia",
+            "https://github.com/Rahkeen/MaterialGlass",
+        ),
+        Component(
+            "MaterialKolor",
+            R.string.licenses_use_material_colors,
+            "mit",
+            "Copyright (c) 2026 Jordon de Hoog",
+            "https://github.com/jordond/MaterialKolor",
+        ),
+        Component("Material color utilities", R.string.licenses_use_material_colors, APACHE, "Copyright 2021 Google LLC", "https://github.com/material-foundation/material-color-utilities"),
+        Component(
             "Digital eye",
             R.string.licenses_use_digital_eye,
             "mit",

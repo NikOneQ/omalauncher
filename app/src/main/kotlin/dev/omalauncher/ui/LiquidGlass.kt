@@ -5,6 +5,10 @@ import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.animation.Animatable
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector4D
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +24,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
@@ -41,7 +46,10 @@ import androidx.compose.ui.node.requireGraphicsContext
 import androidx.compose.ui.node.requireLayoutCoordinates
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.theme.liquidGlassSupported
 import dev.omalauncher.theme.Palette
+import kotlinx.coroutines.launch
 import kotlin.math.ceil
 import kotlin.math.min
 
@@ -82,22 +90,35 @@ fun GlassBackdropHost(
     )
 }
 
-val liquidGlassSupported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+fun Modifier.liquidGlass(cornerDp: () -> Float): Modifier = glass(null, cornerDp)
 
-fun Modifier.liquidGlass(cornerDp: () -> Float): Modifier = if (liquidGlassSupported) then(LiquidGlassElement(cornerDp)) else this
+fun Modifier.materialGlass(
+    tint: Color,
+    cornerDp: () -> Float,
+): Modifier = glass(tint, cornerDp)
 
-private data class LiquidGlassElement(
+fun Modifier.pickedGlass(cornerDp: () -> Float): Modifier = if (LauncherStyle.materialTiles) materialGlass(Palette.glass, cornerDp) else liquidGlass(cornerDp)
+
+private fun Modifier.glass(
+    tint: Color?,
+    cornerDp: () -> Float,
+) = if (liquidGlassSupported) then(GlassElement(tint, cornerDp)) else this
+
+private data class GlassElement(
+    val tint: Color?,
     val cornerDp: () -> Float,
-) : ModifierNodeElement<LiquidGlassNode>() {
-    override fun create() = LiquidGlassNode(cornerDp)
+) : ModifierNodeElement<GlassNode>() {
+    override fun create() = GlassNode(tint, cornerDp)
 
-    override fun update(node: LiquidGlassNode) {
+    override fun update(node: GlassNode) {
+        node.retint(tint)
         node.cornerDp = cornerDp
         node.invalidateDraw()
     }
 }
 
-private class LiquidGlassNode(
+private class GlassNode(
+    private var tint: Color?,
     var cornerDp: () -> Float,
 ) : Modifier.Node(),
     DrawModifierNode,
@@ -106,6 +127,20 @@ private class LiquidGlassNode(
     private var glass: GraphicsLayer? = null
     private var shader: RuntimeShader? = null
     private val clip = Path()
+    private var fading: Animatable<Color, AnimationVector4D>? = null
+
+    fun retint(next: Color?) {
+        val from = tint
+        if (next == from) return
+        tint = next
+        if (next == null || from == null) {
+            shader = null
+            fading = null
+            return
+        }
+        val fade = fading ?: Animatable(from).also { fading = it }
+        coroutineScope.launch { fade.animateTo(next, TINT_FADE) { invalidateDraw() } }
+    }
 
     override fun onAttach() {
         glass = requireGraphicsContext().createGraphicsLayer()
@@ -128,10 +163,16 @@ private class LiquidGlassNode(
         val at = requireLayoutCoordinates().positionInWindow() - backdrop.origin
         val short = min(size.width, size.height)
         val corner = min(cornerDp() * density, short / 2f)
+        val color = tint?.let { fading?.value ?: it }
         val blur = BLUR_DP * density
-        val margin = ceil(blur * 2f).toInt()
-        val runtime = shader ?: RuntimeShader(SOURCE).also { shader = it }
-        layer.renderEffect = glassEffect(runtime, size.width, size.height, margin.toFloat(), corner, short, blur, density)
+        val margin = ceil(if (color == null) blur * 2f else MaterialGlass.reach(short, density)).toInt()
+        val runtime = shader ?: RuntimeShader(if (color == null) SOURCE else MaterialGlass.SOURCE).also { shader = it }
+        layer.renderEffect =
+            if (color == null) {
+                glassEffect(runtime, size.width, size.height, margin.toFloat(), corner, short, blur, density)
+            } else {
+                MaterialGlass.effect(runtime, size.width, size.height, margin.toFloat(), corner, color, density).asComposeRenderEffect()
+            }
         layer.topLeft = IntOffset(-margin, -margin)
         layer.record(IntSize(size.width.toInt() + 2 * margin, size.height.toInt() + 2 * margin)) {
             translate(margin - at.x, margin - at.y) { drawLayer(backdrop.layer) }
@@ -165,6 +206,7 @@ private class LiquidGlassNode(
     }
 
     companion object {
+        val TINT_FADE = spring<Color>(dampingRatio = 1f, stiffness = 200f)
         const val BLUR_DP = 9f
         const val BEVEL = 0.30f
         const val MAX_BEVEL_DP = 24f

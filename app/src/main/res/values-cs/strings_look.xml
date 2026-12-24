@@ -5,4 +5,13 @@
     <string name="style_sans_font">písmo androidu</string>
     <string name="look_title">vzhled</string>
     <string name="look_hint">tvar, mezery, sklo, ikony, písmo a animace jedním klepnutím; motiv a tapeta zůstanou</string>
+    <string name="colors_title">barvy</string>
+    <string name="colors_source">odkud</string>
+    <string name="colors_phone">telefon</string>
+    <string name="colors_custom">vlastní</string>
+    <string name="colors_phone_hint">paleta androidu: barva nastavená v telefonu, světlá nebo tmavá podle něj; z motivu zůstanou jen tapety</string>
+    <string name="colors_hue">odstín</string>
+    <string name="colors_saturation">sytost</string>
+    <string name="licenses_use_material_colors">palety z jedné barvy</string>
+    <string name="licenses_use_material_glass">sklo vzhledu Material Glass</string>
 </resources>

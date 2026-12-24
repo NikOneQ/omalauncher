@@ -5,4 +5,13 @@
     <string name="style_sans_font">az android betűtípusa</string>
     <string name="look_title">megjelenés</string>
     <string name="look_hint">forma, térközök, üveg, ikonok, betűtípus és animációk egy koppintással; a téma és a háttérkép marad</string>
+    <string name="colors_title">színek</string>
+    <string name="colors_source">forrás</string>
+    <string name="colors_phone">telefon</string>
+    <string name="colors_custom">egyéni</string>
+    <string name="colors_phone_hint">az android palettája: a telefonodon beállított szín, vele együtt világos vagy sötét; a témából csak a háttérképek maradnak</string>
+    <string name="colors_hue">árnyalat</string>
+    <string name="colors_saturation">telítettség</string>
+    <string name="licenses_use_material_colors">paletták egyetlen színből</string>
+    <string name="licenses_use_material_glass">a Material Glass megjelenés üvege</string>
 </resources>

@@ -5,4 +5,13 @@
     <string name="style_sans_font">قلم اندروید</string>
     <string name="look_title">ظاهر</string>
     <string name="look_hint">شکل، فاصله‌ها، شیشه، آیکون‌ها، قلم و پویانمایی‌ها با یک لمس؛ پوسته و کاغذدیواری می‌مانند</string>
+    <string name="colors_title">رنگ‌ها</string>
+    <string name="colors_source">منبع</string>
+    <string name="colors_phone">تلفن</string>
+    <string name="colors_custom">سفارشی</string>
+    <string name="colors_phone_hint">پالت android: همان رنگ تلفن شما، روشن یا تیره همراه با آن؛ از پوسته فقط کاغذدیواری‌ها می‌ماند</string>
+    <string name="colors_hue">فام</string>
+    <string name="colors_saturation">اشباع</string>
+    <string name="licenses_use_material_colors">پالت‌هایی از یک رنگ</string>
+    <string name="licenses_use_material_glass">شیشهٔ ظاهر ⁨Material Glass⁩</string>
 </resources>

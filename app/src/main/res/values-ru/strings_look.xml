@@ -5,4 +5,13 @@
     <string name="style_sans_font">шрифт android</string>
     <string name="look_title">облик</string>
     <string name="look_hint">форма, отступы, стекло, иконки, шрифт и анимации одним касанием; тема и обои остаются</string>
+    <string name="colors_title">цвета</string>
+    <string name="colors_source">откуда</string>
+    <string name="colors_phone">телефон</string>
+    <string name="colors_custom">свой</string>
+    <string name="colors_phone_hint">палитра android: тот же цвет, что в телефоне, светлая или тёмная вместе с ним; от темы остаются только обои</string>
+    <string name="colors_hue">оттенок</string>
+    <string name="colors_saturation">насыщенность</string>
+    <string name="licenses_use_material_colors">палитры из одного цвета</string>
+    <string name="licenses_use_material_glass">стекло облика Material Glass</string>
 </resources>

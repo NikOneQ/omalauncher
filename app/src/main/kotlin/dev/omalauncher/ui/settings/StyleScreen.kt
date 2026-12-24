@@ -170,6 +170,7 @@ fun StyleScreen(
         val draggedOpacity = remember { mutableStateOf<Double?>(null) }
         LazyColumn(contentPadding = LocalPanelScrollEnd.current) {
             item { LookPicker(style, store.background) }
+            item { ColorSection(style) }
             item {
                 ThemeSection(
                     store,

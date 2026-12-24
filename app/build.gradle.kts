@@ -27,8 +27,8 @@ android {
         applicationId = "dev.omalauncher.plus"
         minSdk = 29
         targetSdk = 37
-        versionCode = 6103
-        versionName = "2.2.0.3"
+        versionCode = 6104
+        versionName = "2.2.0.4"
         ndk { abiFilters += "arm64-v8a" }
     }
 
@@ -203,6 +203,7 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.commons.compress)
     implementation(libs.androidsvg)
+    implementation(libs.material.color.utilities)
     implementation(libs.zxing.core)
     implementation(project(":owl"))
     implementation(files(sherpaAar))

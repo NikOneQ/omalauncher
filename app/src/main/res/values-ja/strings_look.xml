@@ -5,4 +5,13 @@
     <string name="style_sans_font">Android のフォント</string>
     <string name="look_title">見た目</string>
     <string name="look_hint">形、間隔、ガラス、アイコン、フォント、アニメーションを一度に変えます。テーマと壁紙はそのままです</string>
+    <string name="colors_title">色</string>
+    <string name="colors_source">取得元</string>
+    <string name="colors_phone">スマートフォン</string>
+    <string name="colors_custom">カスタム</string>
+    <string name="colors_phone_hint">android のパレット：スマートフォンで設定した色を使い、ライト・ダークも合わせます。テーマからは壁紙だけを使います</string>
+    <string name="colors_hue">色相</string>
+    <string name="colors_saturation">彩度</string>
+    <string name="licenses_use_material_colors">1 色から作るパレット</string>
+    <string name="licenses_use_material_glass">Material Glass の見た目のガラス</string>
 </resources>

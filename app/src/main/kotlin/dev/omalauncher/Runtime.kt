@@ -327,6 +327,19 @@ class Runtime(
             if (Style.THEME.key in changed || Style.BACKGROUND.key in changed) scope.launch { themes.followStyle() }
         }
         scope.launch {
+            snapshotFlow { ForkStyle.PALETTE.map { style.style[it] } }.drop(1).collect { themes.recolor() }
+        }
+        context.registerComponentCallbacks(
+            object : ComponentCallbacks {
+                override fun onConfigurationChanged(newConfig: Configuration) {
+                    if (style.style[ForkStyle.COLORS] != ForkStyle.COLORS_THEME) scope.launch { themes.recolor() }
+                }
+
+                @Deprecated("Deprecated in Java")
+                override fun onLowMemory() = Unit
+            },
+        )
+        scope.launch {
             snapshotFlow { style.style[Style.TERMINAL_FONT] to style.style[Style.TERMINAL_TEXT] }.drop(1).collect { terminalFont.write() }
         }
         scope.launch {

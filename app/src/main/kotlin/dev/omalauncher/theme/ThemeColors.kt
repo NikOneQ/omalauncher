@@ -11,6 +11,8 @@ object ThemeColors {
     fun parse(text: String): Map<String, String> =
         text.lineSequence().mapNotNull { LINE.find(it)?.destructured?.let { (k, v) -> k to v } }.toMap()
 
+    fun write(colors: Map<String, String>): String = colors.entries.joinToString("") { (key, value) -> "$key = \"$value\"\n" }
+
     fun resolve(raw: Map<String, String>): Map<String, String> {
         val c = raw.toMutableMap()
         fun alias(

@@ -13,12 +13,13 @@ It installs next to the original as an app of its own (`dev.omalauncher.plus`).
 
 ### Looks
 
-Settings › style starts with eight whole looks. A tap changes the shape, gaps, glass, icons, font and animations
+Settings › style starts with nine whole looks. A tap changes the shape, gaps, glass, icons, font and animations
 together; the theme and the wallpaper stay yours, and every setting can still be changed on its own.
 
 | Look | What it is |
 |---|---|
 | **Liquid Glass** | iOS: large round corners, glass that bends the wallpaper at its edge, icons without tiles |
+| **Material Glass** | Material 3 and Liquid Glass in one, after [MaterialGlass](https://github.com/Rahkeen/MaterialGlass): beveled glass tinted with the phone's own color, light split at its edge |
 | **Fold** | for squarish foldables such as the Galaxy Z Fold8: small corners close to the screen's own, narrow gaps, pages that curl |
 | **Vision** | visionOS: very round, airy, light glass |
 | **One UI** | Samsung: round frosted tiles |
@@ -29,6 +30,8 @@ together; the theme and the wallpaper stay yours, and every setting can still be
 
 - Liquid Glass for home's widgets, prompt bar and frosted parts, over animated wallpapers too. Text on glass is lighter,
   so it stays readable on a bright wallpaper.
+- **Colors** can come from the theme, from the phone (Android's Material You palette, light or dark with it) or from a
+  color of your own, picked by hue and saturation. Widgets, settings, animated wallpapers and the terminals follow.
 - With round corners, switches, choices and buttons in settings are round too, and follow the finger.
 - The phone's own font can be the launcher's (`sans`).
 
@@ -127,7 +130,8 @@ it the default home app. Omalauncher keeps its own copy until you remove it.
 
 ## Where the changes are
 
-- `theme/Look.kt`, `ui/settings/LookPicker.kt`: the looks; `ui/LiquidGlass.kt`, `ui/GlassControls.kt`: the glass
+- `theme/Look.kt`, `ui/settings/LookPicker.kt`: the looks; `ui/LiquidGlass.kt`, `ui/MaterialGlass.kt`, `ui/GlassControls.kt`: the glass
+- `theme/MaterialColors.kt`, `ui/settings/ColorSection.kt`: the phone's palette and one built from a color
 - `anim/`: opening, closing and back to home; `ui/PageSlides.kt`, `ui/home/HomeBack.kt`: back inside the launcher
 - `ui/terminal/MessageBar.kt`, `terminal/TypedText.kt`: the message field and finding what's typed
 - `scripts/merge-upstream.py`, `.github/workflows/upstream.yml`: the nightly merge

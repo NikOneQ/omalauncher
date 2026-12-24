@@ -5,4 +5,13 @@
     <string name="style_sans_font">lettertype van android</string>
     <string name="look_title">uiterlijk</string>
     <string name="look_hint">vorm, ruimte, glas, iconen, lettertype en animaties in één tik; je thema en achtergrond blijven</string>
+    <string name="colors_title">kleuren</string>
+    <string name="colors_source">bron</string>
+    <string name="colors_phone">telefoon</string>
+    <string name="colors_custom">eigen</string>
+    <string name="colors_phone_hint">het palet van android: de kleur van je telefoon, licht of donker net als daar; van het thema blijven alleen de achtergronden</string>
+    <string name="colors_hue">tint</string>
+    <string name="colors_saturation">verzadiging</string>
+    <string name="licenses_use_material_colors">paletten uit één kleur</string>
+    <string name="licenses_use_material_glass">het glas van het uiterlijk Material Glass</string>
 </resources>

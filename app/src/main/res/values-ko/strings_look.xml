@@ -5,4 +5,13 @@
     <string name="style_sans_font">Android 글꼴</string>
     <string name="look_title">모양</string>
     <string name="look_hint">모양, 간격, 유리, 아이콘, 글꼴, 애니메이션을 한 번에 바꿉니다. 테마와 배경은 그대로입니다</string>
+    <string name="colors_title">색상</string>
+    <string name="colors_source">가져올 곳</string>
+    <string name="colors_phone">휴대전화</string>
+    <string name="colors_custom">사용자 지정</string>
+    <string name="colors_phone_hint">android 팔레트: 휴대전화에 설정된 색을 쓰고 밝은 모드와 어두운 모드도 따라갑니다. 테마에서는 배경화면만 가져옵니다</string>
+    <string name="colors_hue">색조</string>
+    <string name="colors_saturation">채도</string>
+    <string name="licenses_use_material_colors">한 가지 색으로 만드는 팔레트</string>
+    <string name="licenses_use_material_glass">Material Glass 모양의 유리</string>
 </resources>

@@ -5,4 +5,13 @@
     <string name="style_sans_font">phông chữ của android</string>
     <string name="look_title">diện mạo</string>
     <string name="look_hint">hình dáng, khoảng cách, kính, biểu tượng, phông chữ và hiệu ứng chỉ một chạm; chủ đề và hình nền giữ nguyên</string>
+    <string name="colors_title">màu sắc</string>
+    <string name="colors_source">nguồn</string>
+    <string name="colors_phone">điện thoại</string>
+    <string name="colors_custom">tùy chỉnh</string>
+    <string name="colors_phone_hint">bảng màu của android: màu đang đặt trên điện thoại, sáng hoặc tối theo máy; chủ đề chỉ còn hình nền</string>
+    <string name="colors_hue">sắc màu</string>
+    <string name="colors_saturation">độ bão hòa</string>
+    <string name="licenses_use_material_colors">bảng màu tạo từ một màu</string>
+    <string name="licenses_use_material_glass">kính của diện mạo Material Glass</string>
 </resources>

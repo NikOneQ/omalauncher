@@ -5,4 +5,13 @@
     <string name="style_sans_font">خط أندرويد</string>
     <string name="look_title">المظهر</string>
     <string name="look_hint">الشكل والمسافات والزجاج والأيقونات والخط والحركات بلمسة واحدة؛ تبقى السمة والخلفية كما هي</string>
+    <string name="colors_title">الألوان</string>
+    <string name="colors_source">المصدر</string>
+    <string name="colors_phone">الهاتف</string>
+    <string name="colors_custom">مخصص</string>
+    <string name="colors_phone_hint">لوحة ألوان android: اللون المضبوط في هاتفك، فاتحة أو داكنة مثله؛ ولا يبقى من السمة سوى خلفياتها</string>
+    <string name="colors_hue">درجة اللون</string>
+    <string name="colors_saturation">التشبع</string>
+    <string name="licenses_use_material_colors">لوحات ألوان من لون واحد</string>
+    <string name="licenses_use_material_glass">زجاج مظهر ⁨Material Glass⁩</string>
 </resources>

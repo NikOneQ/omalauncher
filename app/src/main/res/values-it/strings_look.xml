@@ -5,4 +5,13 @@
     <string name="style_sans_font">il carattere di android</string>
     <string name="look_title">aspetto</string>
     <string name="look_hint">forma, spazi, vetro, icone, carattere e animazioni con un tocco; tema e sfondo restano</string>
+    <string name="colors_title">colori</string>
+    <string name="colors_source">origine</string>
+    <string name="colors_phone">telefono</string>
+    <string name="colors_custom">personale</string>
+    <string name="colors_phone_hint">la palette di android: il colore del tuo telefono, chiara o scura come lui; del tema restano solo gli sfondi</string>
+    <string name="colors_hue">tonalità</string>
+    <string name="colors_saturation">saturazione</string>
+    <string name="licenses_use_material_colors">palette create da un colore</string>
+    <string name="licenses_use_material_glass">il vetro dell\'aspetto Material Glass</string>
 </resources>

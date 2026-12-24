@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import dev.omalauncher.graphics.PixelsNative
 import dev.omalauncher.ui.LocalGlassBackdrop
-import dev.omalauncher.ui.liquidGlass
+import dev.omalauncher.ui.pickedGlass
 import dev.omalauncher.widgets.lang.num
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -179,7 +179,7 @@ fun Modifier.frost(
     corner: () -> Float,
 ): Modifier {
     if (!(dp > 0)) return this
-    if (LocalGlassBackdrop.current != null) return liquidGlass(corner)
+    if (LocalGlassBackdrop.current != null) return pickedGlass(corner)
     val backdrop = LocalBackdrop.current ?: return this
     val file = backdrop.file() ?: return this
     val radius = FrostCache.radius(dp, LocalDensity.current.density)

@@ -5,4 +5,13 @@
     <string name="style_sans_font">czcionka androida</string>
     <string name="look_title">wygląd</string>
     <string name="look_hint">kształt, odstępy, szkło, ikony, czcionka i animacje jednym dotknięciem; motyw i tapeta zostają</string>
+    <string name="colors_title">kolory</string>
+    <string name="colors_source">źródło</string>
+    <string name="colors_phone">telefon</string>
+    <string name="colors_custom">własny</string>
+    <string name="colors_phone_hint">paleta androida: kolor z telefonu, jasna lub ciemna tak jak on; z motywu zostają tylko tapety</string>
+    <string name="colors_hue">odcień</string>
+    <string name="colors_saturation">nasycenie</string>
+    <string name="licenses_use_material_colors">palety z jednego koloru</string>
+    <string name="licenses_use_material_glass">szkło wyglądu Material Glass</string>
 </resources>

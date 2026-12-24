@@ -38,6 +38,7 @@ import dev.omalauncher.widgets.render.EmbeddedTerminal
 import dev.omalauncher.widgets.render.EmbeddedBrowser
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.theme.Palette
+import dev.omalauncher.theme.liquidGlassSupported
 import dev.omalauncher.widgets.HTTP_TOO_BIG
 import dev.omalauncher.widgets.lang.Budget
 import dev.omalauncher.widgets.lang.Env
@@ -491,7 +492,7 @@ class WidgetInstance(
                 "corners" -> return Num(LauncherStyle.cornerScale.toDouble())
                 "gapsIn", "gapsOut", "borderWidth" -> return Num(LauncherStyle.style[frameSetting(name)])
                 "pixelIcons" -> return bool(LauncherStyle.pixelIcons)
-                "tileOpacity" -> return Num(LauncherStyle.style[Style.TILE_OPACITY])
+                "tileOpacity" -> return Num(if (LauncherStyle.materialTiles && liquidGlassSupported) 0.0 else LauncherStyle.style[Style.TILE_OPACITY])
                 "tileFrost" -> return Num(if (LauncherStyle.style[Style.TILE_FROST] || LauncherStyle.style[Style.TILE_LIQUID]) Style.TILE_FROST_DP else 0.0)
                 "screenWidth" -> screenSize.value[0]
                 "screenHeight" -> screenSize.value[1]

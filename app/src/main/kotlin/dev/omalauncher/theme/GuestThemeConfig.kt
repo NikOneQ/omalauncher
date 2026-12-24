@@ -27,9 +27,12 @@ class GuestThemeConfig(
         // the link, that theme would be lost.
         LauncherData.deleteTree(themeDir)
         themeDir.mkdirs()
-        theme.guestFiles().forEach { (name, file) -> file.copyTo(File(themeDir, name)) }
+        val templates = templatesDir.listFiles { f -> f.extension == "tpl" }.orEmpty()
+        val inThemeColors = if (theme.recolored) templates.mapTo(HashSet()) { it.nameWithoutExtension } + THEME_COLORS else emptySet()
+        theme.guestFiles().forEach { (name, file) -> if (name !in inThemeColors) file.copyTo(File(themeDir, name)) }
+        if (theme.recolored) File(themeDir, THEME_COLORS).writeText(ThemeColors.write(theme.colors))
         File(currentDir, "theme.name").writeText(theme.name + "\n")
-        templatesDir.listFiles { f -> f.extension == "tpl" }.orEmpty().forEach { tpl ->
+        templates.forEach { tpl ->
             val out = File(themeDir, tpl.nameWithoutExtension)
             val colors = if (tpl.name == "foot.ini.tpl") footColors(theme.colors) else theme.colors
             if (!out.exists()) out.writeText(Templates.render(tpl.readText(), colors))
@@ -138,6 +141,8 @@ class GuestThemeConfig(
     }
 
     private companion object {
+        const val THEME_COLORS = "colors.toml"
+
         /** Omarchy themes pick a selection a shade off the background, which is barely visible on a phone. */
         fun footColors(c: Map<String, String>): Map<String, String> {
             val accent = c["accent"] ?: c["blue"] ?: return c

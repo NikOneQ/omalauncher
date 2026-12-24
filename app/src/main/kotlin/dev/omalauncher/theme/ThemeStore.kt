@@ -8,6 +8,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Log
+import androidx.annotation.MainThread
 import androidx.annotation.StringRes
 import androidx.annotation.WorkerThread
 import androidx.compose.runtime.derivedStateOf
@@ -139,8 +140,12 @@ class ThemeStore(
         style.update { it.withTheme(theme.name) }
     }
 
+    private fun inPickedColors(theme: OmarchyTheme) = MaterialColors.of(style.style, context)?.let(theme::recolored) ?: theme
+
+    private fun inPickedColors(colors: Map<String, String>) = MaterialColors.of(style.style, context) ?: colors
+
     suspend fun applyPicked(): Boolean {
-        val theme = themes.firstOrNull { it.name == picked } ?: return false
+        val theme = themes.firstOrNull { it.name == picked }?.let(::inPickedColors) ?: return false
         val backgrounds = theme.backgrounds()
         val bgName = style.style[Style.BACKGROUND]
         val bg = bgName?.let(theme::backgroundNamed)
@@ -153,10 +158,17 @@ class ThemeStore(
         return true
     }
 
+    @MainThread
+    suspend fun recolor() {
+        val colors = MaterialColors.of(style.style, context) ?: themes.firstOrNull { it.name == picked }?.colors
+        if (current != null && colors == current?.colors) return
+        if (!applyPicked()) loadPalette()
+    }
+
     fun loadPalette() {
         runCatching { ThemeColors.resolve(ThemeColors.parse(context.assetText("themes/$picked.toml"))) }
             .recoverCatching { checkNotNull(dirs.load(picked)).colors }
-            .onSuccess { Palette.apply(it) }
+            .onSuccess { Palette.apply(inPickedColors(it)) }
     }
 
     var wallpaperShown by mutableStateOf(emptySet<WallpaperPlace>())
@@ -218,7 +230,7 @@ class ThemeStore(
 
     private suspend fun restoreSaved() {
         themes = withContext(Dispatchers.IO) { scan() }
-        val theme = themes.firstOrNull { it.name == picked } ?: return
+        val theme = themes.firstOrNull { it.name == picked }?.let(::inPickedColors) ?: return
         current = theme
         Palette.apply(theme.colors)
         if (isLinux() && prefs.getString(RENDERED_BY, null) != appStamp(context)) {
@@ -460,7 +472,7 @@ class ThemeStore(
             style.report("theme: no theme named \"$name\" in ~/.local/share/omarchy/themes or ~/.config/omarchy/themes")
             return
         }
-        Palette.apply(bundledTheme.colors)
+        Palette.apply(inPickedColors(bundledTheme.colors))
         fetchPicked()?.let { style.report("theme: \"$name\" couldn't be downloaded: $it") }
     }
 
@@ -511,7 +523,7 @@ class ThemeStore(
      */
     fun managed() = guest.managed(current ?: savedTheme())
 
-    private fun savedTheme(): OmarchyTheme? = runCatching { dirs.load(picked) }.getOrNull()
+    private fun savedTheme(): OmarchyTheme? = runCatching { dirs.load(picked)?.let(::inPickedColors) }.getOrNull()
 
     companion object {
         /** Written by scripts/fetch-theme-colors.sh. */
@@ -543,6 +555,7 @@ class ThemeStore(
 
         class SavedWallpaper(
             val colors: Map<String, String>,
+            val seenByAndroid: Map<String, String>,
             val sources: Map<WallpaperPlace, WallpaperSource>,
         )
 
@@ -557,8 +570,11 @@ class ThemeStore(
             val name = saved[Style.THEME] ?: DEFAULT_THEME
             val theme = runCatching { themeDirs(context).load(name) }.getOrNull()
             val bg = theme?.let { saved[Style.BACKGROUND]?.let(it::backgroundNamed) ?: it.backgrounds().firstOrNull() }
+            val own = theme?.colors.orEmpty()
+            val shown = MaterialColors.of(saved, context) ?: own
             return SavedWallpaper(
-                theme?.colors.orEmpty(),
+                shown,
+                if (saved[ForkStyle.COLORS] == ForkStyle.COLORS_PHONE) own else shown,
                 places.associateWith { place ->
                     when (val pick = saved.wallpaperOn(place)) {
                         is WallpaperPick.Animated -> WallpaperSource(bg, pick.file)

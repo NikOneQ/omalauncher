@@ -77,8 +77,9 @@ import dev.omalauncher.ui.Mark
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.WidgetAsks
 import dev.omalauncher.ui.linuxWindowInput
-import dev.omalauncher.ui.liquidGlass
-import dev.omalauncher.ui.liquidGlassSupported
+import dev.omalauncher.theme.liquidGlassSupported
+import dev.omalauncher.ui.pickedGlass
+import dev.omalauncher.ui.pressedCorner
 import dev.omalauncher.ui.rememberGlassBackdrop
 import dev.omalauncher.ui.springPress
 import dev.omalauncher.ui.terminal.AsciiArt
@@ -485,13 +486,13 @@ private fun CornerButton(
         modifier
             .springPress(source, 1.22f)
             .size(40.dp)
-            .then(if (glass) Modifier.liquidGlass { 20f } else Modifier.background(Palette.overlay, CircleShape))
+            .then(if (glass) Modifier.pickedGlass(pressedCorner(source, rest = 20f, heightDp = 40f)) else Modifier.background(Palette.overlay, CircleShape))
             .focusProperties { canFocus = false }
             .clickable(source, null, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        Mark(glyph, pixel, Palette.foreground)
+        Mark(glyph, pixel, if (glass && LauncherStyle.materialTiles) Palette.tileForeground else Palette.foreground)
     }
 }
 

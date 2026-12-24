@@ -33,7 +33,10 @@ class OmarchyTheme(
     val own: File? = null,
     val fromRepo: Boolean = false,
     private val extraBackgrounds: File? = null,
+    val recolored: Boolean = false,
 ) {
+    fun recolored(colors: Map<String, String>) = OmarchyTheme(name, dirs, colors, own, fromRepo, extraBackgrounds, recolored = true)
+
     val title get() = titleOf(name)
     val isLight get() = colors["mode"] == "light"
 

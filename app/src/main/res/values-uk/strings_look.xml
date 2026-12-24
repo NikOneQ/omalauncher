@@ -5,4 +5,13 @@
     <string name="style_sans_font">шрифт android</string>
     <string name="look_title">вигляд</string>
     <string name="look_hint">форма, відступи, скло, іконки, шрифт та анімації одним дотиком; тема й шпалери лишаються</string>
+    <string name="colors_title">кольори</string>
+    <string name="colors_source">звідки</string>
+    <string name="colors_phone">телефон</string>
+    <string name="colors_custom">свій</string>
+    <string name="colors_phone_hint">палітра android: той самий колір, що в телефоні, світла чи темна разом із ним; від теми лишаються тільки шпалери</string>
+    <string name="colors_hue">відтінок</string>
+    <string name="colors_saturation">насиченість</string>
+    <string name="licenses_use_material_colors">палітри з одного кольору</string>
+    <string name="licenses_use_material_glass">скло вигляду Material Glass</string>
 </resources>

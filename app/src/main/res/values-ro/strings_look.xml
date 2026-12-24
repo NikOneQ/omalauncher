@@ -5,4 +5,13 @@
     <string name="style_sans_font">fontul android</string>
     <string name="look_title">aspect</string>
     <string name="look_hint">formă, spații, sticlă, pictograme, font și animații dintr-o atingere; tema și imaginea de fundal rămân</string>
+    <string name="colors_title">culori</string>
+    <string name="colors_source">sursă</string>
+    <string name="colors_phone">telefon</string>
+    <string name="colors_custom">proprie</string>
+    <string name="colors_phone_hint">paleta android: culoarea telefonului tău, deschisă sau închisă odată cu el; din temă rămân doar imaginile de fundal</string>
+    <string name="colors_hue">nuanță</string>
+    <string name="colors_saturation">saturație</string>
+    <string name="licenses_use_material_colors">palete dintr-o singură culoare</string>
+    <string name="licenses_use_material_glass">sticla aspectului Material Glass</string>
 </resources>

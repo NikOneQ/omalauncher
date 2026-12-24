@@ -6,6 +6,7 @@ compose-multiplatform = "1.13.0"
 androidx-activity = "1.13.1"
 androidx-navigationevent = "1.2.0"
 androidsvg = "1.4"
+material-color-utilities = "5.0.1"
 commons-compress = "1.28.0"
 zxing = "3.6.0"
 play-app-update = "2.1.0"
@@ -14,6 +15,7 @@ junit = "4.13.2"
 org-json = "20261213"
 
 [libraries]
+material-color-utilities = { module = "com.materialkolor:material-color-utilities", version.ref = "material-color-utilities" }
 hiddenapibypass = { module = "org.lsposed.hiddenapibypass:hiddenapibypass", version.ref = "hiddenapibypass" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 androidx-navigationevent = { module = "androidx.navigationevent:navigationevent", version.ref = "androidx-navigationevent" }

@@ -79,7 +79,7 @@ import dev.omalauncher.widgets.render.LocalMenuOpened
 import dev.omalauncher.ui.EdgeGap
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.LocalGlassBackdrop
-import dev.omalauncher.ui.liquidGlassSupported
+import dev.omalauncher.theme.liquidGlassSupported
 import dev.omalauncher.ui.rememberGlassBackdrop
 import dev.omalauncher.ui.LeftToRight
 import dev.omalauncher.ui.Mono

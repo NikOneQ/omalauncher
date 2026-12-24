@@ -83,6 +83,7 @@ class OmarchyWallpaperService : WallpaperService() {
         private val changes = Channel<Unit>(Channel.CONFLATED)
 
         private var colors: Map<String, String> = emptyMap()
+        private var seenByAndroid: Map<String, String> = emptyMap()
         private var pictures by mutableStateOf(emptyMap<WallpaperPlace, Picture>())
         private var place by mutableStateOf(WallpaperPlace.Home)
         private var shown by mutableStateOf(false)
@@ -232,8 +233,9 @@ class OmarchyWallpaperService : WallpaperService() {
             val old = pictures.values.toSet()
             val made = HashMap<WallpaperSource, Picture>()
             val next = saved.sources.mapValues { (_, source) -> made[source] ?: pictureOf(source, old).also { made[source] = it } }
-            val recolored = saved.colors != colors
+            val recolored = saved.seenByAndroid != seenByAndroid
             colors = saved.colors
+            seenByAndroid = saved.seenByAndroid
             pictures = next
             (old.mapNotNull { it.animated } - next.values.mapNotNull { it.animated }.toSet()).forEach { it.instance.stop().invoke() }
             show()
@@ -294,7 +296,7 @@ class OmarchyWallpaperService : WallpaperService() {
             }
         }
 
-        override fun onComputeColors(): WallpaperColors? = themeWallpaperColors(colors)
+        override fun onComputeColors(): WallpaperColors? = themeWallpaperColors(seenByAndroid)
     }
 
     companion object {

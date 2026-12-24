@@ -43,6 +43,16 @@ agent in the launcher, which is not affiliated with or endorsed by any of them.
 come from [Omarchy](https://github.com/omacom/omarchy), MIT, Copyright (c) David Heinemeier Hansson.
 Omalauncher is not affiliated with Omarchy.
 
+## Material Glass
+
+The glass of the Material Glass look (`app/src/main/kotlin/dev/omalauncher/ui/MaterialGlass.kt`: its shader, its sizes and
+the corners a press gives a piece) is ported from [MaterialGlass](https://github.com/Rahkeen/MaterialGlass), MIT,
+Copyright (c) 2026 Rikin Marfatia.
+
+Palettes built from one color come from [MaterialKolor](https://github.com/jordond/MaterialKolor)'s
+`material-color-utilities`, MIT, Copyright (c) 2026 Jordon de Hoog, a port of Google's
+[material-color-utilities](https://github.com/material-foundation/material-color-utilities), Apache-2.0, Copyright 2021 Google LLC.
+
 ## Digital eye wallpaper
 
 `app/src/main/assets/widgets/wallpaper-digital-eye.owl`: by daniil43ru, MIT, from their

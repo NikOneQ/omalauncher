@@ -49,6 +49,29 @@ object ForkStyle {
             "How a home page's own background (layout.toml's background) changes to the next page's while swiping: \"fade\" crossfades them, \"slide\" moves each image with its page. Pages showing the same image don't change either way.",
         )
 
+    const val COLORS_THEME = "theme"
+    const val COLORS_PHONE = "phone"
+    const val COLORS_CUSTOM = "custom"
+    val COLORS =
+        ChoiceSetting(
+            "colors.source",
+            COLORS_THEME,
+            listOf(COLORS_THEME, COLORS_PHONE, COLORS_CUSTOM),
+            "Where the launcher's, its widgets' and the terminals' colors come from: \"theme\" the Omarchy theme's own, \"phone\" Android's palette (Material You, Android 12 and later), \"custom\" a Material palette built from colors.seed. With the last two the theme gives only its backgrounds, and light or dark follows the phone.",
+        )
+    val COLOR_SEED = SeedSetting("colors.seed", "The color \"custom\" builds its palette from: \"#rrggbb\".")
+    val PALETTE: List<Setting<*>> = listOf(COLORS, COLOR_SEED)
+
+    const val GLASS_LIQUID = "liquid"
+    const val GLASS_MATERIAL = "material"
+    val GLASS =
+        ChoiceSetting(
+            "widgets.glass",
+            GLASS_LIQUID,
+            listOf(GLASS_LIQUID, GLASS_MATERIAL),
+            "What widgets.liquid-glass is made of: \"liquid\" clear, like iOS, or \"material\" a beveled slab in the palette's container color, widgets.opacity strong (0.75 is a good one), that splits light at its edge.",
+        )
+
     val ICONS: List<Setting<*>> = listOf(ICON_PACK, ICON_SIZE, ICON_SHAPE, ICON_BACKDROP, ICON_GRAYSCALE, ICON_TINT, ICON_TINT_BOTTOM, HOME_LABELS, DRAWER_LABELS)
 }
 
@@ -74,6 +97,17 @@ class TintSetting(
     override fun decode(value: Any): String {
         val v = (value as? String)?.trim()?.lowercase()
         require(v != null && ColorSpec.isValid(v, noneAllowed = true)) { "takes \"none\", a theme color (accent, red, color4, …) or \"#rrggbb\"" }
+        return v
+    }
+}
+
+class SeedSetting(
+    key: String,
+    doc: String,
+) : Setting<String?>(key, null, doc) {
+    override fun decode(value: Any): String {
+        val v = (value as? String)?.trim()?.lowercase()
+        require(v != null && v.startsWith("#") && ColorSpec.isValid(v, noneAllowed = false)) { "takes \"#rrggbb\"" }
         return v
     }
 }

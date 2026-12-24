@@ -5,4 +5,13 @@
     <string name="style_sans_font">font android</string>
     <string name="look_title">tampilan</string>
     <string name="look_hint">bentuk, jarak, kaca, ikon, font, dan animasi sekali ketuk; tema dan wallpaper tetap</string>
+    <string name="colors_title">warna</string>
+    <string name="colors_source">sumber</string>
+    <string name="colors_phone">ponsel</string>
+    <string name="colors_custom">kustom</string>
+    <string name="colors_phone_hint">palet android: warna yang dipakai ponselmu, terang atau gelap mengikutinya; dari tema hanya wallpapernya yang dipakai</string>
+    <string name="colors_hue">rona</string>
+    <string name="colors_saturation">saturasi</string>
+    <string name="licenses_use_material_colors">palet dari satu warna</string>
+    <string name="licenses_use_material_glass">kaca tampilan Material Glass</string>
 </resources>

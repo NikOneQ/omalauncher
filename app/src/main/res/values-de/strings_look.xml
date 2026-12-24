@@ -5,4 +5,13 @@
     <string name="style_sans_font">androids schrift</string>
     <string name="look_title">look</string>
     <string name="look_hint">form, abstände, glas, icons, schrift und animationen mit einem tipp; theme und hintergrund bleiben</string>
+    <string name="colors_title">farben</string>
+    <string name="colors_source">quelle</string>
+    <string name="colors_phone">smartphone</string>
+    <string name="colors_custom">eigene</string>
+    <string name="colors_phone_hint">androids palette: die farbe deines smartphones, hell oder dunkel wie dort; vom theme bleiben nur die hintergründe</string>
+    <string name="colors_hue">farbton</string>
+    <string name="colors_saturation">sättigung</string>
+    <string name="licenses_use_material_colors">paletten aus einer farbe</string>
+    <string name="licenses_use_material_glass">das glas des looks Material Glass</string>
 </resources>

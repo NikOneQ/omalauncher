@@ -6,6 +6,7 @@
     <string name="look_title">look</string>
     <string name="look_hint">shape, spacing, glass, icons, font and animations in one tap; your theme and wallpaper stay</string>
     <string name="look_liquid_glass" translatable="false">Liquid Glass</string>
+    <string name="look_material_glass" translatable="false">Material Glass</string>
     <string name="look_fold" translatable="false">Fold</string>
     <string name="look_vision" translatable="false">Vision</string>
     <string name="look_one_ui" translatable="false">One UI</string>
@@ -13,4 +14,13 @@
     <string name="look_nothing" translatable="false">Nothing</string>
     <string name="look_hyprland" translatable="false">Hyprland</string>
     <string name="look_omarchy" translatable="false">Omarchy</string>
+    <string name="colors_title">colors</string>
+    <string name="colors_source">taken from</string>
+    <string name="colors_phone">phone</string>
+    <string name="colors_custom">custom</string>
+    <string name="colors_phone_hint">android\'s palette: the color set on your phone, light or dark along with it; the theme gives only its wallpapers</string>
+    <string name="colors_hue">hue</string>
+    <string name="colors_saturation">saturation</string>
+    <string name="licenses_use_material_colors">palettes built from one color</string>
+    <string name="licenses_use_material_glass">the glass of the Material Glass look</string>
 </resources>

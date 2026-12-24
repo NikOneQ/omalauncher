@@ -11,6 +11,10 @@ enum class Look(
         R.string.look_liquid_glass,
         Shape(corners = 1.5, gapsIn = 10.0, gapsOut = 12.0, opacity = 0.1, glass = Glass.Liquid, icons = ForkStyle.SHAPE_SQUIRCLE, bareApps = true, font = Style.SANS_FONT, animation = "ios", terminal = 0.75),
     ),
+    MaterialGlass(
+        R.string.look_material_glass,
+        Shape(corners = 2.0, gapsIn = 8.0, gapsOut = 12.0, opacity = 0.75, glass = Glass.Material, icons = ForkStyle.SHAPE_CIRCLE, bareApps = true, font = Style.SANS_FONT, animation = "pixel", terminal = 0.85),
+    ),
     Fold(
         R.string.look_fold,
         Shape(corners = 0.5, gapsIn = 4.0, gapsOut = 4.0, opacity = 0.1, glass = Glass.Liquid, icons = ForkStyle.SHAPE_SQUIRCLE, font = Style.SANS_FONT, animation = "ios", pageTurn = "curl", wrap = true, screenBorder = 1.0, terminal = 0.75),
@@ -55,7 +59,8 @@ enum class Look(
             .with(Style.GAPS_OUT, shape.gapsOut)
             .with(Style.TILE_OPACITY, shape.opacity)
             .with(Style.TILE_FROST, shape.glass == Glass.Frost)
-            .with(Style.TILE_LIQUID, shape.glass == Glass.Liquid)
+            .with(Style.TILE_LIQUID, shape.glass == Glass.Liquid || shape.glass == Glass.Material)
+            .with(ForkStyle.GLASS, if (shape.glass == Glass.Material) ForkStyle.GLASS_MATERIAL else ForkStyle.GLASS_LIQUID)
             .with(Style.TILE_BORDER_WIDTH, shape.border)
             .with(Style.TILE_BORDER, shape.borderColor)
             .with(Style.SCREEN_GAPS_OUT, shape.gapsOut.coerceAtMost(8.0))
@@ -73,9 +78,20 @@ enum class Look(
             .with(Style.ANIMATION_STYLE, shape.animation)
             .with(Style.TERMINAL_OPACITY, shape.terminal)
 
+    fun putOn(style: Style): Style {
+        val from = style[ForkStyle.COLORS]
+        val colors =
+            when {
+                glass == Glass.Material -> if (from == ForkStyle.COLORS_THEME) ForkStyle.COLORS_PHONE else from
+                style[ForkStyle.GLASS] == ForkStyle.GLASS_MATERIAL -> ForkStyle.COLORS_THEME
+                else -> from
+            }
+        return if (isWorn(style)) style else dress(style).with(ForkStyle.COLORS, colors)
+    }
+
     fun isWorn(style: Style) = dress(style) == style
 
-    enum class Glass { None, Frost, Liquid }
+    enum class Glass { None, Frost, Liquid, Material }
 
     private class Shape(
         val corners: Double = Style.CORNER_SCALE.default,

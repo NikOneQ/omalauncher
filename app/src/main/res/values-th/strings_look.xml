@@ -5,4 +5,13 @@
     <string name="style_sans_font">ฟอนต์ของ Android</string>
     <string name="look_title">รูปลักษณ์</string>
     <string name="look_hint">รูปทรง ระยะห่าง กระจก ไอคอน ฟอนต์ และแอนิเมชันในแตะเดียว ธีมและวอลเปเปอร์คงเดิม</string>
+    <string name="colors_title">สี</string>
+    <string name="colors_source">ที่มา</string>
+    <string name="colors_phone">โทรศัพท์</string>
+    <string name="colors_custom">กำหนดเอง</string>
+    <string name="colors_phone_hint">ชุดสีของ android: สีที่ตั้งไว้ในโทรศัพท์ สว่างหรือมืดตามเครื่อง ส่วนธีมใช้แค่วอลเปเปอร์</string>
+    <string name="colors_hue">เฉดสี</string>
+    <string name="colors_saturation">ความอิ่มสี</string>
+    <string name="licenses_use_material_colors">ชุดสีที่สร้างจากสีเดียว</string>
+    <string name="licenses_use_material_glass">กระจกของรูปลักษณ์ Material Glass</string>
 </resources>

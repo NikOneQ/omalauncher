@@ -99,6 +99,7 @@ fun Style.withoutWallpaper(file: String): Style =
 fun Style.withTheme(name: String): Style =
     with(Style.THEME, name)
         .with(Style.BACKGROUND, null)
+        .with(ForkStyle.COLORS, ForkStyle.COLORS_THEME)
         .let { if (wallpaperOn(WallpaperPlace.Lock) is WallpaperPick.Image && !lockFollowsHome) it.withWallpaper(WallpaperPlace.Lock, WallpaperPick.Image()) else it }
 
 class WallpaperFile(

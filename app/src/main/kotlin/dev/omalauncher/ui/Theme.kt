@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import dev.omalauncher.R
 import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.theme.liquidGlassSupported
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.theme.ThemePalette
 
@@ -54,18 +55,21 @@ fun Modifier.tile(
     focused: Boolean = false,
     /** A widget's own look (layout.toml), over the style's opacity and outline. */
     look: TileLook = TileLook.DEFAULT,
-): Modifier =
-    frost(if (LauncherStyle.style[Style.TILE_FROST] || LauncherStyle.style[Style.TILE_LIQUID]) Style.TILE_FROST_DP else 0.0) { 16f * LauncherStyle.cornerScale }.frame(
+): Modifier {
+    val fill = (look.opacity ?: LocalTileOpacity.current)?.let { Palette.tile.copy(alpha = it.toFloat()) } ?: Palette.glass
+    val corner = { 16f * LauncherStyle.cornerScale }
+    val tinted = LauncherStyle.materialTiles && LocalGlassBackdrop.current != null && liquidGlassSupported
+    val glass = if (tinted) materialGlass(fill, corner) else frost(if (LauncherStyle.style[Style.TILE_FROST] || LauncherStyle.style[Style.TILE_LIQUID]) Style.TILE_FROST_DP else 0.0, corner)
+    return glass.frame(
         when {
             focused -> LauncherStyle.focusWidth
             look.border -> LauncherStyle.borderWidth
             else -> 0.dp
         },
         if (focused) LauncherStyle.focusBorder else LauncherStyle.tileBorder,
-        look.opacity?.let { Palette.background.copy(alpha = it.toFloat()) }
-            ?: LocalTileOpacity.current?.let { Palette.background.copy(alpha = it.toFloat()) }
-            ?: Palette.glass,
+        if (tinted) Color.Transparent else fill,
     )
+}
 
 /**
  * Where the launcher runs right to left, Compose would write all text right to left, and a file called .config would
